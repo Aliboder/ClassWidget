@@ -95,9 +95,33 @@ class ScheduleWidgetProvider : AppWidgetProvider() {
 
             for (id in ids) {
                 val opts = manager.getAppWidgetOptions(id)
-                val h = opts?.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 158) ?: 158
-                val w = opts?.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 340) ?: 340
+                val minH = opts?.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 0) ?: 0
+                val maxH = opts?.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0) ?: 0
+                val minW = opts?.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0) ?: 0
+                val maxW = opts?.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, 0) ?: 0
+
+                // 宽度：取较大的那个（MIN 常被桌面少报）
+                val w = when {
+                    maxW > 0 && minW > 0 -> Math.max(minW, maxW)
+                    minW > 0 -> minW
+                    maxW > 0 -> maxW
+                    else -> 340
+                }
+                // 高度：桌面给的 MIN 是「所有朝向下最小」，常小于当前真实高度（实测能差一整张卡）。
+                //   · 有 MAX 且比 MIN 大 → 用 MAX 排（把空间用满）
+                //   · 只有 MIN → 用 MIN（保险）
+                //   · 都没有 → 190 兜底
+                val h = when {
+                    maxH > 0 && maxH >= minH -> maxH
+                    minH > 0 -> minH
+                    else -> 190
+                }
                 StyleStore(app).recordSize(w, h)
+                val plan = WidgetSizing.plan(w, h, style, textScale(app))
+                android.util.Log.d("CWBIND",
+                    "id=" + id + " min=" + minH + " max=" + maxH + " use=" + h +
+                    " rows=" + plan.rows + " cardH=" + plan.cardHeightDp + " hs=" + plan.headerScale)
+
                 val state = WidgetStateBuilder.build(
                     sessions = timetable.sessions,
                     nowWall = now,
