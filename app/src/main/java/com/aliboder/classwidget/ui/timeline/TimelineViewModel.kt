@@ -48,7 +48,7 @@ class TimelineViewModel(private val store: TimetableStore) {
             val hero = heroOf(today, live, next, now, done)
             val rows = ArrayList<TimelineUiState.Row>()
             rows.add(TimelineUiState.Row.HeroRow(hero))
-            rows.addAll(rowsOf(all, now, todayStart, showPast))
+            rows.addAll(rowsOf(all, now, todayStart, showPast, timetable.semesterStart))
 
             return TimelineUiState(
                 subtitle = subtitleOf(timetable.semesterStart, timetable.weeks, now),
@@ -104,18 +104,21 @@ class TimelineViewModel(private val store: TimetableStore) {
         }
 
         private fun rowsOf(all: List<Session>, now: Long, todayStart: Long,
-                           showPast: Boolean): List<TimelineUiState.Row> {
+                           showPast: Boolean, semesterStart: String): List<TimelineUiState.Row> {
             val rows = ArrayList<TimelineUiState.Row>()
 
-            // 历史范围：从**最早一节课那天**到今天（不再固定 28 天；整学期都能回看）
-            val earliest = all.minOfOrNull { it.start } ?: todayStart
-            val span = ((todayStart - Dates.startOfDay(earliest)) / Dates.DAY_MS).toInt()
+            // 历史范围口径（与小程序一致）：**从学期开始日到今天**，不是「最早一节课」。
+            // 以前按最早一节课算会少算开学到第一节之间的天数（App 70 天 vs 小程序 99 天的差异来源）。
+            val semesterStartDay = Dates.parseDay(semesterStart)?.let { Dates.startOfDay(it) }
+            val earliestCourse = all.minOfOrNull { it.start }?.let { Dates.startOfDay(it) }
+            val from = semesterStartDay ?: earliestCourse ?: todayStart
+            val span = ((todayStart - from) / Dates.DAY_MS).toInt()
             val pastDays = ArrayList<Pair<Long, List<Session>>>()
             for (offset in 1..span.coerceAtLeast(0)) {
-                val from = todayStart - offset * Dates.DAY_MS
-                val to = from + Dates.DAY_MS
-                val day = all.filter { it.start in from until to }.sortedBy { it.start }
-                if (day.isNotEmpty()) pastDays.add(from to day)
+                val dayFrom = todayStart - offset * Dates.DAY_MS
+                val to = dayFrom + Dates.DAY_MS
+                val day = all.filter { it.start in dayFrom until to }.sortedBy { it.start }
+                if (day.isNotEmpty()) pastDays.add(dayFrom to day)
             }
             if (pastDays.isNotEmpty()) {
                 val n = pastDays.size

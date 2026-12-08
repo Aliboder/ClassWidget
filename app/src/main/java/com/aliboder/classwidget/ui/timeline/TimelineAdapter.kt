@@ -106,6 +106,9 @@ class TimelineAdapter(private val onTogglePast: () -> Unit = {}) :
             val ctx = root.context
             root.setBackgroundResource(if (row.live) R.drawable.card_session_live_tl else R.drawable.card_session_tl)
             root.alpha = if (row.dim && !row.live) 0.72f else 1f
+            // ⛔ 显式下发文字色：继承色在切主题后会与卡片底色错配（浅色下白字看不见）
+            title.setTextColor(ctx.getColor(R.color.cw_on_surface))
+            sub.setTextColor(ctx.getColor(R.color.cw_on_surface_variant))
             val courseColor = Colors.resolve(ctx, row.seed, ctx.getColor(R.color.cw_danger))
             strip.setColorFilter(courseColor)
 
@@ -121,6 +124,7 @@ class TimelineAdapter(private val onTogglePast: () -> Unit = {}) :
             end.text = row.endText
             end.visibility = if (row.endText.isEmpty()) View.GONE else View.VISIBLE
             title.text = row.title
+            sub.setTextColor(ctx.getColor(R.color.cw_on_surface_variant))
             sub.text = row.sub
             sub.visibility = if (row.sub.isEmpty()) View.GONE else View.VISIBLE
 
