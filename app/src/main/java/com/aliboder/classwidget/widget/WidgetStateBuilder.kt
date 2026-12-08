@@ -39,13 +39,14 @@ object WidgetStateBuilder {
 
         val countdown = countdownOf(live, next, nowWall, todayEnd)
 
-        // 规则：
-        //   · 今天还有没上完的课 → 列出今天全部（已上完的淡显，给一天完整上下文）
-        //   · 今天已经上完 / 今天没课 → 只有开了「未来课程」才往后接，否则进空态（单焦点：不留一排灰块）
-        val todayRemaining = today.filter { it.end > nowWall }
+        // 规则（2026-12-08 用户定稿）：
+        //   · **已结束的课不显示**（桌面组件只回答「接下来上什么」）；
+        //   · 进行中 + 今天未开始的课 → 列出；
+        //   · 今天没剩课 → 只有开了「未来课程」才往后接，否则进空态。
+        val todayUpcoming = today.filter { it.end > nowWall }
         val picked = ArrayList<WidgetState.Row>()
-        if (today.isNotEmpty() && todayRemaining.isNotEmpty()) {
-            today.forEach { s -> picked.add(rowOf(s, nowWall, "", dotColors)) }
+        if (todayUpcoming.isNotEmpty()) {
+            todayUpcoming.forEach { s -> picked.add(rowOf(s, nowWall, "", dotColors)) }
             if (style.upcoming) fillNextDays(picked, sessions, nowWall, todayEnd, rowsCapacity, dotColors)
         } else if (style.upcoming) {
             fillNextDays(picked, sessions, nowWall, todayEnd, rowsCapacity, dotColors)
