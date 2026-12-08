@@ -51,8 +51,12 @@ data class WidgetState(
         val title: String,
         val place: String,
         val teacher: String,
-        /** 课程 / 考试 / 日程 */
+        /** 来源标：课程 / 考试 / 日程 */
         val kindLabel: String,
+        /** 状态标：进行 / 结束 / 停课（未来课为空） */
+        val statusLabel: String,
+        /** 实底时间胶囊上的字色（按对比度算） */
+        val onColor: Int,
         /** 课程色（竖条与时间胶囊用） */
         val barColor: Int,
         val live: Boolean,

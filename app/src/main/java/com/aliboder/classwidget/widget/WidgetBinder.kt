@@ -77,15 +77,24 @@ class WidgetBinder(private val appContext: Context) {
             rv.setFloat(cardId, "setAlpha", if (row.dim && !row.live) 0.6f else 1f)
 
             // 时间胶囊：课程色淡底（深浅两档浓度）+ 开始时间；下面是结束时间
+            // 开始时间：课程色**实底**胶囊 + 按对比度算出的字色（对齐小程序 .tm-pill--s）
             rv.setImageViewResource(CHIPS[i], R.drawable.w_time_chip)
-            rv.setInt(CHIPS[i], "setColorFilter", Accent.alpha(row.barColor, if (palette.dark) 0.26f else 0.16f))
+            rv.setInt(CHIPS[i], "setColorFilter", row.barColor)
             rv.setTextViewText(STARTS[i], row.startText)
             rv.setTextViewTextSize(STARTS[i], TypedValue.COMPLEX_UNIT_SP, 12f * s)
-            rv.setTextColor(STARTS[i], palette.text)
+            rv.setTextColor(STARTS[i], row.onColor)
+
+            // 结束时间：中性胶囊（对齐 .tm-pill--e）
+            val hasEnd = row.endText.isNotEmpty()
+            rv.setViewVisibility(ENDS[i], if (hasEnd) View.VISIBLE else View.GONE)
+            rv.setViewVisibility(DASHES[i], if (hasEnd) View.VISIBLE else View.GONE)
             rv.setTextViewText(ENDS[i], row.endText)
             rv.setTextViewTextSize(ENDS[i], TypedValue.COMPLEX_UNIT_SP, 10.5f * s)
             rv.setTextColor(ENDS[i], palette.textVariant)
-            rv.setViewVisibility(ENDS[i], if (row.endText.isEmpty()) View.GONE else View.VISIBLE)
+            rv.setInt(ENDS[i], "setBackgroundResource",
+                if (palette.dark) R.drawable.w_pill_neutral_dark else R.drawable.w_pill_neutral)
+            rv.setViewPadding(ENDS[i], (6 * density).toInt(), (2 * density).toInt(),
+                (6 * density).toInt(), (2 * density).toInt())
 
             // 课程色竖条
             rv.setImageViewResource(BARS[i], R.drawable.w_course_bar)
@@ -95,12 +104,22 @@ class WidgetBinder(private val appContext: Context) {
             rv.setTextViewText(TITLES[i], row.title)
             rv.setTextViewTextSize(TITLES[i], TypedValue.COMPLEX_UNIT_SP, 15f * s)
             rv.setTextColor(TITLES[i], palette.text)
-            // 身份标签：与小程序一致永远写「课程/考试/日程」；开关关掉则整个隐藏
-            rv.setViewVisibility(KINDS[i], if (style.showKind) View.VISIBLE else View.GONE)
-            rv.setTextViewText(KINDS[i], row.kindLabel)
+            // 两个标：状态标（进行/结束）+ 来源标（课程/考试/日程），规格一致（对齐 .tg--st / .tg--src）
+            val hasStatus = style.showKind && row.statusLabel.isNotEmpty()
+            rv.setViewVisibility(KINDS[i], if (hasStatus) View.VISIBLE else View.GONE)
+            rv.setViewPadding(KINDS[i], (9 * density).toInt(), 0, (9 * density).toInt(), 0)
+            rv.setTextViewText(KINDS[i], row.statusLabel)
             rv.setTextViewTextSize(KINDS[i], TypedValue.COMPLEX_UNIT_SP, 10f * s)
             rv.setInt(KINDS[i], "setBackgroundResource", if (row.live) palette.pillLiveRes else palette.pillRes)
             rv.setTextColor(KINDS[i], if (row.live) palette.primary else palette.textVariant)
+
+            val hasSrc = style.showKind && row.kindLabel.isNotEmpty()
+            rv.setViewVisibility(SRCS[i], if (hasSrc) View.VISIBLE else View.GONE)
+            rv.setViewPadding(SRCS[i], (9 * density).toInt(), 0, (9 * density).toInt(), 0)
+            rv.setTextViewText(SRCS[i], row.kindLabel)
+            rv.setTextViewTextSize(SRCS[i], TypedValue.COMPLEX_UNIT_SP, 10f * s)
+            rv.setInt(SRCS[i], "setBackgroundResource", palette.pillRes)
+            rv.setTextColor(SRCS[i], palette.textVariant)
 
             // 地点 / 教师（图标也统一染成次要色）
             val hasPlace = style.place && row.place.isNotEmpty()
@@ -166,6 +185,8 @@ class WidgetBinder(private val appContext: Context) {
         val BARS = intArrayOf(R.id.w_bar1, R.id.w_bar2, R.id.w_bar3, R.id.w_bar4, R.id.w_bar5, R.id.w_bar6)
         val TITLES = intArrayOf(R.id.w_title1, R.id.w_title2, R.id.w_title3, R.id.w_title4, R.id.w_title5, R.id.w_title6)
         val KINDS = intArrayOf(R.id.w_kind1, R.id.w_kind2, R.id.w_kind3, R.id.w_kind4, R.id.w_kind5, R.id.w_kind6)
+        val DASHES = intArrayOf(R.id.w_dash1, R.id.w_dash2, R.id.w_dash3, R.id.w_dash4, R.id.w_dash5, R.id.w_dash6)
+        val SRCS = intArrayOf(R.id.w_src1, R.id.w_src2, R.id.w_src3, R.id.w_src4, R.id.w_src5, R.id.w_src6)
         val PINS = intArrayOf(R.id.w_pin1, R.id.w_pin2, R.id.w_pin3, R.id.w_pin4, R.id.w_pin5, R.id.w_pin6)
         val PLACES = intArrayOf(R.id.w_place1, R.id.w_place2, R.id.w_place3, R.id.w_place4, R.id.w_place5, R.id.w_place6)
         val PERSONS = intArrayOf(R.id.w_person1, R.id.w_person2, R.id.w_person3, R.id.w_person4, R.id.w_person5, R.id.w_person6)

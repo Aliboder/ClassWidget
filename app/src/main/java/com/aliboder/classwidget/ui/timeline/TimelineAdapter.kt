@@ -12,11 +12,13 @@ import com.aliboder.classwidget.R
 import com.aliboder.classwidget.design.Colors
 
 /** 时间线适配器：Hero / 日期头 / 课程卡 三种行，DiffUtil 增量更新（不再全量重建视图） */
-class TimelineAdapter : ListAdapter<TimelineUiState.Row, RecyclerView.ViewHolder>(DIFF) {
+class TimelineAdapter(private val onTogglePast: () -> Unit = {}) :
+    ListAdapter<TimelineUiState.Row, RecyclerView.ViewHolder>(DIFF) {
 
     override fun getItemViewType(position: Int): Int = when (getItem(position)) {
         is TimelineUiState.Row.HeroRow -> TYPE_HERO
         is TimelineUiState.Row.Day -> TYPE_DAY
+        is TimelineUiState.Row.Past -> TYPE_PAST
         is TimelineUiState.Row.Course -> TYPE_COURSE
     }
 
@@ -25,6 +27,7 @@ class TimelineAdapter : ListAdapter<TimelineUiState.Row, RecyclerView.ViewHolder
         return when (viewType) {
             TYPE_HERO -> HeroVH(inflater.inflate(R.layout.item_hero, parent, false))
             TYPE_DAY -> DayVH(inflater.inflate(R.layout.item_day_header, parent, false))
+            TYPE_PAST -> PastVH(inflater.inflate(R.layout.item_past_toggle, parent, false))
             else -> CourseVH(inflater.inflate(R.layout.item_session, parent, false))
         }
     }
@@ -33,6 +36,7 @@ class TimelineAdapter : ListAdapter<TimelineUiState.Row, RecyclerView.ViewHolder
         when (val row = getItem(position)) {
             is TimelineUiState.Row.HeroRow -> (holder as HeroVH).bind(row.hero)
             is TimelineUiState.Row.Day -> (holder as DayVH).bind(row)
+            is TimelineUiState.Row.Past -> (holder as PastVH).bind(row)
             is TimelineUiState.Row.Course -> (holder as CourseVH).bind(row)
         }
     }
@@ -69,6 +73,14 @@ class TimelineAdapter : ListAdapter<TimelineUiState.Row, RecyclerView.ViewHolder
         fun bind(row: TimelineUiState.Row.Day) {
             title.text = row.title
             count.text = row.count.toString() + " 节"
+        }
+    }
+
+    inner class PastVH(view: View) : RecyclerView.ViewHolder(view) {
+        private val label: TextView = view.findViewById(R.id.pt_label)
+        fun bind(row: TimelineUiState.Row.Past) {
+            label.text = if (row.expanded) row.label + "   ▴" else row.label + "   ▾"
+            label.setOnClickListener { onTogglePast() }
         }
     }
 
@@ -122,12 +134,14 @@ class TimelineAdapter : ListAdapter<TimelineUiState.Row, RecyclerView.ViewHolder
     private companion object {
         const val TYPE_HERO = 0
         const val TYPE_DAY = 1
-        const val TYPE_COURSE = 2
+        const val TYPE_PAST = 2
+        const val TYPE_COURSE = 3
 
         val DIFF = object : DiffUtil.ItemCallback<TimelineUiState.Row>() {
             override fun areItemsTheSame(a: TimelineUiState.Row, b: TimelineUiState.Row): Boolean = when {
                 a is TimelineUiState.Row.HeroRow && b is TimelineUiState.Row.HeroRow -> true
                 a is TimelineUiState.Row.Day && b is TimelineUiState.Row.Day -> a.key == b.key
+            a is TimelineUiState.Row.Past && b is TimelineUiState.Row.Past -> a.count == b.count && a.expanded == b.expanded
                 a is TimelineUiState.Row.Course && b is TimelineUiState.Row.Course -> a.id == b.id
                 else -> false
             }

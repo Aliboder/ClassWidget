@@ -47,13 +47,16 @@ class TimelineActivity : Activity() {
     private lateinit var emptyActions: View
     private lateinit var subtitle: TextView
 
+    /** 「过去 N 天」是否展开（只影响 App 列表，与桌面组件无关） */
+    private var showPast = false
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_timeline)
 
         store = TimetableStore(this)
         viewModel = TimelineViewModel(store)
-        adapter = TimelineAdapter()
+        adapter = TimelineAdapter { togglePast() }
 
         list = findViewById(R.id.tl_list)
         subtitle = findViewById(R.id.tl_sub)
@@ -87,8 +90,14 @@ class TimelineActivity : Activity() {
 
     /* ---------------- 渲染 ---------------- */
 
+    /** 展开/收起历史：重算列表（过去的段默认不下发，展开才出现） */
+    private fun togglePast() {
+        showPast = !showPast
+        render()
+    }
+
     private fun render() {
-        val state = viewModel.load(System.currentTimeMillis())
+        val state = TimelineViewModel.build(store.load(), System.currentTimeMillis(), showPast)
         subtitle.text = state.subtitle
         subtitle.visibility = if (state.subtitle.isEmpty()) View.GONE else View.VISIBLE
         adapter.submitList(state.rows)

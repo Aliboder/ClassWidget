@@ -105,7 +105,7 @@
                     android:orientation="vertical">
                     <FrameLayout
                         android:layout_width="50dp"
-                        android:layout_height="22dp">
+                        android:layout_height="20dp">
                         <ImageView
                             android:id="@+id/w_chip1"
                             android:layout_width="match_parent"
@@ -125,11 +125,20 @@
                             android:textSize="11.5sp"
                             android:textStyle="bold" />
                     </FrameLayout>
-                    <TextView
+                                        <ImageView
+                        android:id="@+id/w_dash1"
+                        android:layout_width="2dp"
+                        android:layout_height="8dp"
+                        android:layout_gravity="center_horizontal"
+                        android:layout_marginLeft="10dp"
+                        android:layout_marginTop="2dp"
+                        android:src="@drawable/w_dash"
+                        android:contentDescription="@null" />
+<TextView
                         android:id="@+id/w_end1"
                         android:layout_width="50dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="2dp"
+                        android:layout_height="14dp"
+                        android:layout_gravity="center_horizontal"
                         android:fontFeatureSettings="tnum"
                         android:gravity="center"
                         android:includeFontPadding="false"
@@ -182,6 +191,18 @@
                             android:textColor="@color/cw_primary"
                             android:textSize="10sp"
                             android:textStyle="bold" />
+                    <TextView
+                        android:id="@+id/w_src1"
+                        android:layout_width="wrap_content"
+                        android:layout_height="19dp"
+                        android:layout_marginStart="4dp"
+                        android:gravity="center"
+                        android:paddingLeft="9dp"
+                        android:paddingRight="9dp"
+                        android:text=""
+                        android:textSize="10sp"
+                        android:textStyle="bold"
+                        android:background="@drawable/w_pill_light" />
                     </LinearLayout>
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -243,7 +264,7 @@
                     android:orientation="vertical">
                     <FrameLayout
                         android:layout_width="50dp"
-                        android:layout_height="22dp">
+                        android:layout_height="20dp">
                         <ImageView
                             android:id="@+id/w_chip2"
                             android:layout_width="match_parent"
@@ -263,11 +284,20 @@
                             android:textSize="11.5sp"
                             android:textStyle="bold" />
                     </FrameLayout>
-                    <TextView
+                                        <ImageView
+                        android:id="@+id/w_dash2"
+                        android:layout_width="2dp"
+                        android:layout_height="8dp"
+                        android:layout_gravity="center_horizontal"
+                        android:layout_marginLeft="10dp"
+                        android:layout_marginTop="2dp"
+                        android:src="@drawable/w_dash"
+                        android:contentDescription="@null" />
+<TextView
                         android:id="@+id/w_end2"
                         android:layout_width="50dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="2dp"
+                        android:layout_height="14dp"
+                        android:layout_gravity="center_horizontal"
                         android:fontFeatureSettings="tnum"
                         android:gravity="center"
                         android:includeFontPadding="false"
@@ -320,6 +350,18 @@
                             android:textColor="@color/cw_primary"
                             android:textSize="10sp"
                             android:textStyle="bold" />
+                    <TextView
+                        android:id="@+id/w_src2"
+                        android:layout_width="wrap_content"
+                        android:layout_height="19dp"
+                        android:layout_marginStart="4dp"
+                        android:gravity="center"
+                        android:paddingLeft="9dp"
+                        android:paddingRight="9dp"
+                        android:text=""
+                        android:textSize="10sp"
+                        android:textStyle="bold"
+                        android:background="@drawable/w_pill_light" />
                     </LinearLayout>
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -381,7 +423,7 @@
                     android:orientation="vertical">
                     <FrameLayout
                         android:layout_width="50dp"
-                        android:layout_height="22dp">
+                        android:layout_height="20dp">
                         <ImageView
                             android:id="@+id/w_chip3"
                             android:layout_width="match_parent"
@@ -401,11 +443,20 @@
                             android:textSize="11.5sp"
                             android:textStyle="bold" />
                     </FrameLayout>
-                    <TextView
+                                        <ImageView
+                        android:id="@+id/w_dash3"
+                        android:layout_width="2dp"
+                        android:layout_height="8dp"
+                        android:layout_gravity="center_horizontal"
+                        android:layout_marginLeft="10dp"
+                        android:layout_marginTop="2dp"
+                        android:src="@drawable/w_dash"
+                        android:contentDescription="@null" />
+<TextView
                         android:id="@+id/w_end3"
                         android:layout_width="50dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="2dp"
+                        android:layout_height="14dp"
+                        android:layout_gravity="center_horizontal"
                         android:fontFeatureSettings="tnum"
                         android:gravity="center"
                         android:includeFontPadding="false"
@@ -458,6 +509,18 @@
                             android:textColor="@color/cw_primary"
                             android:textSize="10sp"
                             android:textStyle="bold" />
+                    <TextView
+                        android:id="@+id/w_src3"
+                        android:layout_width="wrap_content"
+                        android:layout_height="19dp"
+                        android:layout_marginStart="4dp"
+                        android:gravity="center"
+                        android:paddingLeft="9dp"
+                        android:paddingRight="9dp"
+                        android:text=""
+                        android:textSize="10sp"
+                        android:textStyle="bold"
+                        android:background="@drawable/w_pill_light" />
                     </LinearLayout>
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -519,7 +582,7 @@
                     android:orientation="vertical">
                     <FrameLayout
                         android:layout_width="50dp"
-                        android:layout_height="22dp">
+                        android:layout_height="20dp">
                         <ImageView
                             android:id="@+id/w_chip4"
                             android:layout_width="match_parent"
@@ -539,11 +602,20 @@
                             android:textSize="11.5sp"
                             android:textStyle="bold" />
                     </FrameLayout>
-                    <TextView
+                                        <ImageView
+                        android:id="@+id/w_dash4"
+                        android:layout_width="2dp"
+                        android:layout_height="8dp"
+                        android:layout_gravity="center_horizontal"
+                        android:layout_marginLeft="10dp"
+                        android:layout_marginTop="2dp"
+                        android:src="@drawable/w_dash"
+                        android:contentDescription="@null" />
+<TextView
                         android:id="@+id/w_end4"
                         android:layout_width="50dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="2dp"
+                        android:layout_height="14dp"
+                        android:layout_gravity="center_horizontal"
                         android:fontFeatureSettings="tnum"
                         android:gravity="center"
                         android:includeFontPadding="false"
@@ -596,6 +668,18 @@
                             android:textColor="@color/cw_primary"
                             android:textSize="10sp"
                             android:textStyle="bold" />
+                    <TextView
+                        android:id="@+id/w_src4"
+                        android:layout_width="wrap_content"
+                        android:layout_height="19dp"
+                        android:layout_marginStart="4dp"
+                        android:gravity="center"
+                        android:paddingLeft="9dp"
+                        android:paddingRight="9dp"
+                        android:text=""
+                        android:textSize="10sp"
+                        android:textStyle="bold"
+                        android:background="@drawable/w_pill_light" />
                     </LinearLayout>
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -657,7 +741,7 @@
                     android:orientation="vertical">
                     <FrameLayout
                         android:layout_width="50dp"
-                        android:layout_height="22dp">
+                        android:layout_height="20dp">
                         <ImageView
                             android:id="@+id/w_chip5"
                             android:layout_width="match_parent"
@@ -677,11 +761,20 @@
                             android:textSize="11.5sp"
                             android:textStyle="bold" />
                     </FrameLayout>
-                    <TextView
+                                        <ImageView
+                        android:id="@+id/w_dash5"
+                        android:layout_width="2dp"
+                        android:layout_height="8dp"
+                        android:layout_gravity="center_horizontal"
+                        android:layout_marginLeft="10dp"
+                        android:layout_marginTop="2dp"
+                        android:src="@drawable/w_dash"
+                        android:contentDescription="@null" />
+<TextView
                         android:id="@+id/w_end5"
                         android:layout_width="50dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="2dp"
+                        android:layout_height="14dp"
+                        android:layout_gravity="center_horizontal"
                         android:fontFeatureSettings="tnum"
                         android:gravity="center"
                         android:includeFontPadding="false"
@@ -734,6 +827,18 @@
                             android:textColor="@color/cw_primary"
                             android:textSize="10sp"
                             android:textStyle="bold" />
+                    <TextView
+                        android:id="@+id/w_src5"
+                        android:layout_width="wrap_content"
+                        android:layout_height="19dp"
+                        android:layout_marginStart="4dp"
+                        android:gravity="center"
+                        android:paddingLeft="9dp"
+                        android:paddingRight="9dp"
+                        android:text=""
+                        android:textSize="10sp"
+                        android:textStyle="bold"
+                        android:background="@drawable/w_pill_light" />
                     </LinearLayout>
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -795,7 +900,7 @@
                     android:orientation="vertical">
                     <FrameLayout
                         android:layout_width="50dp"
-                        android:layout_height="22dp">
+                        android:layout_height="20dp">
                         <ImageView
                             android:id="@+id/w_chip6"
                             android:layout_width="match_parent"
@@ -815,11 +920,20 @@
                             android:textSize="11.5sp"
                             android:textStyle="bold" />
                     </FrameLayout>
-                    <TextView
+                                        <ImageView
+                        android:id="@+id/w_dash6"
+                        android:layout_width="2dp"
+                        android:layout_height="8dp"
+                        android:layout_gravity="center_horizontal"
+                        android:layout_marginLeft="10dp"
+                        android:layout_marginTop="2dp"
+                        android:src="@drawable/w_dash"
+                        android:contentDescription="@null" />
+<TextView
                         android:id="@+id/w_end6"
                         android:layout_width="50dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="2dp"
+                        android:layout_height="14dp"
+                        android:layout_gravity="center_horizontal"
                         android:fontFeatureSettings="tnum"
                         android:gravity="center"
                         android:includeFontPadding="false"
@@ -872,6 +986,18 @@
                             android:textColor="@color/cw_primary"
                             android:textSize="10sp"
                             android:textStyle="bold" />
+                    <TextView
+                        android:id="@+id/w_src6"
+                        android:layout_width="wrap_content"
+                        android:layout_height="19dp"
+                        android:layout_marginStart="4dp"
+                        android:gravity="center"
+                        android:paddingLeft="9dp"
+                        android:paddingRight="9dp"
+                        android:text=""
+                        android:textSize="10sp"
+                        android:textStyle="bold"
+                        android:background="@drawable/w_pill_light" />
                     </LinearLayout>
                     <LinearLayout
                         android:layout_width="match_parent"

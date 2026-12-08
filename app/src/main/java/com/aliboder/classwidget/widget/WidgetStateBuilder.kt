@@ -6,6 +6,7 @@ import com.aliboder.classwidget.core.model.Session
 import com.aliboder.classwidget.core.time.Countdown
 import com.aliboder.classwidget.core.time.Dates
 import com.aliboder.classwidget.data.Style
+import com.aliboder.classwidget.design.Accent
 import com.aliboder.classwidget.design.CoursePalette
 
 /**
@@ -139,6 +140,12 @@ object WidgetStateBuilder {
             place = place,
             teacher = s.teacher,
             kindLabel = s.kind.label,
+            statusLabel = when {
+                s.isLive(nowWall) -> "进行"
+                s.isOver(nowWall) -> "结束"
+                else -> ""
+            },
+            onColor = Accent.pickOn(barColor),
             barColor = barColor,
             live = s.isLive(nowWall),
             dim = s.isOver(nowWall)

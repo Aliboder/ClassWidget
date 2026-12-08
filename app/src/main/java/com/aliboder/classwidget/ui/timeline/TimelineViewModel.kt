@@ -20,10 +20,12 @@ class TimelineViewModel(private val store: TimetableStore) {
 
         /** 列表往后看几天 */
         private const val DAYS_AHEAD = 14
+        /** 历史回看天数（小程序口径 28 天） */
+        private const val PAST_DAYS = 28
 
         /** 纯入口：页面与单测共用（store 只负责把数据读出来） */
         @JvmStatic
-        fun build(timetable: Timetable, now: Long): TimelineUiState {
+        fun build(timetable: Timetable, now: Long, showPast: Boolean = false): TimelineUiState {
             val all = timetable.sessions
             if (all.isEmpty()) {
                 return TimelineUiState(
@@ -46,7 +48,7 @@ class TimelineViewModel(private val store: TimetableStore) {
             val hero = heroOf(today, live, next, now, done)
             val rows = ArrayList<TimelineUiState.Row>()
             rows.add(TimelineUiState.Row.HeroRow(hero))
-            rows.addAll(rowsOf(all, now, todayStart))
+            rows.addAll(rowsOf(all, now, todayStart, showPast))
 
             return TimelineUiState(
                 subtitle = subtitleOf(timetable.semesterStart, timetable.weeks, now),
@@ -101,8 +103,29 @@ class TimelineViewModel(private val store: TimetableStore) {
             )
         }
 
-        private fun rowsOf(all: List<Session>, now: Long, todayStart: Long): List<TimelineUiState.Row> {
+        private fun rowsOf(all: List<Session>, now: Long, todayStart: Long,
+                           showPast: Boolean): List<TimelineUiState.Row> {
             val rows = ArrayList<TimelineUiState.Row>()
+
+            // 过去 N 天（小程序「过去 N 天」折叠口径）：默认不下发过去的段，只给一个开关
+            val pastDays = ArrayList<Pair<Long, List<Session>>>()
+            for (offset in 1..PAST_DAYS) {
+                val from = todayStart - offset * Dates.DAY_MS
+                val to = from + Dates.DAY_MS
+                val day = all.filter { it.start in from until to }.sortedBy { it.start }
+                if (day.isNotEmpty()) pastDays.add(from to day)
+            }
+            if (pastDays.isNotEmpty()) {
+                val n = pastDays.size
+                rows.add(TimelineUiState.Row.Past(n, showPast, if (showPast) "收起历史" else "过去 " + n + " 天"))
+                if (showPast) {
+                    for (i in pastDays.indices.reversed()) {
+                        val (from, day) = pastDays[i]
+                        rows.add(TimelineUiState.Row.Day(Dates.dayKey(from), dayTitle(from, todayStart), day.size))
+                        for (s in day) rows.add(courseRow(s, now, true))
+                    }
+                }
+            }
             for (offset in 0 until DAYS_AHEAD) {
                 val from = todayStart + offset * Dates.DAY_MS
                 val to = from + Dates.DAY_MS
@@ -114,7 +137,7 @@ class TimelineViewModel(private val store: TimetableStore) {
             return rows
         }
 
-        private fun courseRow(s: Session, now: Long): TimelineUiState.Row.Course {
+        private fun courseRow(s: Session, now: Long, past: Boolean = false): TimelineUiState.Row.Course {
             val tag: String
             val tagStyle: TimelineUiState.TagStyle
             when {
@@ -136,7 +159,7 @@ class TimelineViewModel(private val store: TimetableStore) {
                 tag = tag,
                 tagStyle = tagStyle,
                 live = s.isLive(now),
-                dim = s.isOver(now),
+                dim = past || s.isOver(now),
                 progress = Countdown.percent(s, now)
             )
         }

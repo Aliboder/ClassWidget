@@ -24,6 +24,8 @@ data class TimelineUiState(
     sealed class Row {
         data class HeroRow(val hero: Hero) : Row()
         data class Day(val key: String, val title: String, val count: Int) : Row()
+        /** 「过去 N 天」折叠开关行 */
+        data class Past(val count: Int, val expanded: Boolean, val label: String) : Row()
         data class Course(
             val id: String,
             val seed: String,

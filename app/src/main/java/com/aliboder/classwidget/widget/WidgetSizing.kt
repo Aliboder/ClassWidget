@@ -55,9 +55,9 @@ object WidgetSizing {
         val gap = (6f * base).toInt().coerceIn(4, 12)
         // 最小可读卡片高：正文字号 ~14sp、上下内距 ~8+8、副行 ~14 → 48sp 左右
         val cardMin = if (style.cardHeight > 0) {
-            (style.cardHeight * user).toInt().coerceIn(40, 140)
+            (style.cardHeight * user).toInt().coerceIn(56, 160)
         } else {
-            (50f * scale).toInt().coerceIn(40, 140)
+            (60f * scale).toInt().coerceIn(52, 160)
         }
 
         val rows = (((avail + gap) / (cardMin + gap)).coerceAtLeast(1)).coerceAtMost(MAX_ROWS)
