@@ -21,6 +21,7 @@ import com.aliboder.classwidget.data.TimetableStore
 import com.aliboder.classwidget.design.Accent
 import com.aliboder.classwidget.design.CoursePalette
 import com.aliboder.classwidget.design.ThemeMode
+import com.aliboder.classwidget.design.Colors
 import com.aliboder.classwidget.design.WidgetPalette
 import com.aliboder.classwidget.widget.WidgetSizing
 import com.aliboder.classwidget.ui.common.AppDialog
@@ -214,7 +215,7 @@ class StyleEditorActivity : Activity() {
             heightDp = heightDp,
             style = draft.style,
             semester = semester
-        ) { seed -> if (seed == "__exam__") examColor else CoursePalette.colorOf(this, seed) }
+        ) { seed -> Colors.resolve(this, seed, examColor) }
 
         // 预览与桌面走同一条链路：调色板由草稿里的主题选择算出来
         val palette = WidgetPalette.of(ThemeMode.isDark(this, draft.style.themeMode), draft.style.accentIndex)

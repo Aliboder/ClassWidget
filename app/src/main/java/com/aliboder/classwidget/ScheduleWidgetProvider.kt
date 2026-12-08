@@ -16,6 +16,7 @@ import com.aliboder.classwidget.data.StyleStore
 import com.aliboder.classwidget.data.TimetableStore
 import com.aliboder.classwidget.design.CoursePalette
 import com.aliboder.classwidget.design.ThemeMode
+import com.aliboder.classwidget.design.Colors
 import com.aliboder.classwidget.design.WidgetPalette
 import com.aliboder.classwidget.widget.AlarmScheduler
 import com.aliboder.classwidget.widget.WidgetBinder
@@ -103,7 +104,7 @@ class ScheduleWidgetProvider : AppWidgetProvider() {
                     heightDp = h,
                     style = style,
                     semester = semester
-                ) { seed -> if (seed == "__exam__") examColor else CoursePalette.colorOf(app, seed) }
+                ) { seed -> Colors.resolve(app, seed, examColor) }
                 manager.updateAppWidget(id, binder.bind(state, style, palette))
             }
         }
