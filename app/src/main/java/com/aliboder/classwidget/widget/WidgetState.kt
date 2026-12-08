@@ -9,6 +9,8 @@ data class WidgetState(
     val weekdayText: String = "",
     /** 表头右侧静态文案（无倒计时时显示） */
     val metaText: String = "",
+    /** 「第 15 周」（4×4 及以上显示） */
+    val weekText: String = "",
     /** 倒计时文案（「距下课 29 分钟」）——由闹钟刷新，不用 Chronometer */
     val countdown: Countdown? = null,
     val rows: List<Row> = emptyList(),

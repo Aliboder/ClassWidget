@@ -28,6 +28,8 @@ object WidgetStateBuilder {
         val todayEnd = todayStart + Dates.DAY_MS
         val today = sessions.filter { it.start >= todayStart && it.start < todayEnd }.sortedBy { it.start }
         val plan = WidgetSizing.plan(widthDp, heightDp, style)
+        val week = semester.weekOf(nowWall)
+        val weekText = if (week > 0) "第 " + week + " 周" else ""
         val rowsCapacity = plan.rows
         val todayCount = today.size
 
@@ -70,7 +72,6 @@ object WidgetStateBuilder {
         }
 
         val showFooter = plan.showFooter && rows.isNotEmpty()
-        val week = semester.weekOf(nowWall)
         val footerLeft = if (week > 0) "第 " + week + " 周 · 今天 " + todayCount + " 节" else "今天 " + todayCount + " 节"
         val footerRight = nextTomorrow?.let { whenDayLabel(it.start, todayStart) + " " + hhmm(it.start) + " " + shortTitle(it.title) } ?: ""
 
@@ -90,6 +91,7 @@ object WidgetStateBuilder {
             gapDp = plan.gapDp,
             padDp = plan.padDp,
             headerScale = plan.headerScale,
+            weekText = weekText,
             showFooter = showFooter,
             compact = plan.scale < 0.95f
         )

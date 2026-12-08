@@ -1,14 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 桌面组件（RemoteViews 单布局）—— 排版对齐小程序「时间线」卡片：
-     时间胶囊（课程色淡底）+ 课程色竖条 + 课名 / 地点·教师（带图标）+ 右上身份标签。
-     - 深浅色只靠 @color/cw_* 资源（values / values-night）。
-     - RemoteViews 白名单：FrameLayout/LinearLayout/ImageView/TextView；View、Space 不在白名单。
-     - 倒计时是静态文字（Chronometer 的 base 是开机计时，重启后变成天文数字）。 -->
+<!-- 组件布局（2026-12-08 按 WidgetSpec 重生成，结构统一：
+     卡 = [时间列(开始胶囊/虚线/结束胶囊)] + [课程色竖条] + [内容(课名+两标 / 地点+教师)]
+     ⛔ 尺寸由 WidgetSpec 定义、运行时按 k 下发；这里只放 1:1 基准值。 -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/w_root"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="@android:color/transparent">
+    android:layout_height="match_parent">
 
     <ImageView
         android:id="@+id/w_bg"
@@ -24,23 +21,20 @@
         android:layout_height="match_parent"
         android:orientation="vertical"
         android:paddingLeft="12dp"
-        android:paddingRight="12dp"
         android:paddingTop="12dp"
+        android:paddingRight="12dp"
         android:paddingBottom="12dp">
 
+        <!-- 段头：日期 / 周几 / 第N周 / 倒计时 -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:baselineAligned="true">
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
             <TextView
                 android:id="@+id/w_date"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:fontFamily="sans-serif-medium"
-                android:includeFontPadding="false"
-                android:maxLines="1"
-                android:textColor="@color/cw_on_surface"
                 android:textSize="17sp"
                 android:textStyle="bold" />
             <TextView
@@ -48,63 +42,61 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="6dp"
-                android:includeFontPadding="false"
-                android:maxLines="1"
-                android:textColor="@color/cw_on_surface_variant"
-                android:textSize="12sp" />
-            <ImageView
+                android:textSize="13sp" />
+            <TextView
                 android:layout_width="0dp"
                 android:layout_height="1dp"
-                android:layout_weight="1"
-                android:contentDescription="@null" />
+                android:layout_weight="1" />
             <TextView
-                android:id="@+id/w_meta"
+                android:id="@+id/w_week"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:fontFamily="sans-serif-medium"
-                android:includeFontPadding="false"
-                android:maxLines="1"
-                android:textColor="@color/cw_on_surface_variant"
-                android:textSize="11sp" />
+                android:textSize="11sp"
+                android:textStyle="bold" />
             <TextView
                 android:id="@+id/w_count"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:fontFamily="sans-serif-medium"
-                android:includeFontPadding="false"
-                android:maxLines="1"
-                android:textColor="@color/cw_on_surface_variant"
+                android:layout_marginStart="6dp"
+                android:textSize="11sp" />
+            <TextView
+                android:id="@+id/w_meta"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
                 android:textSize="11sp"
                 android:visibility="gone" />
         </LinearLayout>
 
+        <!-- 课程卡列表 -->
         <LinearLayout
             android:id="@+id/w_list"
             android:layout_width="match_parent"
             android:layout_height="0dp"
+            android:layout_marginTop="6dp"
             android:layout_weight="1"
-            android:layout_marginTop="8dp"
             android:orientation="vertical">
 
-            <!-- 卡 1 -->
             <LinearLayout
                 android:id="@+id/w_row1"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="6dp"
-                android:background="@drawable/card_session_tl"
-                android:clipToOutline="true"
+                android:layout_height="53dp"
+                android:layout_marginBottom="8dp"
+                android:background="@drawable/w_card_light"
+                android:gravity="center_vertical"
                 android:orientation="horizontal"
-                android:paddingLeft="8dp"
-                android:paddingTop="8dp"
-                android:paddingRight="8dp"
-                android:paddingBottom="8dp">
+                android:paddingLeft="5dp"
+                android:paddingTop="5dp"
+                android:paddingRight="9dp"
+                android:paddingBottom="5dp">
+
+                <!-- 时间列：开始胶囊 / 虚线 / 结束胶囊 -->
                 <LinearLayout
-                    android:layout_width="54dp"
+                    android:layout_width="52dp"
                     android:layout_height="wrap_content"
+                    android:gravity="center_horizontal"
                     android:orientation="vertical">
                     <FrameLayout
-                        android:layout_width="50dp"
+                        android:layout_width="52dp"
                         android:layout_height="20dp">
                         <ImageView
                             android:id="@+id/w_chip1"
@@ -121,49 +113,47 @@
                             android:gravity="center"
                             android:includeFontPadding="false"
                             android:maxLines="1"
-                            android:textColor="@color/cw_on_surface"
-                            android:textSize="11.5sp"
+                            android:textSize="12sp"
                             android:textStyle="bold" />
                     </FrameLayout>
-                                        <ImageView
+                    <ImageView
                         android:id="@+id/w_dash1"
                         android:layout_width="2dp"
-                        android:layout_height="8dp"
-                        android:layout_gravity="center_horizontal"
-                        android:layout_marginLeft="10dp"
-                        android:layout_marginTop="2dp"
-                        android:src="@drawable/w_dash"
-                        android:contentDescription="@null" />
-<TextView
+                        android:layout_height="5dp"
+                        android:contentDescription="@null"
+                        android:src="@drawable/w_dash" />
+                    <TextView
                         android:id="@+id/w_end1"
-                        android:layout_width="50dp"
-                        android:layout_height="14dp"
-                        android:layout_gravity="center_horizontal"
+                        android:layout_width="52dp"
+                        android:layout_height="18dp"
+                        android:background="@drawable/w_pill_neutral"
                         android:fontFeatureSettings="tnum"
                         android:gravity="center"
                         android:includeFontPadding="false"
                         android:maxLines="1"
-                        android:textColor="@color/cw_on_surface_variant"
                         android:textSize="10.5sp" />
                 </LinearLayout>
+
+                <!-- 课程色竖条 -->
                 <ImageView
                     android:id="@+id/w_bar1"
                     android:layout_width="4dp"
                     android:layout_height="match_parent"
-                    android:layout_marginStart="6dp"
+                    android:layout_marginStart="2dp"
                     android:contentDescription="@null"
-                    android:minHeight="40dp"
-                    android:scaleType="fitXY"
                     android:src="@drawable/w_course_bar" />
+
+                <!-- 内容区 -->
                 <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="10dp"
+                    android:layout_marginStart="4dp"
                     android:layout_weight="1"
                     android:orientation="vertical">
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
                         android:orientation="horizontal">
                         <TextView
                             android:id="@+id/w_title1"
@@ -171,43 +161,36 @@
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
                             android:ellipsize="end"
-                            android:fontFamily="sans-serif-medium"
-                            android:includeFontPadding="false"
                             android:maxLines="1"
-                            android:textColor="@color/cw_on_surface"
-                            android:textSize="14sp"
+                            android:textSize="17sp"
                             android:textStyle="bold" />
                         <TextView
                             android:id="@+id/w_kind1"
                             android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="8dp"
-                            android:background="@drawable/w_kind_pill"
-                            android:maxLines="1"
+                            android:layout_height="19dp"
+                            android:layout_marginStart="4dp"
+                            android:background="@drawable/w_pill_light"
+                            android:gravity="center"
                             android:paddingLeft="9dp"
-                            android:paddingTop="3dp"
                             android:paddingRight="9dp"
-                            android:paddingBottom="3dp"
-                            android:textColor="@color/cw_primary"
-                            android:textSize="10sp"
+                            android:textSize="10.5sp"
                             android:textStyle="bold" />
-                    <TextView
-                        android:id="@+id/w_src1"
-                        android:layout_width="wrap_content"
-                        android:layout_height="19dp"
-                        android:layout_marginStart="4dp"
-                        android:gravity="center"
-                        android:paddingLeft="9dp"
-                        android:paddingRight="9dp"
-                        android:text=""
-                        android:textSize="10sp"
-                        android:textStyle="bold"
-                        android:background="@drawable/w_pill_light" />
+                        <TextView
+                            android:id="@+id/w_src1"
+                            android:layout_width="wrap_content"
+                            android:layout_height="19dp"
+                            android:layout_marginStart="4dp"
+                            android:background="@drawable/w_pill_light"
+                            android:gravity="center"
+                            android:paddingLeft="9dp"
+                            android:paddingRight="9dp"
+                            android:textSize="10.5sp"
+                            android:textStyle="bold" />
                     </LinearLayout>
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
+                        android:layout_marginTop="2dp"
                         android:gravity="center_vertical"
                         android:orientation="horizontal">
                         <ImageView
@@ -224,13 +207,12 @@
                             android:layout_weight="1"
                             android:ellipsize="end"
                             android:maxLines="1"
-                            android:textColor="@color/cw_on_surface_variant"
-                            android:textSize="11sp" />
+                            android:textSize="11.5sp" />
                         <ImageView
                             android:id="@+id/w_person1"
                             android:layout_width="12dp"
                             android:layout_height="12dp"
-                            android:layout_marginStart="8dp"
+                            android:layout_marginStart="6dp"
                             android:contentDescription="@null"
                             android:src="@drawable/ic_person_sm" />
                         <TextView
@@ -238,32 +220,34 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginStart="3dp"
+                            android:ellipsize="end"
                             android:maxLines="1"
-                            android:textColor="@color/cw_on_surface_variant"
-                            android:textSize="11sp" />
+                            android:textSize="11.5sp" />
                     </LinearLayout>
                 </LinearLayout>
             </LinearLayout>
 
-            <!-- 卡 2 -->
             <LinearLayout
                 android:id="@+id/w_row2"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="6dp"
-                android:background="@drawable/card_session_tl"
-                android:clipToOutline="true"
+                android:layout_height="53dp"
+                android:layout_marginBottom="8dp"
+                android:background="@drawable/w_card_light"
+                android:gravity="center_vertical"
                 android:orientation="horizontal"
-                android:paddingLeft="8dp"
-                android:paddingTop="8dp"
-                android:paddingRight="8dp"
-                android:paddingBottom="8dp">
+                android:paddingLeft="5dp"
+                android:paddingTop="5dp"
+                android:paddingRight="9dp"
+                android:paddingBottom="5dp">
+
+                <!-- 时间列：开始胶囊 / 虚线 / 结束胶囊 -->
                 <LinearLayout
-                    android:layout_width="54dp"
+                    android:layout_width="52dp"
                     android:layout_height="wrap_content"
+                    android:gravity="center_horizontal"
                     android:orientation="vertical">
                     <FrameLayout
-                        android:layout_width="50dp"
+                        android:layout_width="52dp"
                         android:layout_height="20dp">
                         <ImageView
                             android:id="@+id/w_chip2"
@@ -280,49 +264,47 @@
                             android:gravity="center"
                             android:includeFontPadding="false"
                             android:maxLines="1"
-                            android:textColor="@color/cw_on_surface"
-                            android:textSize="11.5sp"
+                            android:textSize="12sp"
                             android:textStyle="bold" />
                     </FrameLayout>
-                                        <ImageView
+                    <ImageView
                         android:id="@+id/w_dash2"
                         android:layout_width="2dp"
-                        android:layout_height="8dp"
-                        android:layout_gravity="center_horizontal"
-                        android:layout_marginLeft="10dp"
-                        android:layout_marginTop="2dp"
-                        android:src="@drawable/w_dash"
-                        android:contentDescription="@null" />
-<TextView
+                        android:layout_height="5dp"
+                        android:contentDescription="@null"
+                        android:src="@drawable/w_dash" />
+                    <TextView
                         android:id="@+id/w_end2"
-                        android:layout_width="50dp"
-                        android:layout_height="14dp"
-                        android:layout_gravity="center_horizontal"
+                        android:layout_width="52dp"
+                        android:layout_height="18dp"
+                        android:background="@drawable/w_pill_neutral"
                         android:fontFeatureSettings="tnum"
                         android:gravity="center"
                         android:includeFontPadding="false"
                         android:maxLines="1"
-                        android:textColor="@color/cw_on_surface_variant"
                         android:textSize="10.5sp" />
                 </LinearLayout>
+
+                <!-- 课程色竖条 -->
                 <ImageView
                     android:id="@+id/w_bar2"
                     android:layout_width="4dp"
                     android:layout_height="match_parent"
-                    android:layout_marginStart="6dp"
+                    android:layout_marginStart="2dp"
                     android:contentDescription="@null"
-                    android:minHeight="40dp"
-                    android:scaleType="fitXY"
                     android:src="@drawable/w_course_bar" />
+
+                <!-- 内容区 -->
                 <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="10dp"
+                    android:layout_marginStart="4dp"
                     android:layout_weight="1"
                     android:orientation="vertical">
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
                         android:orientation="horizontal">
                         <TextView
                             android:id="@+id/w_title2"
@@ -330,43 +312,36 @@
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
                             android:ellipsize="end"
-                            android:fontFamily="sans-serif-medium"
-                            android:includeFontPadding="false"
                             android:maxLines="1"
-                            android:textColor="@color/cw_on_surface"
-                            android:textSize="14sp"
+                            android:textSize="17sp"
                             android:textStyle="bold" />
                         <TextView
                             android:id="@+id/w_kind2"
                             android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="8dp"
-                            android:background="@drawable/w_kind_pill"
-                            android:maxLines="1"
+                            android:layout_height="19dp"
+                            android:layout_marginStart="4dp"
+                            android:background="@drawable/w_pill_light"
+                            android:gravity="center"
                             android:paddingLeft="9dp"
-                            android:paddingTop="3dp"
                             android:paddingRight="9dp"
-                            android:paddingBottom="3dp"
-                            android:textColor="@color/cw_primary"
-                            android:textSize="10sp"
+                            android:textSize="10.5sp"
                             android:textStyle="bold" />
-                    <TextView
-                        android:id="@+id/w_src2"
-                        android:layout_width="wrap_content"
-                        android:layout_height="19dp"
-                        android:layout_marginStart="4dp"
-                        android:gravity="center"
-                        android:paddingLeft="9dp"
-                        android:paddingRight="9dp"
-                        android:text=""
-                        android:textSize="10sp"
-                        android:textStyle="bold"
-                        android:background="@drawable/w_pill_light" />
+                        <TextView
+                            android:id="@+id/w_src2"
+                            android:layout_width="wrap_content"
+                            android:layout_height="19dp"
+                            android:layout_marginStart="4dp"
+                            android:background="@drawable/w_pill_light"
+                            android:gravity="center"
+                            android:paddingLeft="9dp"
+                            android:paddingRight="9dp"
+                            android:textSize="10.5sp"
+                            android:textStyle="bold" />
                     </LinearLayout>
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
+                        android:layout_marginTop="2dp"
                         android:gravity="center_vertical"
                         android:orientation="horizontal">
                         <ImageView
@@ -383,13 +358,12 @@
                             android:layout_weight="1"
                             android:ellipsize="end"
                             android:maxLines="1"
-                            android:textColor="@color/cw_on_surface_variant"
-                            android:textSize="11sp" />
+                            android:textSize="11.5sp" />
                         <ImageView
                             android:id="@+id/w_person2"
                             android:layout_width="12dp"
                             android:layout_height="12dp"
-                            android:layout_marginStart="8dp"
+                            android:layout_marginStart="6dp"
                             android:contentDescription="@null"
                             android:src="@drawable/ic_person_sm" />
                         <TextView
@@ -397,32 +371,34 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginStart="3dp"
+                            android:ellipsize="end"
                             android:maxLines="1"
-                            android:textColor="@color/cw_on_surface_variant"
-                            android:textSize="11sp" />
+                            android:textSize="11.5sp" />
                     </LinearLayout>
                 </LinearLayout>
             </LinearLayout>
 
-            <!-- 卡 3 -->
             <LinearLayout
                 android:id="@+id/w_row3"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="6dp"
-                android:background="@drawable/card_session_tl"
-                android:clipToOutline="true"
+                android:layout_height="53dp"
+                android:layout_marginBottom="8dp"
+                android:background="@drawable/w_card_light"
+                android:gravity="center_vertical"
                 android:orientation="horizontal"
-                android:paddingLeft="8dp"
-                android:paddingTop="8dp"
-                android:paddingRight="8dp"
-                android:paddingBottom="8dp">
+                android:paddingLeft="5dp"
+                android:paddingTop="5dp"
+                android:paddingRight="9dp"
+                android:paddingBottom="5dp">
+
+                <!-- 时间列：开始胶囊 / 虚线 / 结束胶囊 -->
                 <LinearLayout
-                    android:layout_width="54dp"
+                    android:layout_width="52dp"
                     android:layout_height="wrap_content"
+                    android:gravity="center_horizontal"
                     android:orientation="vertical">
                     <FrameLayout
-                        android:layout_width="50dp"
+                        android:layout_width="52dp"
                         android:layout_height="20dp">
                         <ImageView
                             android:id="@+id/w_chip3"
@@ -439,49 +415,47 @@
                             android:gravity="center"
                             android:includeFontPadding="false"
                             android:maxLines="1"
-                            android:textColor="@color/cw_on_surface"
-                            android:textSize="11.5sp"
+                            android:textSize="12sp"
                             android:textStyle="bold" />
                     </FrameLayout>
-                                        <ImageView
+                    <ImageView
                         android:id="@+id/w_dash3"
                         android:layout_width="2dp"
-                        android:layout_height="8dp"
-                        android:layout_gravity="center_horizontal"
-                        android:layout_marginLeft="10dp"
-                        android:layout_marginTop="2dp"
-                        android:src="@drawable/w_dash"
-                        android:contentDescription="@null" />
-<TextView
+                        android:layout_height="5dp"
+                        android:contentDescription="@null"
+                        android:src="@drawable/w_dash" />
+                    <TextView
                         android:id="@+id/w_end3"
-                        android:layout_width="50dp"
-                        android:layout_height="14dp"
-                        android:layout_gravity="center_horizontal"
+                        android:layout_width="52dp"
+                        android:layout_height="18dp"
+                        android:background="@drawable/w_pill_neutral"
                         android:fontFeatureSettings="tnum"
                         android:gravity="center"
                         android:includeFontPadding="false"
                         android:maxLines="1"
-                        android:textColor="@color/cw_on_surface_variant"
                         android:textSize="10.5sp" />
                 </LinearLayout>
+
+                <!-- 课程色竖条 -->
                 <ImageView
                     android:id="@+id/w_bar3"
                     android:layout_width="4dp"
                     android:layout_height="match_parent"
-                    android:layout_marginStart="6dp"
+                    android:layout_marginStart="2dp"
                     android:contentDescription="@null"
-                    android:minHeight="40dp"
-                    android:scaleType="fitXY"
                     android:src="@drawable/w_course_bar" />
+
+                <!-- 内容区 -->
                 <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="10dp"
+                    android:layout_marginStart="4dp"
                     android:layout_weight="1"
                     android:orientation="vertical">
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
                         android:orientation="horizontal">
                         <TextView
                             android:id="@+id/w_title3"
@@ -489,43 +463,36 @@
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
                             android:ellipsize="end"
-                            android:fontFamily="sans-serif-medium"
-                            android:includeFontPadding="false"
                             android:maxLines="1"
-                            android:textColor="@color/cw_on_surface"
-                            android:textSize="14sp"
+                            android:textSize="17sp"
                             android:textStyle="bold" />
                         <TextView
                             android:id="@+id/w_kind3"
                             android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="8dp"
-                            android:background="@drawable/w_kind_pill"
-                            android:maxLines="1"
+                            android:layout_height="19dp"
+                            android:layout_marginStart="4dp"
+                            android:background="@drawable/w_pill_light"
+                            android:gravity="center"
                             android:paddingLeft="9dp"
-                            android:paddingTop="3dp"
                             android:paddingRight="9dp"
-                            android:paddingBottom="3dp"
-                            android:textColor="@color/cw_primary"
-                            android:textSize="10sp"
+                            android:textSize="10.5sp"
                             android:textStyle="bold" />
-                    <TextView
-                        android:id="@+id/w_src3"
-                        android:layout_width="wrap_content"
-                        android:layout_height="19dp"
-                        android:layout_marginStart="4dp"
-                        android:gravity="center"
-                        android:paddingLeft="9dp"
-                        android:paddingRight="9dp"
-                        android:text=""
-                        android:textSize="10sp"
-                        android:textStyle="bold"
-                        android:background="@drawable/w_pill_light" />
+                        <TextView
+                            android:id="@+id/w_src3"
+                            android:layout_width="wrap_content"
+                            android:layout_height="19dp"
+                            android:layout_marginStart="4dp"
+                            android:background="@drawable/w_pill_light"
+                            android:gravity="center"
+                            android:paddingLeft="9dp"
+                            android:paddingRight="9dp"
+                            android:textSize="10.5sp"
+                            android:textStyle="bold" />
                     </LinearLayout>
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
+                        android:layout_marginTop="2dp"
                         android:gravity="center_vertical"
                         android:orientation="horizontal">
                         <ImageView
@@ -542,13 +509,12 @@
                             android:layout_weight="1"
                             android:ellipsize="end"
                             android:maxLines="1"
-                            android:textColor="@color/cw_on_surface_variant"
-                            android:textSize="11sp" />
+                            android:textSize="11.5sp" />
                         <ImageView
                             android:id="@+id/w_person3"
                             android:layout_width="12dp"
                             android:layout_height="12dp"
-                            android:layout_marginStart="8dp"
+                            android:layout_marginStart="6dp"
                             android:contentDescription="@null"
                             android:src="@drawable/ic_person_sm" />
                         <TextView
@@ -556,32 +522,34 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginStart="3dp"
+                            android:ellipsize="end"
                             android:maxLines="1"
-                            android:textColor="@color/cw_on_surface_variant"
-                            android:textSize="11sp" />
+                            android:textSize="11.5sp" />
                     </LinearLayout>
                 </LinearLayout>
             </LinearLayout>
 
-            <!-- 卡 4 -->
             <LinearLayout
                 android:id="@+id/w_row4"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="6dp"
-                android:background="@drawable/card_session_tl"
-                android:clipToOutline="true"
+                android:layout_height="53dp"
+                android:layout_marginBottom="8dp"
+                android:background="@drawable/w_card_light"
+                android:gravity="center_vertical"
                 android:orientation="horizontal"
-                android:paddingLeft="8dp"
-                android:paddingTop="8dp"
-                android:paddingRight="8dp"
-                android:paddingBottom="8dp">
+                android:paddingLeft="5dp"
+                android:paddingTop="5dp"
+                android:paddingRight="9dp"
+                android:paddingBottom="5dp">
+
+                <!-- 时间列：开始胶囊 / 虚线 / 结束胶囊 -->
                 <LinearLayout
-                    android:layout_width="54dp"
+                    android:layout_width="52dp"
                     android:layout_height="wrap_content"
+                    android:gravity="center_horizontal"
                     android:orientation="vertical">
                     <FrameLayout
-                        android:layout_width="50dp"
+                        android:layout_width="52dp"
                         android:layout_height="20dp">
                         <ImageView
                             android:id="@+id/w_chip4"
@@ -598,49 +566,47 @@
                             android:gravity="center"
                             android:includeFontPadding="false"
                             android:maxLines="1"
-                            android:textColor="@color/cw_on_surface"
-                            android:textSize="11.5sp"
+                            android:textSize="12sp"
                             android:textStyle="bold" />
                     </FrameLayout>
-                                        <ImageView
+                    <ImageView
                         android:id="@+id/w_dash4"
                         android:layout_width="2dp"
-                        android:layout_height="8dp"
-                        android:layout_gravity="center_horizontal"
-                        android:layout_marginLeft="10dp"
-                        android:layout_marginTop="2dp"
-                        android:src="@drawable/w_dash"
-                        android:contentDescription="@null" />
-<TextView
+                        android:layout_height="5dp"
+                        android:contentDescription="@null"
+                        android:src="@drawable/w_dash" />
+                    <TextView
                         android:id="@+id/w_end4"
-                        android:layout_width="50dp"
-                        android:layout_height="14dp"
-                        android:layout_gravity="center_horizontal"
+                        android:layout_width="52dp"
+                        android:layout_height="18dp"
+                        android:background="@drawable/w_pill_neutral"
                         android:fontFeatureSettings="tnum"
                         android:gravity="center"
                         android:includeFontPadding="false"
                         android:maxLines="1"
-                        android:textColor="@color/cw_on_surface_variant"
                         android:textSize="10.5sp" />
                 </LinearLayout>
+
+                <!-- 课程色竖条 -->
                 <ImageView
                     android:id="@+id/w_bar4"
                     android:layout_width="4dp"
                     android:layout_height="match_parent"
-                    android:layout_marginStart="6dp"
+                    android:layout_marginStart="2dp"
                     android:contentDescription="@null"
-                    android:minHeight="40dp"
-                    android:scaleType="fitXY"
                     android:src="@drawable/w_course_bar" />
+
+                <!-- 内容区 -->
                 <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="10dp"
+                    android:layout_marginStart="4dp"
                     android:layout_weight="1"
                     android:orientation="vertical">
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
                         android:orientation="horizontal">
                         <TextView
                             android:id="@+id/w_title4"
@@ -648,43 +614,36 @@
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
                             android:ellipsize="end"
-                            android:fontFamily="sans-serif-medium"
-                            android:includeFontPadding="false"
                             android:maxLines="1"
-                            android:textColor="@color/cw_on_surface"
-                            android:textSize="14sp"
+                            android:textSize="17sp"
                             android:textStyle="bold" />
                         <TextView
                             android:id="@+id/w_kind4"
                             android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="8dp"
-                            android:background="@drawable/w_kind_pill"
-                            android:maxLines="1"
+                            android:layout_height="19dp"
+                            android:layout_marginStart="4dp"
+                            android:background="@drawable/w_pill_light"
+                            android:gravity="center"
                             android:paddingLeft="9dp"
-                            android:paddingTop="3dp"
                             android:paddingRight="9dp"
-                            android:paddingBottom="3dp"
-                            android:textColor="@color/cw_primary"
-                            android:textSize="10sp"
+                            android:textSize="10.5sp"
                             android:textStyle="bold" />
-                    <TextView
-                        android:id="@+id/w_src4"
-                        android:layout_width="wrap_content"
-                        android:layout_height="19dp"
-                        android:layout_marginStart="4dp"
-                        android:gravity="center"
-                        android:paddingLeft="9dp"
-                        android:paddingRight="9dp"
-                        android:text=""
-                        android:textSize="10sp"
-                        android:textStyle="bold"
-                        android:background="@drawable/w_pill_light" />
+                        <TextView
+                            android:id="@+id/w_src4"
+                            android:layout_width="wrap_content"
+                            android:layout_height="19dp"
+                            android:layout_marginStart="4dp"
+                            android:background="@drawable/w_pill_light"
+                            android:gravity="center"
+                            android:paddingLeft="9dp"
+                            android:paddingRight="9dp"
+                            android:textSize="10.5sp"
+                            android:textStyle="bold" />
                     </LinearLayout>
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
+                        android:layout_marginTop="2dp"
                         android:gravity="center_vertical"
                         android:orientation="horizontal">
                         <ImageView
@@ -701,13 +660,12 @@
                             android:layout_weight="1"
                             android:ellipsize="end"
                             android:maxLines="1"
-                            android:textColor="@color/cw_on_surface_variant"
-                            android:textSize="11sp" />
+                            android:textSize="11.5sp" />
                         <ImageView
                             android:id="@+id/w_person4"
                             android:layout_width="12dp"
                             android:layout_height="12dp"
-                            android:layout_marginStart="8dp"
+                            android:layout_marginStart="6dp"
                             android:contentDescription="@null"
                             android:src="@drawable/ic_person_sm" />
                         <TextView
@@ -715,32 +673,34 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginStart="3dp"
+                            android:ellipsize="end"
                             android:maxLines="1"
-                            android:textColor="@color/cw_on_surface_variant"
-                            android:textSize="11sp" />
+                            android:textSize="11.5sp" />
                     </LinearLayout>
                 </LinearLayout>
             </LinearLayout>
 
-            <!-- 卡 5 -->
             <LinearLayout
                 android:id="@+id/w_row5"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="6dp"
-                android:background="@drawable/card_session_tl"
-                android:clipToOutline="true"
+                android:layout_height="53dp"
+                android:layout_marginBottom="8dp"
+                android:background="@drawable/w_card_light"
+                android:gravity="center_vertical"
                 android:orientation="horizontal"
-                android:paddingLeft="8dp"
-                android:paddingTop="8dp"
-                android:paddingRight="8dp"
-                android:paddingBottom="8dp">
+                android:paddingLeft="5dp"
+                android:paddingTop="5dp"
+                android:paddingRight="9dp"
+                android:paddingBottom="5dp">
+
+                <!-- 时间列：开始胶囊 / 虚线 / 结束胶囊 -->
                 <LinearLayout
-                    android:layout_width="54dp"
+                    android:layout_width="52dp"
                     android:layout_height="wrap_content"
+                    android:gravity="center_horizontal"
                     android:orientation="vertical">
                     <FrameLayout
-                        android:layout_width="50dp"
+                        android:layout_width="52dp"
                         android:layout_height="20dp">
                         <ImageView
                             android:id="@+id/w_chip5"
@@ -757,49 +717,47 @@
                             android:gravity="center"
                             android:includeFontPadding="false"
                             android:maxLines="1"
-                            android:textColor="@color/cw_on_surface"
-                            android:textSize="11.5sp"
+                            android:textSize="12sp"
                             android:textStyle="bold" />
                     </FrameLayout>
-                                        <ImageView
+                    <ImageView
                         android:id="@+id/w_dash5"
                         android:layout_width="2dp"
-                        android:layout_height="8dp"
-                        android:layout_gravity="center_horizontal"
-                        android:layout_marginLeft="10dp"
-                        android:layout_marginTop="2dp"
-                        android:src="@drawable/w_dash"
-                        android:contentDescription="@null" />
-<TextView
+                        android:layout_height="5dp"
+                        android:contentDescription="@null"
+                        android:src="@drawable/w_dash" />
+                    <TextView
                         android:id="@+id/w_end5"
-                        android:layout_width="50dp"
-                        android:layout_height="14dp"
-                        android:layout_gravity="center_horizontal"
+                        android:layout_width="52dp"
+                        android:layout_height="18dp"
+                        android:background="@drawable/w_pill_neutral"
                         android:fontFeatureSettings="tnum"
                         android:gravity="center"
                         android:includeFontPadding="false"
                         android:maxLines="1"
-                        android:textColor="@color/cw_on_surface_variant"
                         android:textSize="10.5sp" />
                 </LinearLayout>
+
+                <!-- 课程色竖条 -->
                 <ImageView
                     android:id="@+id/w_bar5"
                     android:layout_width="4dp"
                     android:layout_height="match_parent"
-                    android:layout_marginStart="6dp"
+                    android:layout_marginStart="2dp"
                     android:contentDescription="@null"
-                    android:minHeight="40dp"
-                    android:scaleType="fitXY"
                     android:src="@drawable/w_course_bar" />
+
+                <!-- 内容区 -->
                 <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="10dp"
+                    android:layout_marginStart="4dp"
                     android:layout_weight="1"
                     android:orientation="vertical">
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
                         android:orientation="horizontal">
                         <TextView
                             android:id="@+id/w_title5"
@@ -807,43 +765,36 @@
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
                             android:ellipsize="end"
-                            android:fontFamily="sans-serif-medium"
-                            android:includeFontPadding="false"
                             android:maxLines="1"
-                            android:textColor="@color/cw_on_surface"
-                            android:textSize="14sp"
+                            android:textSize="17sp"
                             android:textStyle="bold" />
                         <TextView
                             android:id="@+id/w_kind5"
                             android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="8dp"
-                            android:background="@drawable/w_kind_pill"
-                            android:maxLines="1"
+                            android:layout_height="19dp"
+                            android:layout_marginStart="4dp"
+                            android:background="@drawable/w_pill_light"
+                            android:gravity="center"
                             android:paddingLeft="9dp"
-                            android:paddingTop="3dp"
                             android:paddingRight="9dp"
-                            android:paddingBottom="3dp"
-                            android:textColor="@color/cw_primary"
-                            android:textSize="10sp"
+                            android:textSize="10.5sp"
                             android:textStyle="bold" />
-                    <TextView
-                        android:id="@+id/w_src5"
-                        android:layout_width="wrap_content"
-                        android:layout_height="19dp"
-                        android:layout_marginStart="4dp"
-                        android:gravity="center"
-                        android:paddingLeft="9dp"
-                        android:paddingRight="9dp"
-                        android:text=""
-                        android:textSize="10sp"
-                        android:textStyle="bold"
-                        android:background="@drawable/w_pill_light" />
+                        <TextView
+                            android:id="@+id/w_src5"
+                            android:layout_width="wrap_content"
+                            android:layout_height="19dp"
+                            android:layout_marginStart="4dp"
+                            android:background="@drawable/w_pill_light"
+                            android:gravity="center"
+                            android:paddingLeft="9dp"
+                            android:paddingRight="9dp"
+                            android:textSize="10.5sp"
+                            android:textStyle="bold" />
                     </LinearLayout>
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
+                        android:layout_marginTop="2dp"
                         android:gravity="center_vertical"
                         android:orientation="horizontal">
                         <ImageView
@@ -860,13 +811,12 @@
                             android:layout_weight="1"
                             android:ellipsize="end"
                             android:maxLines="1"
-                            android:textColor="@color/cw_on_surface_variant"
-                            android:textSize="11sp" />
+                            android:textSize="11.5sp" />
                         <ImageView
                             android:id="@+id/w_person5"
                             android:layout_width="12dp"
                             android:layout_height="12dp"
-                            android:layout_marginStart="8dp"
+                            android:layout_marginStart="6dp"
                             android:contentDescription="@null"
                             android:src="@drawable/ic_person_sm" />
                         <TextView
@@ -874,32 +824,34 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginStart="3dp"
+                            android:ellipsize="end"
                             android:maxLines="1"
-                            android:textColor="@color/cw_on_surface_variant"
-                            android:textSize="11sp" />
+                            android:textSize="11.5sp" />
                     </LinearLayout>
                 </LinearLayout>
             </LinearLayout>
 
-            <!-- 卡 6 -->
             <LinearLayout
                 android:id="@+id/w_row6"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="6dp"
-                android:background="@drawable/card_session_tl"
-                android:clipToOutline="true"
+                android:layout_height="53dp"
+                android:layout_marginBottom="8dp"
+                android:background="@drawable/w_card_light"
+                android:gravity="center_vertical"
                 android:orientation="horizontal"
-                android:paddingLeft="8dp"
-                android:paddingTop="8dp"
-                android:paddingRight="8dp"
-                android:paddingBottom="8dp">
+                android:paddingLeft="5dp"
+                android:paddingTop="5dp"
+                android:paddingRight="9dp"
+                android:paddingBottom="5dp">
+
+                <!-- 时间列：开始胶囊 / 虚线 / 结束胶囊 -->
                 <LinearLayout
-                    android:layout_width="54dp"
+                    android:layout_width="52dp"
                     android:layout_height="wrap_content"
+                    android:gravity="center_horizontal"
                     android:orientation="vertical">
                     <FrameLayout
-                        android:layout_width="50dp"
+                        android:layout_width="52dp"
                         android:layout_height="20dp">
                         <ImageView
                             android:id="@+id/w_chip6"
@@ -916,49 +868,47 @@
                             android:gravity="center"
                             android:includeFontPadding="false"
                             android:maxLines="1"
-                            android:textColor="@color/cw_on_surface"
-                            android:textSize="11.5sp"
+                            android:textSize="12sp"
                             android:textStyle="bold" />
                     </FrameLayout>
-                                        <ImageView
+                    <ImageView
                         android:id="@+id/w_dash6"
                         android:layout_width="2dp"
-                        android:layout_height="8dp"
-                        android:layout_gravity="center_horizontal"
-                        android:layout_marginLeft="10dp"
-                        android:layout_marginTop="2dp"
-                        android:src="@drawable/w_dash"
-                        android:contentDescription="@null" />
-<TextView
+                        android:layout_height="5dp"
+                        android:contentDescription="@null"
+                        android:src="@drawable/w_dash" />
+                    <TextView
                         android:id="@+id/w_end6"
-                        android:layout_width="50dp"
-                        android:layout_height="14dp"
-                        android:layout_gravity="center_horizontal"
+                        android:layout_width="52dp"
+                        android:layout_height="18dp"
+                        android:background="@drawable/w_pill_neutral"
                         android:fontFeatureSettings="tnum"
                         android:gravity="center"
                         android:includeFontPadding="false"
                         android:maxLines="1"
-                        android:textColor="@color/cw_on_surface_variant"
                         android:textSize="10.5sp" />
                 </LinearLayout>
+
+                <!-- 课程色竖条 -->
                 <ImageView
                     android:id="@+id/w_bar6"
                     android:layout_width="4dp"
                     android:layout_height="match_parent"
-                    android:layout_marginStart="6dp"
+                    android:layout_marginStart="2dp"
                     android:contentDescription="@null"
-                    android:minHeight="40dp"
-                    android:scaleType="fitXY"
                     android:src="@drawable/w_course_bar" />
+
+                <!-- 内容区 -->
                 <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="10dp"
+                    android:layout_marginStart="4dp"
                     android:layout_weight="1"
                     android:orientation="vertical">
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
                         android:orientation="horizontal">
                         <TextView
                             android:id="@+id/w_title6"
@@ -966,43 +916,36 @@
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
                             android:ellipsize="end"
-                            android:fontFamily="sans-serif-medium"
-                            android:includeFontPadding="false"
                             android:maxLines="1"
-                            android:textColor="@color/cw_on_surface"
-                            android:textSize="14sp"
+                            android:textSize="17sp"
                             android:textStyle="bold" />
                         <TextView
                             android:id="@+id/w_kind6"
                             android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="8dp"
-                            android:background="@drawable/w_kind_pill"
-                            android:maxLines="1"
+                            android:layout_height="19dp"
+                            android:layout_marginStart="4dp"
+                            android:background="@drawable/w_pill_light"
+                            android:gravity="center"
                             android:paddingLeft="9dp"
-                            android:paddingTop="3dp"
                             android:paddingRight="9dp"
-                            android:paddingBottom="3dp"
-                            android:textColor="@color/cw_primary"
-                            android:textSize="10sp"
+                            android:textSize="10.5sp"
                             android:textStyle="bold" />
-                    <TextView
-                        android:id="@+id/w_src6"
-                        android:layout_width="wrap_content"
-                        android:layout_height="19dp"
-                        android:layout_marginStart="4dp"
-                        android:gravity="center"
-                        android:paddingLeft="9dp"
-                        android:paddingRight="9dp"
-                        android:text=""
-                        android:textSize="10sp"
-                        android:textStyle="bold"
-                        android:background="@drawable/w_pill_light" />
+                        <TextView
+                            android:id="@+id/w_src6"
+                            android:layout_width="wrap_content"
+                            android:layout_height="19dp"
+                            android:layout_marginStart="4dp"
+                            android:background="@drawable/w_pill_light"
+                            android:gravity="center"
+                            android:paddingLeft="9dp"
+                            android:paddingRight="9dp"
+                            android:textSize="10.5sp"
+                            android:textStyle="bold" />
                     </LinearLayout>
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
+                        android:layout_marginTop="2dp"
                         android:gravity="center_vertical"
                         android:orientation="horizontal">
                         <ImageView
@@ -1019,13 +962,12 @@
                             android:layout_weight="1"
                             android:ellipsize="end"
                             android:maxLines="1"
-                            android:textColor="@color/cw_on_surface_variant"
-                            android:textSize="11sp" />
+                            android:textSize="11.5sp" />
                         <ImageView
                             android:id="@+id/w_person6"
                             android:layout_width="12dp"
                             android:layout_height="12dp"
-                            android:layout_marginStart="8dp"
+                            android:layout_marginStart="6dp"
                             android:contentDescription="@null"
                             android:src="@drawable/ic_person_sm" />
                         <TextView
@@ -1033,46 +975,41 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginStart="3dp"
+                            android:ellipsize="end"
                             android:maxLines="1"
-                            android:textColor="@color/cw_on_surface_variant"
-                            android:textSize="11sp" />
+                            android:textSize="11.5sp" />
                     </LinearLayout>
                 </LinearLayout>
             </LinearLayout>
+
         </LinearLayout>
 
+        <!-- 空态 -->
         <LinearLayout
             android:id="@+id/w_empty"
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="1"
-            android:gravity="center_vertical"
+            android:gravity="center"
             android:orientation="vertical"
             android:visibility="gone">
             <TextView
                 android:id="@+id/w_empty_t"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:fontFamily="sans-serif-medium"
-                android:textColor="@color/cw_on_surface"
-                android:textSize="13sp" />
+                android:textStyle="bold" />
             <TextView
                 android:id="@+id/w_empty_s"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
-                android:textColor="@color/cw_on_surface_variant"
-                android:textSize="11sp" />
+                android:gravity="center" />
         </LinearLayout>
 
         <TextView
             android:id="@+id/w_foot"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="2dp"
-            android:ellipsize="end"
-            android:maxLines="1"
-            android:textColor="@color/cw_on_surface_variant"
-            android:textSize="10sp" />
+            android:layout_marginTop="4dp" />
     </LinearLayout>
 </FrameLayout>

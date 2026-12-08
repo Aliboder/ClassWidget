@@ -73,7 +73,8 @@ class WidgetBinder(private val appContext: Context) {
             }
             rv.setViewVisibility(cardId, View.VISIBLE)
             rv.setInt(cardId, "setBackgroundResource", if (row.live) palette.cardLiveRes else palette.cardBgRes)
-            rv.setViewPadding(cardId, dp(WidgetSpec.CARD_TIME_W * 0.16f), dp(WidgetSpec.CARD_PAD_V),
+            rv.setViewLayoutHeight(cardId, dp(WidgetSpec.CARD_MIN_H).toFloat(), TypedValue.COMPLEX_UNIT_PX)
+            rv.setViewPadding(cardId, dp(WidgetSpec.CARD_PAD_V), dp(WidgetSpec.CARD_PAD_V),
                 dp(WidgetSpec.CARD_PAD_R), dp(WidgetSpec.CARD_PAD_V))
             if (api31) {
                 rv.setViewLayoutMargin(cardId, 3, dp(WidgetSpec.CARD_GAP).toFloat(), TypedValue.COMPLEX_UNIT_PX)
