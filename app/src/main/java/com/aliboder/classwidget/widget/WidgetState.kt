@@ -22,6 +22,8 @@ data class WidgetState(
     /** 每张卡的目标高度（dp，0=按内容）；Android 12+ 用它等分，保证比例 */
     val cardHeightDp: Int = 0,
     /** 卡片间距（dp） */
+    /** 卡片宽度（dp）：由组件宽减两侧留白算出，配合卡高锁定长宽比 */
+    val cardWidthDp: Int = 0,
     val gapDp: Int = 6,
     /** 组件内容内距（dp） */
     val padDp: Int = 12,

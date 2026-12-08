@@ -90,6 +90,7 @@ object WidgetStateBuilder {
             footerRight = footerRight,
             fontScale = plan.scale,
             cardHeightDp = plan.cardHeightDp,
+            cardWidthDp = (widthDp - plan.padDp * 2).coerceAtLeast(80),
             gapDp = plan.gapDp,
             padDp = plan.padDp,
             headerScale = plan.headerScale,
