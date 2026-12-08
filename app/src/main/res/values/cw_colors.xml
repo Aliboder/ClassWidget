@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 新设计系统的颜色角色（浅色）。深色在 values-night/cw_colors.xml，同名覆盖。
+     ⛔ 代码与布局里只写 @color/cw_* 或 R.color.cw_*，不许出现十六进制字面量。
+     色值来源：小程序 theme/source.js 的 NEUTRAL / DANGER 色阶（跨端同色）。 -->
+<resources>
+    <!-- 表面与文字 -->
+    <color name="cw_surface">#FFFFFFFF</color>
+    <color name="cw_sunken">#FFF5F7F8</color>
+    <color name="cw_surface_raised">#FFFFFFFF</color>
+    <color name="cw_on_surface">#FF14181C</color>
+    <color name="cw_on_surface_variant">#FF6B7480</color>
+    <color name="cw_on_surface_tertiary">#FF8B949E</color>
+    <color name="cw_outline">#FFE2E6EA</color>
+    <color name="cw_outline_strong">#FFCDD3D9</color>
+    <color name="cw_card_ring">#1A14181C</color>
+    <color name="cw_scrim">#7314181C</color>
+
+    <!-- 强调色（默认薄荷 #17A884，与小程序主色一致；用户可在编辑器换 8 色） -->
+    <color name="cw_primary">#FF17A884</color>
+    <color name="cw_on_primary">#FFFFFFFF</color>
+    <color name="cw_primary_tint">#1417A884</color>
+    <color name="cw_primary_container">#FFE7F6F1</color>
+
+    <!-- 功能色（考试 / 错误 / 日程） -->
+    <color name="cw_danger">#FFB91C1C</color>
+    <color name="cw_danger_container">#FFFEF2F2</color>
+    <color name="cw_on_danger_container">#FFB91C1C</color>
+    <color name="cw_schedule">#FF7C52DB</color>
+    <color name="cw_schedule_container">#FFF3EFFE</color>
+
+    <!-- 组件专用：卡面/行底（半透明压在桌面上） -->
+    <color name="cw_widget_bg">#EDFFFFFF</color>
+    <color name="cw_widget_row">#00000000</color>
+    <color name="cw_widget_row_live">#1417A884</color>
+    <color name="cw_widget_track">#1714181C</color>
+
+    <!-- 课程身份色 18 档（与小程序 palette.js 同算法的产物；节点与色条用） -->
+    <color name="cw_course_0">#FF96003A</color>
+    <color name="cw_course_1">#FFC00021</color>
+    <color name="cw_course_2">#FFD62200</color>
+    <color name="cw_course_3">#FF990000</color>
+    <color name="cw_course_4">#FFAE3600</color>
+    <color name="cw_course_5">#FFB15E00</color>
+    <color name="cw_course_6">#FF696A00</color>
+    <color name="cw_course_7">#FF006200</color>
+    <color name="cw_course_8">#FF007B3F</color>
+    <color name="cw_course_9">#FF005583</color>
+    <color name="cw_course_10">#FF0065C0</color>
+    <color name="cw_course_11">#FF2467F2</color>
+    <color name="cw_course_12">#FF3C27C0</color>
+    <color name="cw_course_13">#FF6D37D2</color>
+    <color name="cw_course_14">#FF9840D5</color>
+    <color name="cw_course_15">#FF7F0090</color>
+    <color name="cw_course_16">#FFA9008E</color>
+    <color name="cw_course_17">#FFCB1981</color>
+</resources>

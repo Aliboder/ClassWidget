@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 间距（4 的倍数） -->
+    <dimen name="cw_sp_1">4dp</dimen>
+    <dimen name="cw_sp_2">8dp</dimen>
+    <dimen name="cw_sp_3">12dp</dimen>
+    <dimen name="cw_sp_4">16dp</dimen>
+    <dimen name="cw_sp_5">20dp</dimen>
+    <dimen name="cw_sp_6">24dp</dimen>
+    <dimen name="cw_sp_8">32dp</dimen>
+
+    <!-- 圆角（4 档语义 + 组件外框 4 档预设） -->
+    <dimen name="cw_r_sm">8dp</dimen>
+    <dimen name="cw_r_card">16dp</dimen>
+    <dimen name="cw_r_sheet">24dp</dimen>
+    <dimen name="cw_r_pill">999dp</dimen>
+
+    <!-- 组件专用 ============ -->
+    <!-- 外框圆角预设（0/1/2/3 → 16/20/24/32，编辑器只给 4 档） -->
+    <dimen name="cw_w_root_r0">16dp</dimen>
+    <dimen name="cw_w_root_r1">20dp</dimen>
+    <dimen name="cw_w_root_r2">24dp</dimen>
+    <dimen name="cw_w_root_r3">32dp</dimen>
+    <!-- 行内圆角（进行中的高亮块） -->
+    <dimen name="cw_w_row_r">12dp</dimen>
+    <!-- 内边距 -->
+    <dimen name="cw_w_pad_h">14dp</dimen>
+    <dimen name="cw_w_pad_v">12dp</dimen>
+    <!-- 时间列宽 / 节点 / 脊线 / 左色条 -->
+    <dimen name="cw_w_time_w">44dp</dimen>
+    <dimen name="cw_w_dot">8dp</dimen>
+    <dimen name="cw_w_spine">1dp</dimen>
+    <dimen name="cw_w_bar">3dp</dimen>
+    <dimen name="cw_w_progress_h">3dp</dimen>
+    <!-- 行高（两档：常规 / 紧凑） -->
+    <dimen name="cw_w_row_h">46dp</dimen>
+    <dimen name="cw_w_row_h_compact">40dp</dimen>
+</resources>

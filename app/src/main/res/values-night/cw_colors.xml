@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 新设计系统的颜色角色（深色）：与 cw_colors.xml 同名，浅深两列对称。 -->
+<resources>
+    <color name="cw_surface">#FF14181C</color>
+    <color name="cw_sunken">#FF0B0E11</color>
+    <color name="cw_surface_raised">#FF1C2126</color>
+    <color name="cw_on_surface">#FFE9EDF0</color>
+    <color name="cw_on_surface_variant">#FFA8B2BC</color>
+    <color name="cw_on_surface_tertiary">#FF6B7480</color>
+    <color name="cw_outline">#FF2B3138</color>
+    <color name="cw_outline_strong">#FF3A424A</color>
+    <color name="cw_card_ring">#1AFFFFFF</color>
+    <color name="cw_scrim">#99000000</color>
+
+    <color name="cw_primary">#FF2ED3A6</color>
+    <color name="cw_on_primary">#FF04241C</color>
+    <color name="cw_primary_tint">#1A2ED3A6</color>
+    <color name="cw_primary_container">#FF0E2A24</color>
+
+    <color name="cw_danger">#FFF87171</color>
+    <color name="cw_danger_container">#FF2C1214</color>
+    <color name="cw_on_danger_container">#FFFECACA</color>
+    <color name="cw_schedule">#FFA78BFA</color>
+    <color name="cw_schedule_container">#FF2A2241</color>
+
+    <color name="cw_widget_bg">#ED171B20</color>
+    <color name="cw_widget_row">#00000000</color>
+    <color name="cw_widget_row_live">#1A2ED3A6</color>
+    <color name="cw_widget_track">#1FFFFFFF</color>
+
+    <color name="cw_course_0">#FF96003A</color>
+    <color name="cw_course_1">#FFC00021</color>
+    <color name="cw_course_2">#FFD62200</color>
+    <color name="cw_course_3">#FF990000</color>
+    <color name="cw_course_4">#FFAE3600</color>
+    <color name="cw_course_5">#FFB15E00</color>
+    <color name="cw_course_6">#FF696A00</color>
+    <color name="cw_course_7">#FF006200</color>
+    <color name="cw_course_8">#FF007B3F</color>
+    <color name="cw_course_9">#FF005583</color>
+    <color name="cw_course_10">#FF0065C0</color>
+    <color name="cw_course_11">#FF2467F2</color>
+    <color name="cw_course_12">#FF3C27C0</color>
+    <color name="cw_course_13">#FF6D37D2</color>
+    <color name="cw_course_14">#FF9840D5</color>
+    <color name="cw_course_15">#FF7F0090</color>
+    <color name="cw_course_16">#FFA9008E</color>
+    <color name="cw_course_17">#FFCB1981</color>
+</resources>
