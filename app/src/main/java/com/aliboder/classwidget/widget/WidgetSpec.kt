@@ -51,10 +51,20 @@ object WidgetSpec {
     // ---- 页脚 ----
     const val FOOTER = 10.5f
 
-    /** 唯一缩放系数：只由宽度决定 */
+    /**
+     * 缩放档位（官方 flexible layouts 口径：widget 按尺寸档位设计，而不是连续等比）。
+     * 同一档位内所有尺寸完全相同 ⇒ 同档设备长得一模一样，跨档也只差一档。
+     * 分档依据：宽度（dp），阈值取自常见格子宽度（70dp/格）。
+     */
     fun scale(widthDp: Int): Float {
         val w = if (widthDp > 0) widthDp.toFloat() else 340f
-        // ⛔ 不封顶：宽度变大 k 必须跟着变大，否则卡片会变扁（长宽比漂移）
-        return (w / BASE_WIDTH_DP).coerceIn(0.5f, 4.0f)
+        return when {
+            w < 250f -> 0.66f   // 2 列
+            w < 320f -> 0.84f   // 3 列
+            w < 400f -> 1.00f   // 4 列（基准）
+            w < 480f -> 1.18f   // 5 列
+            w < 560f -> 1.36f   // 6 列
+            else -> 1.54f       // 平板/更宽
+        }
     }
 }

@@ -30,10 +30,12 @@ class WidgetBinder(private val appContext: Context) {
         val api31 = android.os.Build.VERSION.SDK_INT >= 31
 
         fun dp(v: Float): Int = (v * k * density).toInt()
-        // ⚠️ 带文字的盒子必须乘 scaledDensity（= density × 系统字体缩放），
-        //    否则「字用 sp 会随系统字体放大、盒子用 dp 不变」→ 部分设备底部被裁（已踩）。
-        val scaled = appContext.resources.displayMetrics.scaledDensity
-        fun sdp(v: Float): Int = (v * k * scaled).toInt()
+        // ⚠️ 带文字的盒子要跟随系统字体缩放，所以乘一个「缩放比」（scaledDensity/density），
+        //    但**下发单位用 DIP 而不是 PX**：AOSP 明确说按像素下发在换密度宿主上会崩，
+        //    DIP 让宿主按自己的密度换算（RemoteViews.setViewLayoutWidth/Height 的官方建议）。
+        val metrics = appContext.resources.displayMetrics
+        val fontRatio = if (metrics.density > 0f) metrics.scaledDensity / metrics.density else 1f
+        fun dipv(v: Float): Float = v * k * fontRatio
         fun sp(v: Float): Float = v * k
 
         // ---- 背景 ----
@@ -79,21 +81,21 @@ class WidgetBinder(private val appContext: Context) {
             rv.setViewVisibility(cardId, View.VISIBLE)
             rv.setInt(cardId, "setBackgroundResource", if (row.live) palette.cardLiveRes else palette.cardBgRes)
             // 卡高固定按 k 缩放（长宽比恒定）；空余空间不上缴给卡片，避免比例被拉伸
-            rv.setViewLayoutHeight(cardId, (sdp(WidgetSpec.CARD_MIN_H) + dp(1f)).toFloat(), TypedValue.COMPLEX_UNIT_PX)
+            rv.setViewLayoutHeight(cardId, dipv(WidgetSpec.CARD_MIN_H) + 1f, TypedValue.COMPLEX_UNIT_DIP)
             rv.setViewPadding(cardId, dp(WidgetSpec.CARD_PAD_V), dp(WidgetSpec.CARD_PAD_V),
                 dp(WidgetSpec.CARD_PAD_R), dp(WidgetSpec.CARD_PAD_V))
             if (api31) {
-                rv.setViewLayoutMargin(cardId, 3, dp(WidgetSpec.CARD_GAP).toFloat(), TypedValue.COMPLEX_UNIT_PX)
+                rv.setViewLayoutMargin(cardId, 3, dipv(WidgetSpec.CARD_GAP), TypedValue.COMPLEX_UNIT_DIP)
             }
             rv.setFloat(cardId, "setAlpha", if (row.dim && !row.live) 0.55f else 1f)
 
             // 开始时间：课程色**淡底** + 屏上文字色（对齐小程序 .tm-pill--s）
             // 时间列（父容器）与胶囊一起缩放 —— 只缩胶囊不缩父容器就会被裁成"8:3"
-            if (api31) rv.setViewLayoutWidth(TCOLS[i], dp(WidgetSpec.CARD_TIME_W).toFloat(), TypedValue.COMPLEX_UNIT_PX)
+            if (api31) rv.setViewLayoutWidth(TCOLS[i], dipv(WidgetSpec.CARD_TIME_W), TypedValue.COMPLEX_UNIT_DIP)
             // 时间胶囊整块按 k 缩放（容器 + 文字同步，避免"字变大、胶囊不变"）
             if (api31) {
-                rv.setViewLayoutWidth(CHIPBOXES[i], dp(WidgetSpec.PILL_W).toFloat(), TypedValue.COMPLEX_UNIT_PX)
-                rv.setViewLayoutHeight(CHIPBOXES[i], sdp(WidgetSpec.PILL_START_H).toFloat(), TypedValue.COMPLEX_UNIT_PX)
+                rv.setViewLayoutWidth(CHIPBOXES[i], dipv(WidgetSpec.PILL_W), TypedValue.COMPLEX_UNIT_DIP)
+                rv.setViewLayoutHeight(CHIPBOXES[i], dipv(WidgetSpec.PILL_START_H), TypedValue.COMPLEX_UNIT_DIP)
             }
             rv.setImageViewResource(CHIPS[i], R.drawable.w_time_chip)
             rv.setInt(CHIPS[i], "setColorFilter", Accent.mixOn(palette.cardBg, row.barColor, 0.18f))
@@ -105,8 +107,8 @@ class WidgetBinder(private val appContext: Context) {
             // 虚线（连接两张胶囊）
             rv.setViewVisibility(DASHES[i], if (row.endText.isEmpty()) View.GONE else View.VISIBLE)
             if (api31) {
-                rv.setViewLayoutWidth(DASHES[i], dp(WidgetSpec.DASH_W).toFloat(), TypedValue.COMPLEX_UNIT_PX)
-                rv.setViewLayoutHeight(DASHES[i], sdp(WidgetSpec.DASH_H).toFloat(), TypedValue.COMPLEX_UNIT_PX)
+                rv.setViewLayoutWidth(DASHES[i], dipv(WidgetSpec.DASH_W), TypedValue.COMPLEX_UNIT_DIP)
+                rv.setViewLayoutHeight(DASHES[i], dipv(WidgetSpec.DASH_H), TypedValue.COMPLEX_UNIT_DIP)
             }
 
             // 结束时间：中性胶囊（对齐 .tm-pill--e）
@@ -120,14 +122,14 @@ class WidgetBinder(private val appContext: Context) {
             // 两个胶囊等宽等高：不加内距（加了会把文字挤成"小一圈"，就是你看到的大小不一）
             rv.setViewPadding(ENDS[i], 0, 0, 0, 0)
             if (api31) {
-                rv.setViewLayoutWidth(ENDS[i], dp(WidgetSpec.PILL_W).toFloat(), TypedValue.COMPLEX_UNIT_PX)
-                rv.setViewLayoutHeight(ENDS[i], sdp(WidgetSpec.PILL_END_H).toFloat(), TypedValue.COMPLEX_UNIT_PX)
+                rv.setViewLayoutWidth(ENDS[i], dipv(WidgetSpec.PILL_W), TypedValue.COMPLEX_UNIT_DIP)
+                rv.setViewLayoutHeight(ENDS[i], dipv(WidgetSpec.PILL_END_H), TypedValue.COMPLEX_UNIT_DIP)
             }
 
             // 课程色竖条
             rv.setImageViewResource(BARS[i], R.drawable.w_course_bar)
             rv.setInt(BARS[i], "setColorFilter", row.barColor)
-            if (api31) rv.setViewLayoutWidth(BARS[i], dp(WidgetSpec.STRIP_W).toFloat(), TypedValue.COMPLEX_UNIT_PX)
+            if (api31) rv.setViewLayoutWidth(BARS[i], dipv(WidgetSpec.STRIP_W), TypedValue.COMPLEX_UNIT_DIP)
 
             // 课名
             rv.setTextViewText(TITLES[i], row.title)
@@ -138,7 +140,7 @@ class WidgetBinder(private val appContext: Context) {
             val hasStatus = style.showKind && row.statusLabel.isNotEmpty()
             rv.setViewVisibility(KINDS[i], if (hasStatus) View.VISIBLE else View.GONE)
             rv.setViewPadding(KINDS[i], dp(WidgetSpec.TAG_PAD_H), 0, dp(WidgetSpec.TAG_PAD_H), 0)
-            if (api31) rv.setViewLayoutHeight(KINDS[i], sdp(WidgetSpec.TAG_H).toFloat(), TypedValue.COMPLEX_UNIT_PX)
+            if (api31) rv.setViewLayoutHeight(KINDS[i], dipv(WidgetSpec.TAG_H), TypedValue.COMPLEX_UNIT_DIP)
             rv.setTextViewText(KINDS[i], row.statusLabel)
             rv.setTextViewTextSize(KINDS[i], TypedValue.COMPLEX_UNIT_SP, sp(WidgetSpec.TAG_TEXT))
             rv.setInt(KINDS[i], "setBackgroundResource", if (row.live) palette.pillLiveRes else palette.pillRes)
@@ -148,7 +150,7 @@ class WidgetBinder(private val appContext: Context) {
             val hasSrc = style.showKind && row.kindLabel.isNotEmpty()
             rv.setViewVisibility(SRCS[i], if (hasSrc) View.VISIBLE else View.GONE)
             rv.setViewPadding(SRCS[i], dp(WidgetSpec.TAG_PAD_H), 0, dp(WidgetSpec.TAG_PAD_H), 0)
-            if (api31) rv.setViewLayoutHeight(SRCS[i], sdp(WidgetSpec.TAG_H).toFloat(), TypedValue.COMPLEX_UNIT_PX)
+            if (api31) rv.setViewLayoutHeight(SRCS[i], dipv(WidgetSpec.TAG_H), TypedValue.COMPLEX_UNIT_DIP)
             rv.setTextViewText(SRCS[i], row.kindLabel)
             rv.setTextViewTextSize(SRCS[i], TypedValue.COMPLEX_UNIT_SP, sp(WidgetSpec.TAG_TEXT))
             rv.setInt(SRCS[i], "setBackgroundResource", palette.pillRes)
@@ -166,7 +168,7 @@ class WidgetBinder(private val appContext: Context) {
             rv.setViewVisibility(PINS[i], if (hasPlace) View.VISIBLE else View.GONE)
             rv.setViewVisibility(PLACES[i], if (hasPlace) View.VISIBLE else View.GONE)
             rv.setInt(PINS[i], "setColorFilter", palette.textVariant)
-            if (api31) { rv.setViewLayoutWidth(PINS[i], dp(WidgetSpec.ICON).toFloat(), TypedValue.COMPLEX_UNIT_PX); rv.setViewLayoutHeight(PINS[i], dp(WidgetSpec.ICON).toFloat(), TypedValue.COMPLEX_UNIT_PX) }
+            if (api31) { rv.setViewLayoutWidth(PINS[i], dipv(WidgetSpec.ICON), TypedValue.COMPLEX_UNIT_DIP); rv.setViewLayoutHeight(PINS[i], dipv(WidgetSpec.ICON), TypedValue.COMPLEX_UNIT_DIP) }
 
             val hasTeacher = style.teacher && row.teacher.isNotEmpty()
             rv.setTextViewText(TEACHERS[i], row.teacher)
@@ -175,7 +177,7 @@ class WidgetBinder(private val appContext: Context) {
             rv.setViewVisibility(PERSONS[i], if (hasTeacher) View.VISIBLE else View.GONE)
             rv.setViewVisibility(TEACHERS[i], if (hasTeacher) View.VISIBLE else View.GONE)
             rv.setInt(PERSONS[i], "setColorFilter", palette.textVariant)
-            if (api31) { rv.setViewLayoutWidth(PERSONS[i], dp(WidgetSpec.ICON).toFloat(), TypedValue.COMPLEX_UNIT_PX); rv.setViewLayoutHeight(PERSONS[i], dp(WidgetSpec.ICON).toFloat(), TypedValue.COMPLEX_UNIT_PX) }
+            if (api31) { rv.setViewLayoutWidth(PERSONS[i], dipv(WidgetSpec.ICON), TypedValue.COMPLEX_UNIT_DIP); rv.setViewLayoutHeight(PERSONS[i], dipv(WidgetSpec.ICON), TypedValue.COMPLEX_UNIT_DIP) }
         }
 
         // ---- 空态 / 页脚 ----
