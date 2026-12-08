@@ -31,6 +31,15 @@ class PairCodeDialog(context: Context, private val onSubmit: (String) -> Unit) :
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.dialog_pair_tl)
+        // 底板：主题色圆角卡片（旧版靠布局里的白底 drawable，深色下会透明）
+        findViewById<View>(R.id.pair_root).background = android.graphics.drawable.GradientDrawable().apply {
+            cornerRadius = dp(22).toFloat()
+            setColor(context.getColor(R.color.cw_surface))
+        }
+        window?.setLayout(
+            Math.min(context.resources.displayMetrics.widthPixels - dp(48), dp(380)),
+            ViewGroup.LayoutParams.WRAP_CONTENT
+        )
 
         cells[0] = findViewById(R.id.pair_cell1)
         cells[1] = findViewById(R.id.pair_cell2)
