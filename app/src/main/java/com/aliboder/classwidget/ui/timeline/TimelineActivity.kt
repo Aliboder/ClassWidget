@@ -267,15 +267,21 @@ class TimelineActivity : Activity() {
         }
     }
 
-    /** 从第一节课的周一倒推学期起点（ICS 里没有学期信息，用它来算「第 X 周」） */
+    /**
+     * 学期起点：**优先用 ICS 里的 X-CW-SEMESTER-START**（小程序写的就是它算「第N周/过去N天」的口径），
+     * 只有旧文件没有这个属性时，才从第一节课倒推周一兜底。
+     * ⛔ 以前一律倒推 → 学期开始日永远等于「第一节课那一周」，过去天数就少算（App 70 vs 小程序 99）。
+     */
     private fun timetableOf(sessions: List<Session>, name: String, source: String): Timetable {
         val first = sessions.minOf { it.start }
         val cal = Calendar.getInstance().apply { timeInMillis = first }
         val dow = cal.get(Calendar.DAY_OF_WEEK)
         cal.add(Calendar.DAY_OF_MONTH, -(if (dow == Calendar.SUNDAY) 6 else dow - 2))
+        val fromIcs = com.aliboder.classwidget.ics.IcsMeta.semesterStart
+        val semesterStart = if (fromIcs.isNotEmpty()) fromIcs else Dates.dayIso(Dates.startOfDay(cal.timeInMillis))
         return Timetable(
             name = name,
-            semesterStart = Dates.dayIso(Dates.startOfDay(cal.timeInMillis)),
+            semesterStart = semesterStart,
             weeks = 20,
             importedAt = System.currentTimeMillis(),
             source = source,
