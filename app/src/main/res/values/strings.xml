@@ -19,10 +19,10 @@
     <string name="pair_cancel">取消</string>
     <string name="pair_ok">获取课表</string>
     <string name="se_title">编辑样式</string>
-    <string name="se_tip">改动即时预览，保存后生效</string>
+    <string name="se_tip">改动即时预览，保存后生效；App 界面始终跟随系统</string>
     <string name="se_stage_hint">预览用的是桌面组件同一套渲染代码；桌面上的实际尺寸由你在桌面上拉伸决定。</string>
     <string name="se_sec_size">预览尺寸</string>
-    <string name="se_sec_theme">主题</string>
+    <string name="se_sec_theme">小组件主题</string>
     <string name="se_sec_content">内容</string>
     <string name="se_sec_look">外观</string>
     <string name="se_place">显示地点</string>

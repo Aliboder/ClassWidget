@@ -17,6 +17,8 @@ data class WidgetState(
     val footerLeft: String = "",
     val footerRight: String = "",
     val fontScale: Float = 1f,
+    /** 每张卡的目标高度（dp，0=按内容）；Android 12+ 用它等分，保证比例 */
+    val cardHeightDp: Int = 0,
     val showFooter: Boolean = true,
     val compact: Boolean = false
 ) {

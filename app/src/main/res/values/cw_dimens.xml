@@ -35,4 +35,7 @@
     <!-- 行高（两档：常规 / 紧凑） -->
     <dimen name="cw_w_row_h">46dp</dimen>
     <dimen name="cw_w_row_h_compact">40dp</dimen>
+    <!-- 系统圆角（Android 12+ 由 values-v31 覆盖成 @android:dimen/…） -->
+    <dimen name="cw_w_system_radius">24dp</dimen>
+    <dimen name="cw_w_system_inner">12dp</dimen>
 </resources>

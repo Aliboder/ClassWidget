@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12+：启动器会按 system_app_widget_background_radius 裁剪组件背景，
+     我们自己的圆角必须跟它一致，否则就是「双圆角 / 比例不对」。
+     内层元素半径用 system_app_widget_inner_radius（官方同名参数）。 -->
+<resources>
+    <dimen name="cw_w_system_radius">@android:dimen/system_app_widget_background_radius</dimen>
+    <dimen name="cw_w_system_inner">@android:dimen/system_app_widget_inner_radius</dimen>
+    <!-- 内容内距：给系统圆角留出安全区（16dp，与官方示例一致） -->
+    <dimen name="cw_w_pad_h">16dp</dimen>
+    <dimen name="cw_w_pad_v">14dp</dimen>
+</resources>

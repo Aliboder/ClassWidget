@@ -20,7 +20,8 @@ import com.aliboder.classwidget.data.StyleStore
 import com.aliboder.classwidget.data.TimetableStore
 import com.aliboder.classwidget.design.Accent
 import com.aliboder.classwidget.design.CoursePalette
-import com.aliboder.classwidget.design.Theme
+import com.aliboder.classwidget.design.ThemeMode
+import com.aliboder.classwidget.design.WidgetPalette
 import com.aliboder.classwidget.ui.common.AppDialog
 import com.aliboder.classwidget.widget.WidgetBinder
 import com.aliboder.classwidget.widget.WidgetStateBuilder
@@ -36,7 +37,7 @@ class StyleEditorActivity : Activity() {
     private lateinit var stage: FrameLayout
 
     private lateinit var originalStyle: Style
-    private var originalThemeMode: Int = Theme.AUTO
+    private var originalThemeMode: Int = ThemeMode.AUTO
     private lateinit var draft: StyleDraft
     private var timetable: Timetable = Timetable()
 
@@ -47,10 +48,6 @@ class StyleEditorActivity : Activity() {
     private lateinit var accentBar: LinearLayout
     private lateinit var switches: Map<ImageView, Boolean>
 
-    override fun attachBaseContext(base: Context) {
-        super.attachBaseContext(Theme.wrap(base))
-    }
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_style_editor)
@@ -60,7 +57,7 @@ class StyleEditorActivity : Activity() {
         stage = findViewById(R.id.se_stage)
 
         originalStyle = styleStore.load()
-        originalThemeMode = Theme.mode(this)
+        originalThemeMode = draft.style.themeMode
         draft = StyleDraft(originalStyle, originalThemeMode)
         timetable = timetableStore.load()
 
@@ -186,7 +183,7 @@ class StyleEditorActivity : Activity() {
 
     private fun renderAll() {
         paintBar(sizeBar, draft.previewSizeIndex)
-        paintBar(modeBar, draft.themeMode)
+        paintBar(modeBar, draft.style.themeMode)
         paintBar(radiusBar, draft.style.rootRadiusStep)
         paintBar(alphaBar, alphaIndex())
         paintAccents(draft.style.accentIndex)
@@ -202,7 +199,11 @@ class StyleEditorActivity : Activity() {
         val now = System.currentTimeMillis()
         val data = if (timetable.sessions.isEmpty()) PreviewSamples.timetable(now) else timetable
         val semester = Semester(data.semesterStart, data.weeks)
-        val heightDp = draft.previewHeightDp()
+        // 优先用桌面实测尺寸（同一份 RemoteViews 在真实尺寸下渲染，才和桌面对得上）
+        val measuredW = styleStore.lastW()
+        val measuredH = styleStore.lastH()
+        val heightDp = if (measuredH > 0) measuredH else draft.previewHeightDp()
+        val widthDp = if (measuredW > 0) measuredW else PREVIEW_WIDTH_DP
         val examColor = getColor(R.color.cw_danger)
 
         val state = WidgetStateBuilder.build(
@@ -213,14 +214,13 @@ class StyleEditorActivity : Activity() {
             semester = semester
         ) { seed -> if (seed == "__exam__") examColor else CoursePalette.colorOf(this, seed) }
 
-        val rv = WidgetBinder(this, draft.themeMode).bind(state, draft.style)
+        // 预览与桌面走同一条链路：调色板由草稿里的主题选择算出来
+        val palette = WidgetPalette.of(ThemeMode.widgetDark(draft.style.themeMode), draft.style.accentIndex)
+        val rv = WidgetBinder(this).bind(state, draft.style, palette)
         val host = FrameLayout(this)
-        // ⚠️ 条目颜色来自布局里的 @color/*，必须用「草稿主题」的 context 去 inflate，
-        //    否则草稿换成浅色而页面还是深色时，会出现浅底白字（预览与桌面不一致）。
-        val inflateCtx = if (draft.themeMode == Theme.AUTO) this else Theme.wrap(this, draft.themeMode)
-        val view = rv.apply(inflateCtx, host)
+        val view = rv.apply(this, host)
 
-        val wPx = dp(PREVIEW_WIDTH_DP)
+        val wPx = dp(widthDp)
         val hPx = dp(heightDp)
         stage.removeAllViews()
 
@@ -236,31 +236,33 @@ class StyleEditorActivity : Activity() {
         view.scaleX = fit
         view.scaleY = fit
         stage.addView(holder)
+        findViewById<TextView>(R.id.se_stage_hint).text =
+            if (measuredH > 0) "预览按桌面实测尺寸 " + widthDp + " × " + heightDp + " dp 渲染（与桌面同一套代码）"
+            else "预览是模拟尺寸；桌面上的实际尺寸由你在桌面上拉伸决定"
         (stage.layoutParams as? ViewGroup.MarginLayoutParams)?.let { }
     }
 
     /* ---------------- 动作 ---------------- */
 
     private fun reset() {
-        draft = StyleDraft(Style(), Theme.AUTO)
+        draft = StyleDraft(Style())
         renderAll()
     }
 
     private fun save() {
-        val modeBefore = Theme.mode(this)
+        val modeBefore = originalStyle.themeMode
         styleStore.save(draft.style)
-        Theme.setMode(this, draft.themeMode)
         ScheduleWidgetProvider.refreshAll(this)
         originalStyle = draft.style
-        originalThemeMode = draft.themeMode
+        originalThemeMode = draft.style.themeMode
         Toast.makeText(this, "已保存，桌面组件已刷新", Toast.LENGTH_SHORT).show()
-        // 主题模式变了：重建页面让界面本身也跟着换
-        if (draft.themeMode != modeBefore) recreate()
+        // 组件主题变了：重建页面让「预览 + 分段选中态」与新样式一致
+        if (draft.style.themeMode != modeBefore) recreate()
     }
 
     @Deprecated("Activity 的老 back 回调；只为了拦「有未保存改动」")
     override fun onBackPressed() {
-        if (!draft.isDirty(originalStyle, originalThemeMode)) {
+        if (!draft.isDirty(originalStyle)) {
             super.onBackPressed()
             return
         }

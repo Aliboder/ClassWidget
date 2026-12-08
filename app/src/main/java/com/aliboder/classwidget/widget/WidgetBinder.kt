@@ -3,7 +3,6 @@ package com.aliboder.classwidget.widget
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
-import android.graphics.Color
 import android.util.TypedValue
 import android.view.View
 import android.widget.RemoteViews
@@ -11,37 +10,34 @@ import com.aliboder.classwidget.R
 import com.aliboder.classwidget.data.Style
 import com.aliboder.classwidget.design.Accent
 import com.aliboder.classwidget.design.Drawables
-import com.aliboder.classwidget.design.Theme
+import com.aliboder.classwidget.design.WidgetPalette
 import com.aliboder.classwidget.ui.timeline.TimelineActivity
 
 /**
- * 只做「把状态填进 RemoteViews」——不含任何业务判断。
- * 排版对齐小程序时间线：时间胶囊（课程色淡底）+ 课程色竖条 + 课名/标签 + 地点·教师（带图标）。
- * ★ 必须用 [Theme.wrap] 之后的 context：否则用户选的浅色/深色对桌面组件不生效。
+ * 把状态填进 RemoteViews —— 不含业务判断。
+ *
+ * ★ 所有颜色都来自 [WidgetPalette]（代码算好的），不从资源限定符取：
+ *   桌面进程按它自己的配置 inflate，values-night 不会跟随应用内选择。
  */
-class WidgetBinder(private val appContext: Context, private val themeModeOverride: Int? = null) {
+class WidgetBinder(private val appContext: Context) {
 
-    fun bind(state: WidgetState, style: Style): RemoteViews {
-        val ctx = if (themeModeOverride == null) Theme.wrap(appContext)
-                  else Theme.wrap(appContext, themeModeOverride)
-        val dark = Theme.isDark(ctx)
-        val accent = Accent.forDark(Accent.color(style.accentIndex), dark)
-        val rv = RemoteViews(ctx.packageName, R.layout.widget_schedule)
+    fun bind(state: WidgetState, style: Style, palette: WidgetPalette): RemoteViews {
+        val rv = RemoteViews(appContext.packageName, R.layout.widget_schedule)
 
         // 圆角 + 任意 ARGB：ImageView 的 shape 着色（SRC_ATOP 不透明 + 整层 alpha）
-        rv.setImageViewResource(R.id.w_bg, Drawables.round(style.rootRadiusDp()))
-        rv.setInt(R.id.w_bg, "setColorFilter", if (dark) 0xFF171B20.toInt() else 0xFFFFFFFF.toInt())
+        rv.setImageViewResource(R.id.w_bg, Drawables.rootRound(appContext, style.rootRadiusDp()))
+        rv.setInt(R.id.w_bg, "setColorFilter", palette.rootBg)
         rv.setFloat(R.id.w_bg, "setAlpha", style.alpha.coerceIn(0, 100) / 100f)
 
         val s = state.fontScale
-        val onSurface = ctx.getColor(R.color.cw_on_surface)
-        val variant = ctx.getColor(R.color.cw_on_surface_variant)
 
         // ---- 表头 ----
         rv.setTextViewText(R.id.w_date, state.dateText)
         rv.setTextViewText(R.id.w_weekday, state.weekdayText)
         rv.setTextViewTextSize(R.id.w_date, TypedValue.COMPLEX_UNIT_SP, 17f * s)
         rv.setTextViewTextSize(R.id.w_weekday, TypedValue.COMPLEX_UNIT_SP, 12f * s)
+        rv.setTextColor(R.id.w_date, palette.text)
+        rv.setTextColor(R.id.w_weekday, palette.textVariant)
 
         val cd = state.countdown
         if (cd != null) {
@@ -49,12 +45,13 @@ class WidgetBinder(private val appContext: Context, private val themeModeOverrid
             rv.setViewVisibility(R.id.w_count, View.VISIBLE)
             rv.setTextViewText(R.id.w_count, cd.text)
             rv.setTextViewTextSize(R.id.w_count, TypedValue.COMPLEX_UNIT_SP, 11f * s)
-            rv.setTextColor(R.id.w_count, if (cd.ongoing) accent else variant)
+            rv.setTextColor(R.id.w_count, if (cd.ongoing) palette.primary else palette.textVariant)
         } else {
             rv.setViewVisibility(R.id.w_count, View.GONE)
             rv.setViewVisibility(R.id.w_meta, if (state.metaText.isEmpty()) View.GONE else View.VISIBLE)
             rv.setTextViewText(R.id.w_meta, state.metaText)
             rv.setTextViewTextSize(R.id.w_meta, TypedValue.COMPLEX_UNIT_SP, 11f * s)
+            rv.setTextColor(R.id.w_meta, palette.textVariant)
         }
 
         // ---- 课程卡 ----
@@ -66,18 +63,23 @@ class WidgetBinder(private val appContext: Context, private val themeModeOverrid
                 continue
             }
             rv.setViewVisibility(cardId, View.VISIBLE)
-            rv.setInt(cardId, "setBackgroundResource",
-                if (row.live) R.drawable.card_session_live_tl else R.drawable.card_session_tl)
-            rv.setFloat(cardId, "setAlpha", if (row.dim && !row.live) 0.62f else 1f)
+            rv.setInt(cardId, "setBackgroundResource", if (row.live) palette.cardLiveRes else palette.cardBgRes)
+            // Android 12+：按可用高度把卡片等分（官方 RemoteViews.setViewLayoutHeight），避免「比例不对」
+            if (android.os.Build.VERSION.SDK_INT >= 31 && state.cardHeightDp > 0) {
+                val px = (state.cardHeightDp * appContext.resources.displayMetrics.density).toInt()
+                rv.setViewLayoutHeight(cardId, px.toFloat(), TypedValue.COMPLEX_UNIT_PX)
+            }
+            rv.setFloat(cardId, "setAlpha", if (row.dim && !row.live) 0.6f else 1f)
 
-            // 时间胶囊：课程色 16% 淡底；上=开始，下=结束
+            // 时间胶囊：课程色淡底（深浅两档浓度）+ 开始时间；下面是结束时间
             rv.setImageViewResource(CHIPS[i], R.drawable.w_time_chip)
-            rv.setInt(CHIPS[i], "setColorFilter", Accent.alpha(row.barColor, 0.16f))
+            rv.setInt(CHIPS[i], "setColorFilter", Accent.alpha(row.barColor, if (palette.dark) 0.26f else 0.16f))
             rv.setTextViewText(STARTS[i], row.startText)
             rv.setTextViewTextSize(STARTS[i], TypedValue.COMPLEX_UNIT_SP, 11.5f * s)
-            rv.setTextColor(STARTS[i], onSurface)
+            rv.setTextColor(STARTS[i], palette.text)
             rv.setTextViewText(ENDS[i], row.endText)
             rv.setTextViewTextSize(ENDS[i], TypedValue.COMPLEX_UNIT_SP, 10.5f * s)
+            rv.setTextColor(ENDS[i], palette.textVariant)
             rv.setViewVisibility(ENDS[i], if (row.endText.isEmpty()) View.GONE else View.VISIBLE)
 
             // 课程色竖条
@@ -86,26 +88,30 @@ class WidgetBinder(private val appContext: Context, private val themeModeOverrid
 
             // 课名 + 身份标签
             rv.setTextViewText(TITLES[i], row.title)
-            rv.setTextViewTextSize(TITLES[i], TypedValue.COMPLEX_UNIT_SP, 15f * s)
+            rv.setTextViewTextSize(TITLES[i], TypedValue.COMPLEX_UNIT_SP, 14f * s)
+            rv.setTextColor(TITLES[i], palette.text)
             val kindText = if (row.live) "进行中" else row.kindLabel
             rv.setTextViewText(KINDS[i], kindText)
             rv.setTextViewTextSize(KINDS[i], TypedValue.COMPLEX_UNIT_SP, 10f * s)
-            rv.setInt(KINDS[i], "setBackgroundResource",
-                if (row.live) R.drawable.w_kind_pill else R.drawable.w_kind_pill_mute)
-            rv.setTextColor(KINDS[i], if (row.live) accent else variant)
+            rv.setInt(KINDS[i], "setBackgroundResource", if (row.live) palette.pillLiveRes else palette.pillRes)
+            rv.setTextColor(KINDS[i], if (row.live) palette.primary else palette.textVariant)
 
-            // 地点 / 教师（各带图标）
+            // 地点 / 教师（图标也统一染成次要色）
             val hasPlace = row.place.isNotEmpty()
             rv.setTextViewText(PLACES[i], row.place)
             rv.setTextViewTextSize(PLACES[i], TypedValue.COMPLEX_UNIT_SP, 11f * s)
+            rv.setTextColor(PLACES[i], palette.textVariant)
             rv.setViewVisibility(PINS[i], if (hasPlace) View.VISIBLE else View.GONE)
             rv.setViewVisibility(PLACES[i], if (hasPlace) View.VISIBLE else View.GONE)
+            rv.setInt(PINS[i], "setColorFilter", palette.textVariant)
 
             val hasTeacher = row.teacher.isNotEmpty()
             rv.setTextViewText(TEACHERS[i], row.teacher)
             rv.setTextViewTextSize(TEACHERS[i], TypedValue.COMPLEX_UNIT_SP, 11f * s)
+            rv.setTextColor(TEACHERS[i], palette.textVariant)
             rv.setViewVisibility(PERSONS[i], if (hasTeacher) View.VISIBLE else View.GONE)
             rv.setViewVisibility(TEACHERS[i], if (hasTeacher) View.VISIBLE else View.GONE)
+            rv.setInt(PERSONS[i], "setColorFilter", palette.textVariant)
         }
 
         // ---- 空态 ----
@@ -115,6 +121,8 @@ class WidgetBinder(private val appContext: Context, private val themeModeOverrid
             rv.setTextViewText(R.id.w_empty_s, state.emptySub)
             rv.setTextViewTextSize(R.id.w_empty_t, TypedValue.COMPLEX_UNIT_SP, 13f * s)
             rv.setTextViewTextSize(R.id.w_empty_s, TypedValue.COMPLEX_UNIT_SP, 11f * s)
+            rv.setTextColor(R.id.w_empty_t, palette.text)
+            rv.setTextColor(R.id.w_empty_s, palette.textVariant)
         } else {
             rv.setViewVisibility(R.id.w_empty, View.GONE)
         }
@@ -125,19 +133,20 @@ class WidgetBinder(private val appContext: Context, private val themeModeOverrid
             rv.setViewVisibility(R.id.w_foot, View.VISIBLE)
             rv.setTextViewText(R.id.w_foot, foot)
             rv.setTextViewTextSize(R.id.w_foot, TypedValue.COMPLEX_UNIT_SP, 10f * s)
+            rv.setTextColor(R.id.w_foot, palette.textVariant)
         } else {
             rv.setViewVisibility(R.id.w_foot, View.GONE)
         }
 
-        bindClick(ctx, rv)
+        bindClick(rv)
         return rv
     }
 
-    private fun bindClick(ctx: Context, rv: RemoteViews) {
-        val open = Intent(ctx, TimelineActivity::class.java).apply {
+    private fun bindClick(rv: RemoteViews) {
+        val open = Intent(appContext, TimelineActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
         }
-        val pi = PendingIntent.getActivity(ctx, 0, open,
+        val pi = PendingIntent.getActivity(appContext, 0, open,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         rv.setOnClickPendingIntent(R.id.w_root, pi)
         rv.setOnClickPendingIntent(R.id.w_empty, pi)

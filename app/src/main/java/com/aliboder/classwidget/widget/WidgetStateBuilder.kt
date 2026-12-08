@@ -71,6 +71,10 @@ object WidgetStateBuilder {
         val footerLeft = if (week > 0) "第 " + week + " 周 · 今天 " + todayCount + " 节" else "今天 " + todayCount + " 节"
         val footerRight = nextTomorrow?.let { whenDayLabel(it.start, todayStart) + " " + hhmm(it.start) + " " + shortTitle(it.title) } ?: ""
 
+        // 卡片目标高度：可用高度（去掉表头/页脚/内距）按行数等分，再减掉卡片间距
+        val chrome = 12 + 12 + 26 + 8 + if (showFooter) 18 else 0
+        val cardH = if (rows.isEmpty()) 0 else ((heightDp - chrome) / rows.size - 6).coerceAtLeast(40)
+
         return WidgetState(
             dateText = Dates.format(nowWall, "M月d日"),
             weekdayText = Dates.format(nowWall, "EEE"),
@@ -82,6 +86,7 @@ object WidgetStateBuilder {
             footerLeft = footerLeft,
             footerRight = footerRight,
             fontScale = WidgetSizing.fontScale(heightDp, style.fontPercent),
+            cardHeightDp = cardH,
             showFooter = showFooter,
             compact = WidgetSizing.compact(heightDp)
         )

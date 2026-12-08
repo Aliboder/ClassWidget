@@ -19,7 +19,6 @@ import com.aliboder.classwidget.core.model.Session
 import com.aliboder.classwidget.core.model.Timetable
 import com.aliboder.classwidget.core.time.Dates
 import com.aliboder.classwidget.data.TimetableStore
-import com.aliboder.classwidget.design.Theme
 import com.aliboder.classwidget.ics.IcsReader
 import com.aliboder.classwidget.sync.PairClient
 import com.aliboder.classwidget.sync.UpdateChecker
@@ -43,10 +42,6 @@ class TimelineActivity : Activity() {
     private lateinit var emptySub: TextView
     private lateinit var emptyActions: View
     private lateinit var subtitle: TextView
-
-    override fun attachBaseContext(base: Context) {
-        super.attachBaseContext(Theme.wrap(base))
-    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

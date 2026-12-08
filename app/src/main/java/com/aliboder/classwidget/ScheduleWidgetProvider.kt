@@ -15,7 +15,8 @@ import com.aliboder.classwidget.data.Style
 import com.aliboder.classwidget.data.StyleStore
 import com.aliboder.classwidget.data.TimetableStore
 import com.aliboder.classwidget.design.CoursePalette
-import com.aliboder.classwidget.design.Theme
+import com.aliboder.classwidget.design.ThemeMode
+import com.aliboder.classwidget.design.WidgetPalette
 import com.aliboder.classwidget.widget.AlarmScheduler
 import com.aliboder.classwidget.widget.WidgetBinder
 import com.aliboder.classwidget.widget.WidgetSizing
@@ -86,8 +87,9 @@ class ScheduleWidgetProvider : AppWidgetProvider() {
             val binder = WidgetBinder(app)
             val semester = Semester(timetable.semesterStart, timetable.weeks)
             val now = System.currentTimeMillis()
-            val themed = Theme.wrap(app)
-            val examColor = themed.getColor(R.color.cw_danger)
+            // 组件不吃资源限定符：深浅色 + 强调色都在这里算成具体颜色（见 WidgetPalette）
+            val palette = WidgetPalette.of(ThemeMode.widgetDark(style.themeMode), style.accentIndex)
+            val examColor = palette.danger
 
             for (id in ids) {
                 val opts = manager.getAppWidgetOptions(id)
@@ -100,8 +102,8 @@ class ScheduleWidgetProvider : AppWidgetProvider() {
                     heightDp = h,
                     style = style,
                     semester = semester
-                ) { seed -> if (seed == "__exam__") examColor else CoursePalette.colorOf(themed, seed) }
-                manager.updateAppWidget(id, binder.bind(state, style))
+                ) { seed -> if (seed == "__exam__") examColor else CoursePalette.colorOf(app, seed) }
+                manager.updateAppWidget(id, binder.bind(state, style, palette))
             }
         }
     }

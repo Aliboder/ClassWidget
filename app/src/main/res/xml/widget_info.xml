@@ -1,13 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  ⚠️ 尺寸口径（官方公式）：minWidth = 70dp × 列数 − 30dp，minHeight = 70dp × 行数 − 30dp。
+     4×2 → 250×110；2×2 → 110×110；4×4 → 250×250。
+  ⚠️ previewLayout 必须是**静态示例布局**（系统选择器里显示的就是它），
+     不能指向真实数据布局（那会是空白）。
+-->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
     android:initialLayout="@layout/widget_schedule"
+    android:previewLayout="@layout/widget_preview"
     android:minWidth="250dp"
     android:minHeight="110dp"
-    android:minResizeWidth="180dp"
-    android:minResizeHeight="80dp"
-    android:previewLayout="@layout/widget_schedule"
-    android:resizeMode="horizontal|vertical"
-    android:targetCellHeight="2"
+    android:minResizeWidth="110dp"
+    android:minResizeHeight="110dp"
+    android:maxResizeWidth="500dp"
+    android:maxResizeHeight="500dp"
     android:targetCellWidth="4"
+    android:targetCellHeight="2"
+    android:resizeMode="horizontal|vertical"
     android:updatePeriodMillis="1800000"
     android:widgetCategory="home_screen" />

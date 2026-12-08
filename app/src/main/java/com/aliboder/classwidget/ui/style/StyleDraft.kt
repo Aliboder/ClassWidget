@@ -8,7 +8,6 @@ import com.aliboder.classwidget.data.Style
  */
 data class StyleDraft(
     val style: Style,
-    val themeMode: Int,
     val previewSizeIndex: Int = 1
 ) {
     fun withStyle(next: Style): StyleDraft = copy(style = next.clamped())
@@ -20,14 +19,13 @@ data class StyleDraft(
     fun withTeacher(on: Boolean): StyleDraft = withStyle(style.copy(teacher = on))
     fun withUpcoming(on: Boolean): StyleDraft = withStyle(style.copy(upcoming = on))
     fun withShowKind(on: Boolean): StyleDraft = withStyle(style.copy(showKind = on))
-    fun withThemeMode(mode: Int): StyleDraft = copy(themeMode = mode)
+    fun withThemeMode(mode: Int): StyleDraft = withStyle(style.copy(themeMode = mode))
     fun withPreviewSize(index: Int): StyleDraft = copy(previewSizeIndex = index.coerceIn(0, SIZES.lastIndex))
 
     /** 预览高度（dp）：只是预览，桌面尺寸由用户拉伸决定 */
     fun previewHeightDp(): Int = SIZES[previewSizeIndex.coerceIn(0, SIZES.lastIndex)]
 
-    fun isDirty(originalStyle: Style, originalThemeMode: Int): Boolean =
-        style != originalStyle || themeMode != originalThemeMode
+    fun isDirty(originalStyle: Style): Boolean = style != originalStyle
 
     companion object {
         /** 2×2 / 4×2 / 4×4 / 平板 的典型高度（与组件尺寸档对齐） */

@@ -18,7 +18,8 @@ class StyleStore(context: Context) {
         place = sp.getBoolean("place", true),
         teacher = sp.getBoolean("teacher", true),
         showKind = sp.getBoolean("showKind", true),
-        accentIndex = sp.getInt("accent", 0)
+        accentIndex = sp.getInt("accent", 0),
+        themeMode = sp.getInt("widget_theme", sp.getInt("theme_mode", 0))
     ).clamped()
 
     fun save(style: Style) {
@@ -34,6 +35,7 @@ class StyleStore(context: Context) {
             .putBoolean("teacher", s.teacher)
             .putBoolean("showKind", s.showKind)
             .putInt("accent", s.accentIndex)
+            .putInt("widget_theme", s.themeMode)
             .apply()
     }
 
@@ -48,6 +50,11 @@ class StyleStore(context: Context) {
         val h = sp.getInt("lastH", 0)
         return if (w <= 0 || h <= 0) "" else "$w × $h dp"
     }
+
+    /** 上一次组件上报的实测尺寸（预览按它渲染，才和桌面一致） */
+    fun lastW(): Int = sp.getInt("lastW", 0)
+
+    fun lastH(): Int = sp.getInt("lastH", 0)
 
     fun clickEnabled(): Boolean = sp.getBoolean("click_enabled", true)
 

@@ -24,7 +24,9 @@ data class Style(
     /** 是否显示「课程 / 考试 / 日程」标签 */
     val showKind: Boolean = true,
     /** 强调色下标（0..7，见 design/Accent） */
-    val accentIndex: Int = 0
+    val accentIndex: Int = 0,
+    /** 小组件主题：0=跟随系统 1=浅色 2=深色（App 界面本身永远跟随系统） */
+    val themeMode: Int = 0
 ) {
     fun rootRadiusDp(): Int = ROOT_RADIUS[coerceStep(rootRadiusStep)]
 
@@ -34,7 +36,8 @@ data class Style(
         fontPercent = fontPercent.coerceIn(70, 150),
         rootRadiusStep = coerceStep(rootRadiusStep),
         cardHeight = cardHeight.coerceIn(0, 120),
-        accentIndex = accentIndex.coerceIn(0, 7)
+        accentIndex = accentIndex.coerceIn(0, 7),
+        themeMode = themeMode.coerceIn(0, 2)
     )
 
     companion object {

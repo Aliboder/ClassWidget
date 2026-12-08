@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 组件选择器里的静态预览（官方：previewLayout 要放示例内容，不能是空布局）。
+     这里只求「长得像」，颜色走 @color/cw_*（选择器用系统主题 inflate，跟随系统是对的）。 -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/w_card_light">
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:paddingLeft="16dp"
+        android:paddingTop="14dp"
+        android:paddingRight="16dp"
+        android:paddingBottom="14dp">
+
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="12月8日" android:textColor="@color/cw_on_surface" android:textSize="17sp" android:textStyle="bold" android:fontFamily="sans-serif-medium" />
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="6dp" android:text="周二" android:textColor="@color/cw_on_surface_variant" android:textSize="12sp" />
+            <ImageView android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" android:contentDescription="@null" />
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="距下课 23 分钟" android:textColor="@color/cw_primary" android:textSize="11sp" android:fontFamily="sans-serif-medium" />
+        </LinearLayout>
+
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:background="@drawable/w_card_live_light" android:paddingLeft="8dp" android:paddingTop="8dp" android:paddingRight="8dp" android:paddingBottom="8dp" android:orientation="horizontal">
+            <LinearLayout android:layout_width="54dp" android:layout_height="wrap_content" android:orientation="vertical">
+                <TextView android:layout_width="52dp" android:layout_height="22dp" android:gravity="center" android:text="10:15" android:textColor="@color/cw_on_surface" android:textSize="11.5sp" android:textStyle="bold" android:background="@drawable/w_time_chip" />
+                <TextView android:layout_width="52dp" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:gravity="center" android:text="12:00" android:textColor="@color/cw_on_surface_variant" android:textSize="10.5sp" />
+            </LinearLayout>
+            <ImageView android:layout_width="4dp" android:layout_height="match_parent" android:layout_marginStart="6dp" android:minHeight="40dp" android:src="@drawable/w_course_bar" android:contentDescription="@null" />
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="10dp" android:orientation="vertical">
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+                    <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="大学物理(2)" android:textColor="@color/cw_on_surface" android:textSize="14sp" android:textStyle="bold" android:fontFamily="sans-serif-medium" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="8dp" android:paddingLeft="9dp" android:paddingTop="3dp" android:paddingRight="9dp" android:paddingBottom="3dp" android:text="进行中" android:textColor="@color/cw_primary" android:textSize="10sp" android:textStyle="bold" android:background="@drawable/w_pill_live_light" />
+                </LinearLayout>
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:gravity="center_vertical" android:orientation="horizontal">
+                    <ImageView android:layout_width="12dp" android:layout_height="12dp" android:src="@drawable/ic_pin_sm" android:contentDescription="@null" />
+                    <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="3dp" android:text="教1-333" android:textColor="@color/cw_on_surface_variant" android:textSize="11sp" />
+                    <ImageView android:layout_width="12dp" android:layout_height="12dp" android:layout_marginStart="8dp" android:src="@drawable/ic_person_sm" android:contentDescription="@null" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="3dp" android:text="杨燕婷" android:textColor="@color/cw_on_surface_variant" android:textSize="11sp" />
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+</FrameLayout>
