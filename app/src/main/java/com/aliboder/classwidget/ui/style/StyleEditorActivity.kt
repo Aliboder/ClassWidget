@@ -13,20 +13,14 @@ import android.widget.TextView
 import android.widget.Toast
 import com.aliboder.classwidget.R
 import com.aliboder.classwidget.ScheduleWidgetProvider
-import com.aliboder.classwidget.core.model.Semester
 import com.aliboder.classwidget.core.model.Timetable
 import com.aliboder.classwidget.data.Style
 import com.aliboder.classwidget.data.StyleStore
 import com.aliboder.classwidget.data.TimetableStore
 import com.aliboder.classwidget.design.Accent
-import com.aliboder.classwidget.design.CoursePalette
 import com.aliboder.classwidget.design.ThemeMode
-import com.aliboder.classwidget.design.Colors
-import com.aliboder.classwidget.design.WidgetPalette
-import com.aliboder.classwidget.widget.WidgetSizing
 import com.aliboder.classwidget.ui.common.AppDialog
-import com.aliboder.classwidget.widget.WidgetBinder
-import com.aliboder.classwidget.widget.WidgetStateBuilder
+import com.aliboder.classwidget.widget2.WidgetController
 
 /**
  * 样式编辑器：四分区 + 真实 RemoteViews 预览。
@@ -40,6 +34,7 @@ class StyleEditorActivity : Activity() {
 
     private lateinit var styleStore: StyleStore
     private lateinit var timetableStore: TimetableStore
+    private lateinit var widgetController: WidgetController
     private lateinit var stage: FrameLayout
 
     private lateinit var originalStyle: Style
@@ -57,6 +52,7 @@ class StyleEditorActivity : Activity() {
 
         styleStore = StyleStore(this)
         timetableStore = TimetableStore(this)
+        widgetController = WidgetController(this)
         stage = findViewById(R.id.se_stage)
         // 开发/验收用：长按预览区 → 直接把这枚组件钉到桌面（真实启动器渲染 RemoteViews）
         stage.setOnLongClickListener {
@@ -195,44 +191,29 @@ class StyleEditorActivity : Activity() {
         renderPreview()
     }
 
-    /** 预览：走组件同一条渲染链路（WidgetStateBuilder + WidgetBinder），所以所见即所得 */
+    /** 预览：走组件同一条渲染链路（WidgetController → Metrics → Builder → Renderer），所见即桌面所得 */
     private fun renderPreview() {
         val now = System.currentTimeMillis()
         val data = if (timetable.sessions.isEmpty()) PreviewSamples.timetable(now) else timetable
-        val semester = Semester(data.semesterStart, data.weeks)
         // 优先用桌面实测尺寸（同一份 RemoteViews 在真实尺寸下渲染，才和桌面对得上）
         val measuredW = styleStore.lastW()
         val measuredH = styleStore.lastH()
-        // 优先级：手动校准 > 桌面实测 > 兜底（三者都走同一套渲染，改哪个都能立刻看到）
-        val overrideW = draft.style.sizeOverrideW
-        val overrideH = draft.style.sizeOverrideH
-        val widthDp = when {
-            overrideW > 0 -> overrideW
-            measuredW > 0 -> measuredW
-            else -> PREVIEW_WIDTH_DP
-        }
-        val heightDp = when {
-            overrideH > 0 -> overrideH
-            measuredH > 0 -> measuredH
-            else -> 190
-        }
-        val examColor = getColor(R.color.cw_danger)
-
-        val state = WidgetStateBuilder.build(
-            sessions = data.sessions,
-            nowWall = now,
-            widthDp = widthDp,
-            heightDp = heightDp,
+        // 原始尺寸只取「桌面实测 > 兜底」；手动校准由 WidgetMetrics 统一应用（与桌面同一条链路）
+        val rawW = if (measuredW > 0) measuredW else PREVIEW_WIDTH_DP
+        val rawH = if (measuredH > 0) measuredH else PREVIEW_HEIGHT_DP
+        val state = widgetController.previewState(
+            timetable = data,
             style = draft.style,
-            semester = semester,
-            dotColors = { seed -> Colors.resolve(this, seed, examColor) },
+            widthDp = rawW,
+            heightDp = rawH,
+            now = now,
             // 预览也用系统字体缩放，才能提前暴露「字体放大后被裁」的问题
-            textScale = resources.displayMetrics.scaledDensity / resources.displayMetrics.density
+            textScale = WidgetController.textScaleOf(this)
         )
-
-        // 预览与桌面走同一条链路：调色板由草稿里的主题选择算出来
-        val palette = WidgetPalette.of(ThemeMode.isDark(this, draft.style.themeMode), draft.style.accentIndex)
-        val rv = WidgetBinder(this).bind(state, draft.style, palette)
+        val widthDp = state.metrics.widthDp
+        val heightDp = state.metrics.heightDp
+        // 预览与桌面走同一条链路：状态 + 调色板都来自 WidgetController
+        val rv = widgetController.render(state, draft.style, widgetController.palette(draft.style))
         val host = FrameLayout(this)
         val view = rv.apply(this, host)
 
@@ -333,5 +314,8 @@ class StyleEditorActivity : Activity() {
     private companion object {
         /** 预览宽度按 4 列组件（约 340dp）算 */
         const val PREVIEW_WIDTH_DP = 340
+
+        /** 与旧 Provider 一致的高度兜底 */
+        const val PREVIEW_HEIGHT_DP = 190
     }
 }
