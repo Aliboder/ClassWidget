@@ -15,10 +15,19 @@ class TimetableStore(context: Context) {
     private val backup = File(dir, "$FILE.bak")
     private val legacy = File(dir, "events.json")
 
+    /** 旧版数据仍在写入（重写过渡期：旧 UI 还走 EventStore）→ 取**较新**的一份 */
     fun load(): Timetable {
+        val newTime = maxOf(file.lastModified(), backup.lastModified())
+        val legacyTime = if (legacy.exists()) legacy.lastModified() else 0L
+        if (legacy.exists() && legacyTime > newTime) {
+            val migrated = migrateLegacy()
+            if (migrated != null) {
+                save(migrated)
+                return migrated
+            }
+        }
         read(file)?.let { return it }
         read(backup)?.let { return it }
-        // 旧版数据迁移（一次性，成功后写回新格式）
         val migrated = migrateLegacy()
         if (migrated != null) {
             save(migrated)
@@ -68,7 +77,7 @@ class TimetableStore(context: Context) {
         return try {
             val t = TimetableJson.decodeLegacy(legacy.readText(Charsets.UTF_8))
             if (t != null && t.sessions.isNotEmpty()) {
-                legacy.renameTo(File(dir, "events.json.migrated"))
+                // ⚠️ 不重命名/不删除：重写过渡期旧 UI 还要读它；等 S3 删掉旧 UI 后再清理
                 t
             } else {
                 null
