@@ -21,6 +21,13 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
 
+      - name: 安装 SDK 组件
+        # setup-android 只装 cmdline-tools；compileSdk=36 的平台与 build-tools 必须显式安装，
+        # 否则 AGP 会报 "Failed to find target with hash string 'android-36'"（CI 21 秒失败即此因）
+        run: |
+          yes | sdkmanager --licenses > /dev/null || true
+          sdkmanager "platforms;android-36" "build-tools;36.0.0" > /dev/null
+
       - name: Gradle wrapper 可执行
         run: chmod +x gradlew
 
