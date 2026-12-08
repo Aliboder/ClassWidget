@@ -28,7 +28,9 @@ object WidgetStateBuilder {
         val todayStart = Dates.startOfDay(nowWall)
         val todayEnd = todayStart + Dates.DAY_MS
         val today = sessions.filter { it.start >= todayStart && it.start < todayEnd }.sortedBy { it.start }
-        val plan = WidgetSizing.plan(widthDp, heightDp, style, textScale)
+        // 缩放基准：优先用「用户校准过的宽度」（桌面少报时唯一能对齐比例的办法）
+        val baseWidth = if (style.sizeOverrideW > 0) style.sizeOverrideW else widthDp
+        val plan = WidgetSizing.plan(baseWidth, heightDp, style, textScale)
         val week = semester.weekOf(nowWall)
         val weekText = if (week > 0) "第 " + week + " 周" else ""
         val rowsCapacity = plan.rows

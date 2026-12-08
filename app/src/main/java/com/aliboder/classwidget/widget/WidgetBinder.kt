@@ -81,10 +81,8 @@ class WidgetBinder(private val appContext: Context) {
             rv.setViewVisibility(cardId, View.VISIBLE)
             rv.setInt(cardId, "setBackgroundResource", if (row.live) palette.cardLiveRes else palette.cardBgRes)
             // 卡高固定按 k 缩放（长宽比恒定）；空余空间不上缴给卡片，避免比例被拉伸
-            // 宽高都钉死：宽 = s×375 − 两侧留白，高 = 53×s ⇒ 长宽比恒定，不受桌面撑宽影响
-            if (state.cardWidthDp > 0) {
-                rv.setViewLayoutWidth(cardId, state.cardWidthDp.toFloat(), TypedValue.COMPLEX_UNIT_DIP)
-            }
+            // 卡宽交还父容器（铺满，不留左右空档）；卡高按 s 缩放。
+            // ⛔ 别再钉死卡宽：桌面少报宽度时它会变成左右大留白（已踩，7.20）
             rv.setViewLayoutHeight(cardId, dipv(WidgetSpec.CARD_MIN_H) + 1f, TypedValue.COMPLEX_UNIT_DIP)
             rv.setViewPadding(cardId, dp(WidgetSpec.CARD_PAD_V), dp(WidgetSpec.CARD_PAD_V),
                 dp(WidgetSpec.CARD_PAD_R), dp(WidgetSpec.CARD_PAD_V))
