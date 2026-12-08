@@ -203,8 +203,19 @@ class StyleEditorActivity : Activity() {
         // 优先用桌面实测尺寸（同一份 RemoteViews 在真实尺寸下渲染，才和桌面对得上）
         val measuredW = styleStore.lastW()
         val measuredH = styleStore.lastH()
-        val heightDp = if (measuredH > 0) measuredH else 190
-        val widthDp = if (measuredW > 0) measuredW else PREVIEW_WIDTH_DP
+        // 优先级：手动校准 > 桌面实测 > 兜底（三者都走同一套渲染，改哪个都能立刻看到）
+        val overrideW = draft.style.sizeOverrideW
+        val overrideH = draft.style.sizeOverrideH
+        val widthDp = when {
+            overrideW > 0 -> overrideW
+            measuredW > 0 -> measuredW
+            else -> PREVIEW_WIDTH_DP
+        }
+        val heightDp = when {
+            overrideH > 0 -> overrideH
+            measuredH > 0 -> measuredH
+            else -> 190
+        }
         val examColor = getColor(R.color.cw_danger)
 
         val state = WidgetStateBuilder.build(
