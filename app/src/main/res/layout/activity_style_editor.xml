@@ -104,10 +104,31 @@
             <!-- 外观 -->
             <LinearLayout style="@style/StyleSection">
                 <TextView style="@style/StyleSectionTitle" android:text="@string/se_sec_look" />
-                <TextView style="@style/StyleSectionSub" android:text="@string/se_radius" />
-                <LinearLayout android:id="@+id/se_radius" style="@style/StyleSegmentBar" />
-                <TextView style="@style/StyleSectionSub" android:layout_marginTop="12dp" android:text="@string/se_alpha" />
-                <LinearLayout android:id="@+id/se_alpha" style="@style/StyleSegmentBar" />
+                <TextView style="@style/StyleSectionSub" android:text="@string/se_alpha_label" />
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <SeekBar
+                        android:id="@+id/se_alpha_bar"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:max="100"
+                        android:progress="100" />
+
+                    <TextView
+                        android:id="@+id/se_alpha_val"
+                        android:layout_width="44dp"
+                        android:layout_height="wrap_content"
+                        android:gravity="end"
+                        android:text="100%"
+                        android:textColor="@color/cw_on_surface_variant"
+                        android:textSize="12sp" />
+                </LinearLayout>
             </LinearLayout>
         </LinearLayout>
     </ScrollView>

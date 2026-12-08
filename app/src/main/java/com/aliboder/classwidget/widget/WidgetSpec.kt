@@ -54,6 +54,7 @@ object WidgetSpec {
     /** 唯一缩放系数：只由宽度决定 */
     fun scale(widthDp: Int): Float {
         val w = if (widthDp > 0) widthDp.toFloat() else 340f
-        return (w / BASE_WIDTH_DP).coerceIn(0.55f, 1.6f)
+        // ⛔ 不封顶：宽度变大 k 必须跟着变大，否则卡片会变扁（长宽比漂移）
+        return (w / BASE_WIDTH_DP).coerceIn(0.5f, 4.0f)
     }
 }

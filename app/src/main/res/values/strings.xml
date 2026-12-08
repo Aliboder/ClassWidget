@@ -34,4 +34,5 @@
     <string name="se_reset">还原</string>
     <string name="se_save">保存并应用</string>
     <string name="se_toggle">开关</string>
+    <string name="se_alpha_label">背景不透明度</string>
 </resources>

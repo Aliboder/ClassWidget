@@ -47,8 +47,6 @@ class StyleEditorActivity : Activity() {
     private var timetable: Timetable = Timetable()
 
     private lateinit var modeBar: LinearLayout
-    private lateinit var radiusBar: LinearLayout
-    private lateinit var alphaBar: LinearLayout
     private lateinit var accentBar: LinearLayout
     private lateinit var switches: Map<ImageView, Boolean>
 
@@ -68,8 +66,6 @@ class StyleEditorActivity : Activity() {
         timetable = timetableStore.load()
 
         modeBar = findViewById(R.id.se_mode)
-        radiusBar = findViewById(R.id.se_radius)
-        alphaBar = findViewById(R.id.se_alpha)
         accentBar = findViewById(R.id.se_accents)
 
         switches = linkedMapOf(
@@ -92,11 +88,7 @@ class StyleEditorActivity : Activity() {
     /* ---------------- 分区控件 ---------------- */
 
     private fun buildBars() {
-        bindBar(radiusBar, resources.getStringArray(R.array.se_radii)) { update { d -> d.withRootStep(it) } }
         bindBar(modeBar, resources.getStringArray(R.array.se_modes)) { update { d -> d.withThemeMode(it) } }
-        bindBar(alphaBar, resources.getStringArray(R.array.se_alphas)) {
-            update { d -> d.withAlpha(StyleDraft.ALPHAS[it]) }
-        }
     }
 
     private fun bindBar(bar: LinearLayout, labels: Array<String>, onPick: (Int) -> Unit) {
@@ -180,15 +172,21 @@ class StyleEditorActivity : Activity() {
         renderAll()
     }
 
-    private fun alphaIndex(): Int {
-        val i = StyleDraft.ALPHAS.indexOf(draft.style.alpha)
-        return if (i < 0) 2 else i
-    }
 
     private fun renderAll() {
         paintBar(modeBar, draft.style.themeMode)
-        paintBar(radiusBar, draft.style.rootRadiusStep)
-        paintBar(alphaBar, alphaIndex())
+        val alphaBarView = findViewById<android.widget.SeekBar>(R.id.se_alpha_bar)
+        val alphaVal = findViewById<android.widget.TextView>(R.id.se_alpha_val)
+        alphaBarView.progress = draft.style.alpha
+        alphaVal.text = draft.style.alpha.toString() + "%"
+        alphaBarView.setOnSeekBarChangeListener(object : android.widget.SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(sb: android.widget.SeekBar, v: Int, fromUser: Boolean) {
+                alphaVal.text = v.toString() + "%"
+                if (fromUser) update { d -> d.withAlpha(v) }
+            }
+            override fun onStartTrackingTouch(sb: android.widget.SeekBar) = Unit
+            override fun onStopTrackingTouch(sb: android.widget.SeekBar) = Unit
+        })
         paintAccents(draft.style.accentIndex)
         paintSwitch(findViewById(R.id.se_place), draft.style.place)
         paintSwitch(findViewById(R.id.se_teacher), draft.style.teacher)
