@@ -28,7 +28,7 @@ object WidgetSizing {
         val showFooter: Boolean
     )
 
-    fun plan(widthDp: Int, heightDp: Int, style: Style): Plan {
+    fun plan(widthDp: Int, heightDp: Int, style: Style, textScale: Float = 1f): Plan {
         val k = WidgetSpec.scale(widthDp) * (style.fontPercent.coerceIn(80, 130) / 100f)
         val h = if (heightDp > 0) heightDp.toFloat() else 190f
 
@@ -36,7 +36,8 @@ object WidgetSizing {
         val headerH = ((WidgetSpec.HEADER_DATE + WidgetSpec.HEADER_GAP + 8f) * k).toInt().coerceIn(20, 56)
         val footerH = ((WidgetSpec.FOOTER + 8f) * k).toInt()
         val gap = (WidgetSpec.CARD_GAP * k).toInt().coerceIn(3, 14)
-        val cardH = ((WidgetSpec.CARD_MIN_H + 4f) * k).toInt().coerceIn(40, 150)
+        // 卡高按「文字缩放」算：字体放大后一张卡真的更高，行数必须相应减少
+        val cardH = ((WidgetSpec.CARD_MIN_H + 4f) * k * textScale.coerceIn(0.85f, 1.6f)).toInt().coerceIn(40, 200)
 
         fun rowsWith(hd: Int, padV: Int, footer: Boolean): Int {
             val avail = (h - padV * 2 - hd - (if (footer) footerH else 0)).toInt()

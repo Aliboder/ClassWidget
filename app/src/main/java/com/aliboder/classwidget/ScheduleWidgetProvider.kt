@@ -35,6 +35,7 @@ class ScheduleWidgetProvider : AppWidgetProvider() {
         reschedule(context)
     }
 
+
     override fun onAppWidgetOptionsChanged(
         context: Context, manager: AppWidgetManager, appWidgetId: Int, newOptions: Bundle?
     ) {
@@ -103,10 +104,18 @@ class ScheduleWidgetProvider : AppWidgetProvider() {
                     widthDp = w,
                     heightDp = h,
                     style = style,
-                    semester = semester
-                ) { seed -> Colors.resolve(app, seed, examColor) }
+                    semester = semester,
+                    dotColors = { seed -> Colors.resolve(app, seed, examColor) },
+                    textScale = textScale(app)
+                )
                 manager.updateAppWidget(id, binder.bind(state, style, palette))
             }
         }
     }
+}
+
+/** 系统字体缩放（scaledDensity / density）：文字与盒子同口径缩放的关键 */
+private fun textScale(c: Context): Float {
+    val m = c.resources.displayMetrics
+    return if (m.density > 0) m.scaledDensity / m.density else 1f
 }

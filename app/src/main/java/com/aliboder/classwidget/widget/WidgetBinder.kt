@@ -30,6 +30,10 @@ class WidgetBinder(private val appContext: Context) {
         val api31 = android.os.Build.VERSION.SDK_INT >= 31
 
         fun dp(v: Float): Int = (v * k * density).toInt()
+        // ⚠️ 带文字的盒子必须乘 scaledDensity（= density × 系统字体缩放），
+        //    否则「字用 sp 会随系统字体放大、盒子用 dp 不变」→ 部分设备底部被裁（已踩）。
+        val scaled = appContext.resources.displayMetrics.scaledDensity
+        fun sdp(v: Float): Int = (v * k * scaled).toInt()
         fun sp(v: Float): Float = v * k
 
         // ---- 背景 ----
@@ -73,7 +77,7 @@ class WidgetBinder(private val appContext: Context) {
             }
             rv.setViewVisibility(cardId, View.VISIBLE)
             rv.setInt(cardId, "setBackgroundResource", if (row.live) palette.cardLiveRes else palette.cardBgRes)
-            rv.setViewLayoutHeight(cardId, dp(WidgetSpec.CARD_MIN_H).toFloat(), TypedValue.COMPLEX_UNIT_PX)
+            rv.setViewLayoutHeight(cardId, (sdp(WidgetSpec.CARD_MIN_H) + dp(1f)).toFloat(), TypedValue.COMPLEX_UNIT_PX)
             rv.setViewPadding(cardId, dp(WidgetSpec.CARD_PAD_V), dp(WidgetSpec.CARD_PAD_V),
                 dp(WidgetSpec.CARD_PAD_R), dp(WidgetSpec.CARD_PAD_V))
             if (api31) {
@@ -87,7 +91,7 @@ class WidgetBinder(private val appContext: Context) {
             // 时间胶囊整块按 k 缩放（容器 + 文字同步，避免"字变大、胶囊不变"）
             if (api31) {
                 rv.setViewLayoutWidth(CHIPBOXES[i], dp(WidgetSpec.PILL_W).toFloat(), TypedValue.COMPLEX_UNIT_PX)
-                rv.setViewLayoutHeight(CHIPBOXES[i], dp(WidgetSpec.PILL_START_H).toFloat(), TypedValue.COMPLEX_UNIT_PX)
+                rv.setViewLayoutHeight(CHIPBOXES[i], sdp(WidgetSpec.PILL_START_H).toFloat(), TypedValue.COMPLEX_UNIT_PX)
             }
             rv.setImageViewResource(CHIPS[i], R.drawable.w_time_chip)
             rv.setInt(CHIPS[i], "setColorFilter", Accent.mixOn(palette.cardBg, row.barColor, 0.18f))
@@ -100,7 +104,7 @@ class WidgetBinder(private val appContext: Context) {
             rv.setViewVisibility(DASHES[i], if (row.endText.isEmpty()) View.GONE else View.VISIBLE)
             if (api31) {
                 rv.setViewLayoutWidth(DASHES[i], dp(WidgetSpec.DASH_W).toFloat(), TypedValue.COMPLEX_UNIT_PX)
-                rv.setViewLayoutHeight(DASHES[i], dp(WidgetSpec.DASH_H).toFloat(), TypedValue.COMPLEX_UNIT_PX)
+                rv.setViewLayoutHeight(DASHES[i], sdp(WidgetSpec.DASH_H).toFloat(), TypedValue.COMPLEX_UNIT_PX)
             }
 
             // 结束时间：中性胶囊（对齐 .tm-pill--e）
@@ -115,7 +119,7 @@ class WidgetBinder(private val appContext: Context) {
             rv.setViewPadding(ENDS[i], 0, 0, 0, 0)
             if (api31) {
                 rv.setViewLayoutWidth(ENDS[i], dp(WidgetSpec.PILL_W).toFloat(), TypedValue.COMPLEX_UNIT_PX)
-                rv.setViewLayoutHeight(ENDS[i], dp(WidgetSpec.PILL_END_H).toFloat(), TypedValue.COMPLEX_UNIT_PX)
+                rv.setViewLayoutHeight(ENDS[i], sdp(WidgetSpec.PILL_END_H).toFloat(), TypedValue.COMPLEX_UNIT_PX)
             }
 
             // 课程色竖条
@@ -132,7 +136,7 @@ class WidgetBinder(private val appContext: Context) {
             val hasStatus = style.showKind && row.statusLabel.isNotEmpty()
             rv.setViewVisibility(KINDS[i], if (hasStatus) View.VISIBLE else View.GONE)
             rv.setViewPadding(KINDS[i], dp(WidgetSpec.TAG_PAD_H), 0, dp(WidgetSpec.TAG_PAD_H), 0)
-            if (api31) rv.setViewLayoutHeight(KINDS[i], dp(WidgetSpec.TAG_H).toFloat(), TypedValue.COMPLEX_UNIT_PX)
+            if (api31) rv.setViewLayoutHeight(KINDS[i], sdp(WidgetSpec.TAG_H).toFloat(), TypedValue.COMPLEX_UNIT_PX)
             rv.setTextViewText(KINDS[i], row.statusLabel)
             rv.setTextViewTextSize(KINDS[i], TypedValue.COMPLEX_UNIT_SP, sp(WidgetSpec.TAG_TEXT))
             rv.setInt(KINDS[i], "setBackgroundResource", if (row.live) palette.pillLiveRes else palette.pillRes)
@@ -142,7 +146,7 @@ class WidgetBinder(private val appContext: Context) {
             val hasSrc = style.showKind && row.kindLabel.isNotEmpty()
             rv.setViewVisibility(SRCS[i], if (hasSrc) View.VISIBLE else View.GONE)
             rv.setViewPadding(SRCS[i], dp(WidgetSpec.TAG_PAD_H), 0, dp(WidgetSpec.TAG_PAD_H), 0)
-            if (api31) rv.setViewLayoutHeight(SRCS[i], dp(WidgetSpec.TAG_H).toFloat(), TypedValue.COMPLEX_UNIT_PX)
+            if (api31) rv.setViewLayoutHeight(SRCS[i], sdp(WidgetSpec.TAG_H).toFloat(), TypedValue.COMPLEX_UNIT_PX)
             rv.setTextViewText(SRCS[i], row.kindLabel)
             rv.setTextViewTextSize(SRCS[i], TypedValue.COMPLEX_UNIT_SP, sp(WidgetSpec.TAG_TEXT))
             rv.setInt(SRCS[i], "setBackgroundResource", palette.pillRes)

@@ -208,8 +208,11 @@ class StyleEditorActivity : Activity() {
             widthDp = widthDp,
             heightDp = heightDp,
             style = draft.style,
-            semester = semester
-        ) { seed -> Colors.resolve(this, seed, examColor) }
+            semester = semester,
+            dotColors = { seed -> Colors.resolve(this, seed, examColor) },
+            // 预览也用系统字体缩放，才能提前暴露「字体放大后被裁」的问题
+            textScale = resources.displayMetrics.scaledDensity / resources.displayMetrics.density
+        )
 
         // 预览与桌面走同一条链路：调色板由草稿里的主题选择算出来
         val palette = WidgetPalette.of(ThemeMode.isDark(this, draft.style.themeMode), draft.style.accentIndex)

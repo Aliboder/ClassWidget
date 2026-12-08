@@ -22,12 +22,13 @@ object WidgetStateBuilder {
         heightDp: Int,
         style: Style,
         semester: Semester,
-        dotColors: (String) -> Int
+        dotColors: (String) -> Int,
+        textScale: Float = 1f
     ): WidgetState {
         val todayStart = Dates.startOfDay(nowWall)
         val todayEnd = todayStart + Dates.DAY_MS
         val today = sessions.filter { it.start >= todayStart && it.start < todayEnd }.sortedBy { it.start }
-        val plan = WidgetSizing.plan(widthDp, heightDp, style)
+        val plan = WidgetSizing.plan(widthDp, heightDp, style, textScale)
         val week = semester.weekOf(nowWall)
         val weekText = if (week > 0) "第 " + week + " 周" else ""
         val rowsCapacity = plan.rows
