@@ -8,33 +8,32 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * 尺寸一致性（2026-12-08 改为档位制，对应官方 flexible layouts 口径）：
- *   · 同一宽度档位内，所有尺寸完全一致（同档设备长得一模一样）；
- *   · 跨档之间按固定比例（0.84 / 1.00 / 1.18 …），不会出现"半档"畸变。
+ * 等比不变量（2026-12-08 用户定稿）：
+ *   组件 = 小程序时间线整体缩放 ⇒ **卡片宽高比必须恒定**。
+ *   卡片宽 = 组件宽 − 2×外留白；卡片高 = 卡高设计值 × s；s = 组件宽 / 375。
+ *   只要 s 连续（不分档），比值就是常数。
  */
 class RatioInvarianceTest {
 
-    @Test
-    fun 同一档位内缩放系数一致() {
-        assertEquals(WidgetSpec.scale(340), WidgetSpec.scale(395), 0.0001f)
-        assertEquals(WidgetSpec.scale(420), WidgetSpec.scale(470), 0.0001f)
+    private fun ratio(widthDp: Int): Double {
+        val plan = WidgetSizing.plan(widthDp, 400, Style())
+        val cardW = widthDp - 2 * plan.padDp
+        val cardH = WidgetSpec.CARD_MIN_H.toDouble() * plan.scale
+        return cardW / cardH
     }
 
     @Test
-    fun 跨档位按固定比例递增() {
-        val s3 = WidgetSpec.scale(300)
-        val s4 = WidgetSpec.scale(360)
-        val s5 = WidgetSpec.scale(420)
-        assertTrue("档位应递增", s3 < s4 && s4 < s5)
-        assertTrue("档位间距约 18%", s5 / s4 < 1.25f)
+    fun 任意宽度下卡片宽高比恒定() {
+        val base = ratio(375)
+        for (w in intArrayOf(200, 250, 300, 340, 375, 420, 480, 560, 640)) {
+            val drift = Math.abs(ratio(w) - base) / base
+            assertTrue("宽 " + w + "dp 比例漂移 " + drift + " 过大", drift < 0.06)
+        }
     }
 
     @Test
-    fun 同档位内布局参数完全相同() {
-        val a = WidgetSizing.plan(340, 380, Style())
-        val b = WidgetSizing.plan(395, 380, Style())
-        assertEquals(a.scale, b.scale, 0.0001f)
-        assertEquals(a.padDp, b.padDp)
-        assertEquals(a.cardHeightDp, b.cardHeightDp)
+    fun 缩放倍率随宽度连续增长() {
+        assertTrue(WidgetSpec.scale(300) < WidgetSpec.scale(360))
+        assertTrue(WidgetSpec.scale(360) < WidgetSpec.scale(420))
     }
 }
