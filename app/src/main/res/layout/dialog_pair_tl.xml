@@ -1,38 +1,35 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- 配对码输入（2026-12-08 重做）：标题+说明 / 6 格等分（不截断）/ 主次按钮 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="@drawable/bg_sheet_tl"
     android:orientation="vertical"
-    android:paddingLeft="20dp"
-    android:paddingTop="20dp"
-    android:paddingRight="20dp"
+    android:paddingLeft="22dp"
+    android:paddingTop="22dp"
+    android:paddingRight="22dp"
     android:paddingBottom="16dp">
 
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:fontFamily="sans-serif-medium"
-        android:text="@string/pair_title"
+        android:text="输入配对码"
         android:textColor="@color/cw_on_surface"
-        android:textSize="16sp"
+        android:textSize="19sp"
         android:textStyle="bold" />
 
     <TextView
-        android:id="@+id/pair_tip"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="6dp"
-        android:lineSpacingExtra="3dp"
-        android:text="@string/pair_tip"
+        android:text="在小程序「导出日历」里生成，6 位数字"
         android:textColor="@color/cw_on_surface_variant"
-        android:textSize="11sp" />
+        android:textSize="13sp" />
 
-    <!-- 6 格只是视觉层；真正接键盘的是盖在上面的透明 EditText -->
+    <!-- 6 格：全部 weight=1，任何屏宽都刚好铺满 -->
     <FrameLayout
         android:layout_width="match_parent"
-        android:layout_height="52dp"
-        android:layout_marginTop="16dp">
+        android:layout_height="wrap_content"
+        android:layout_marginTop="18dp">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -50,20 +47,27 @@
         <EditText
             android:id="@+id/pair_input"
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
+            android:layout_height="52dp"
             android:background="@android:color/transparent"
             android:cursorVisible="false"
-            android:importantForAutofill="no"
             android:inputType="number"
             android:maxLength="6"
-            android:textColor="@android:color/transparent"
-            android:textSize="1sp" />
+            android:textColor="@android:color/transparent" />
     </FrameLayout>
+
+    <TextView
+        android:id="@+id/pair_tip"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:text="粘贴或输入 6 位数字"
+        android:textColor="@color/cw_on_surface_variant"
+        android:textSize="12sp" />
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="18dp"
+        android:layout_marginTop="20dp"
         android:orientation="horizontal">
 
         <TextView
@@ -73,9 +77,9 @@
             android:layout_weight="1"
             android:background="@drawable/bg_btn_ghost_tl"
             android:gravity="center"
-            android:text="@string/pair_cancel"
+            android:text="取消"
             android:textColor="@color/cw_on_surface_variant"
-            android:textSize="13sp" />
+            android:textSize="14sp" />
 
         <TextView
             android:id="@+id/pair_ok"
@@ -85,9 +89,9 @@
             android:layout_weight="1"
             android:background="@drawable/bg_btn_primary_tl"
             android:gravity="center"
-            android:text="@string/pair_ok"
+            android:text="读取课表"
             android:textColor="@color/cw_on_primary"
-            android:textSize="13sp"
+            android:textSize="14sp"
             android:textStyle="bold" />
     </LinearLayout>
 </LinearLayout>

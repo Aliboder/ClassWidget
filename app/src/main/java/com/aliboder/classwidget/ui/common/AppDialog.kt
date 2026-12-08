@@ -30,38 +30,58 @@ object AppDialog {
             orientation = LinearLayout.VERTICAL
             background = sheetBg(activity)
             clipToOutline = true
+            setPadding(dp(activity, 16), dp(activity, 16), dp(activity, 16), dp(activity, 10))
         }
-        items.forEachIndexed { index, text ->
-            if (index > 0) {
-                box.addView(View(activity).apply {
-                    layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(activity, 1))
-                    setBackgroundColor(activity.getColor(R.color.cw_outline))
-                })
-            }
-            box.addView(TextView(activity).apply {
-                this.text = text
-                textSize = 15.5f
-                setTextColor(activity.getColor(R.color.cw_on_surface))
-                gravity = Gravity.CENTER_VERTICAL
-                setPadding(dp(activity, 20), dp(activity, 17), dp(activity, 20), dp(activity, 17))
-                background = activity.obtainStyledAttributes(intArrayOf(android.R.attr.selectableItemBackground)).let {
-                    val bg = it.getDrawable(0)
-                    it.recycle()
-                    bg
+        // 两列宫格（2026-12-08 用户要求：列表 → 格子）
+        var i = 0
+        while (i < items.size) {
+            val row = LinearLayout(activity).apply {
+                orientation = LinearLayout.HORIZONTAL
+                layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(activity, 88)).apply {
+                    bottomMargin = dp(activity, 10)
                 }
-                setOnClickListener { dlg.dismiss(); onPick(index) }
-            })
+            }
+            for (col in 0..1) {
+                val idx = i + col
+                if (idx >= items.size) {
+                    row.addView(View(activity).apply {
+                        layoutParams = LinearLayout.LayoutParams(0, 1, 1f)
+                    })
+                    continue
+                }
+                val tile = TextView(activity).apply {
+                    text = items[idx]
+                    textSize = 15f
+                    gravity = Gravity.CENTER
+                    setTextColor(activity.getColor(R.color.cw_on_surface))
+                    background = activity.obtainStyledAttributes(intArrayOf(android.R.attr.selectableItemBackground)).let {
+                        val bg = it.getDrawable(0); it.recycle(); bg
+                    }
+                    layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f).apply {
+                        if (col > 0) marginStart = dp(activity, 10)
+                    }
+                }
+                val tileBox = LinearLayout(activity).apply {
+                    orientation = LinearLayout.VERTICAL
+                    layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f).apply {
+                        if (col > 0) marginStart = dp(activity, 10)
+                    }
+                    background = GradientDrawableBase(activity)
+                }
+                tile.layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+                tileBox.addView(tile)
+                tileBox.setOnClickListener { dlg.dismiss(); onPick(idx) }
+                row.addView(tileBox)
+            }
+            box.addView(row)
+            i += 2
         }
-        // 底部「取消」：与可点项分离，视觉上收口
-        box.addView(View(activity).apply {
-            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(activity, 8))
-        })
         box.addView(TextView(activity).apply {
             text = "取消"
             textSize = 15f
             gravity = Gravity.CENTER
             setTextColor(activity.getColor(R.color.cw_on_surface_variant))
-            setPadding(0, dp(activity, 15), 0, dp(activity, 15))
+            setPadding(0, dp(activity, 12), 0, dp(activity, 12))
             setOnClickListener { dlg.dismiss() }
         })
         dlg.setContentView(box)
@@ -69,6 +89,15 @@ object AppDialog {
         dlg.window?.apply {
             val w = Math.min(activity.resources.displayMetrics.widthPixels - dp(activity, 48), dp(activity, 380))
             setLayout(w, ViewGroup.LayoutParams.WRAP_CONTENT)
+        }
+    }
+
+    /** 宫格里的一块：圆角 + 细描边 + 主题底 */
+    private fun GradientDrawableBase(activity: Activity): android.graphics.drawable.Drawable {
+        return android.graphics.drawable.GradientDrawable().apply {
+            cornerRadius = dp(activity, 16).toFloat()
+            setColor(activity.getColor(R.color.cw_surface))
+            setStroke(dp(activity, 1), activity.getColor(R.color.cw_outline))
         }
     }
 

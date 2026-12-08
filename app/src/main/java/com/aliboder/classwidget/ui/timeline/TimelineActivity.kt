@@ -297,25 +297,17 @@ class TimelineActivity : Activity() {
     /* ---------------- 写入系统日历 ---------------- */
 
     private fun writeToCalendar() {
-        val items = listOf("不提醒", "提前 5 分钟", "提前 10 分钟", "提前 15 分钟", "提前 30 分钟", "提前 60 分钟", "自定义分钟数…")
-        AppDialog.menuTitled(
-            this,
-            "写入系统日历",
-            "写入后由系统日历在每节课前提醒你。\n请选择提前多久（每次写入都要确认一次）。",
-            items
-        ) { idx ->
-            when (idx) {
-                0 -> confirmCalendarSync(-1, -1)
-                1 -> confirmCalendarSync(5, 5)
-                2 -> confirmCalendarSync(10, 10)
-                3 -> confirmCalendarSync(15, 15)
-                4 -> confirmCalendarSync(30, 30)
-                5 -> confirmCalendarSync(60, 60)
-                else -> AppDialog.promptNumber(this, "自定义提醒", "15") { minutes ->
-                    confirmCalendarSync(minutes, minutes)
-                }
-            }
+        if (!com.aliboder.classwidget.calendar.CalendarWriter.hasPermission(this)) {
+            requestPermissions(arrayOf(android.Manifest.permission.READ_CALENDAR, android.Manifest.permission.WRITE_CALENDAR), 42)
+            Toast.makeText(this, "请允许日历权限后重试", Toast.LENGTH_LONG).show()
+            return
         }
+        val data = store.load()
+        if (data.sessions.isEmpty()) {
+            Toast.makeText(this, "还没有导入课表", Toast.LENGTH_SHORT).show()
+            return
+        }
+        com.aliboder.classwidget.ui.calendar.CalendarSyncDialog(this, data) { }.show()
     }
 
     private fun confirmCalendarSync(remindMinutes: Int, last: Int) {
