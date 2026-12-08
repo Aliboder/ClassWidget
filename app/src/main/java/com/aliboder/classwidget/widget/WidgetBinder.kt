@@ -30,12 +30,18 @@ class WidgetBinder(private val appContext: Context) {
         rv.setFloat(R.id.w_bg, "setAlpha", style.alpha.coerceIn(0, 100) / 100f)
 
         val s = state.fontScale
+        val density = appContext.resources.displayMetrics.density
+        val padPx = (state.padDp * density).toInt()
+        val cardPadPx = (state.padDp * 0.66f * density).toInt()
+
+        // 内距 / 间距都是「比例」推出来的，不是固定 dp —— 换机型/换比例才不会跑版
+        rv.setViewPadding(R.id.w_body, padPx, padPx, padPx, padPx)
 
         // ---- 表头 ----
         rv.setTextViewText(R.id.w_date, state.dateText)
         rv.setTextViewText(R.id.w_weekday, state.weekdayText)
-        rv.setTextViewTextSize(R.id.w_date, TypedValue.COMPLEX_UNIT_SP, 17f * s)
-        rv.setTextViewTextSize(R.id.w_weekday, TypedValue.COMPLEX_UNIT_SP, 12f * s)
+        rv.setTextViewTextSize(R.id.w_date, TypedValue.COMPLEX_UNIT_SP, 16.5f * s)
+        rv.setTextViewTextSize(R.id.w_weekday, TypedValue.COMPLEX_UNIT_SP, 12.5f * s)
         rv.setTextColor(R.id.w_date, palette.text)
         rv.setTextColor(R.id.w_weekday, palette.textVariant)
 
@@ -64,18 +70,17 @@ class WidgetBinder(private val appContext: Context) {
             }
             rv.setViewVisibility(cardId, View.VISIBLE)
             rv.setInt(cardId, "setBackgroundResource", if (row.live) palette.cardLiveRes else palette.cardBgRes)
-            // Android 12+：按可用高度把卡片等分（官方 RemoteViews.setViewLayoutHeight），避免「比例不对」
-            if (android.os.Build.VERSION.SDK_INT >= 31 && state.cardHeightDp > 0) {
-                val px = (state.cardHeightDp * appContext.resources.displayMetrics.density).toInt()
-                rv.setViewLayoutHeight(cardId, px.toFloat(), TypedValue.COMPLEX_UNIT_PX)
-            }
+            rv.setViewPadding(cardId, cardPadPx, cardPadPx, cardPadPx, cardPadPx)
+            // Android 12+：卡片高度/间距按 plan 精确下发（官方 RemoteViews 布局动作），比例才准
+            // 卡片高度交给内容（wrap_content）：真实高度由「行数/字号/内距」的比例控制，
+            // 不用 setViewLayoutHeight 等分 —— 实测会把卡片撑满整块，反而失真。
             rv.setFloat(cardId, "setAlpha", if (row.dim && !row.live) 0.6f else 1f)
 
             // 时间胶囊：课程色淡底（深浅两档浓度）+ 开始时间；下面是结束时间
             rv.setImageViewResource(CHIPS[i], R.drawable.w_time_chip)
             rv.setInt(CHIPS[i], "setColorFilter", Accent.alpha(row.barColor, if (palette.dark) 0.26f else 0.16f))
             rv.setTextViewText(STARTS[i], row.startText)
-            rv.setTextViewTextSize(STARTS[i], TypedValue.COMPLEX_UNIT_SP, 11.5f * s)
+            rv.setTextViewTextSize(STARTS[i], TypedValue.COMPLEX_UNIT_SP, 12f * s)
             rv.setTextColor(STARTS[i], palette.text)
             rv.setTextViewText(ENDS[i], row.endText)
             rv.setTextViewTextSize(ENDS[i], TypedValue.COMPLEX_UNIT_SP, 10.5f * s)
@@ -88,16 +93,17 @@ class WidgetBinder(private val appContext: Context) {
 
             // 课名 + 身份标签
             rv.setTextViewText(TITLES[i], row.title)
-            rv.setTextViewTextSize(TITLES[i], TypedValue.COMPLEX_UNIT_SP, 14f * s)
+            rv.setTextViewTextSize(TITLES[i], TypedValue.COMPLEX_UNIT_SP, 15f * s)
             rv.setTextColor(TITLES[i], palette.text)
-            val kindText = if (row.live) "进行中" else row.kindLabel
-            rv.setTextViewText(KINDS[i], kindText)
+            // 身份标签：与小程序一致永远写「课程/考试/日程」；开关关掉则整个隐藏
+            rv.setViewVisibility(KINDS[i], if (style.showKind) View.VISIBLE else View.GONE)
+            rv.setTextViewText(KINDS[i], row.kindLabel)
             rv.setTextViewTextSize(KINDS[i], TypedValue.COMPLEX_UNIT_SP, 10f * s)
             rv.setInt(KINDS[i], "setBackgroundResource", if (row.live) palette.pillLiveRes else palette.pillRes)
             rv.setTextColor(KINDS[i], if (row.live) palette.primary else palette.textVariant)
 
             // 地点 / 教师（图标也统一染成次要色）
-            val hasPlace = row.place.isNotEmpty()
+            val hasPlace = style.place && row.place.isNotEmpty()
             rv.setTextViewText(PLACES[i], row.place)
             rv.setTextViewTextSize(PLACES[i], TypedValue.COMPLEX_UNIT_SP, 11f * s)
             rv.setTextColor(PLACES[i], palette.textVariant)
@@ -105,7 +111,7 @@ class WidgetBinder(private val appContext: Context) {
             rv.setViewVisibility(PLACES[i], if (hasPlace) View.VISIBLE else View.GONE)
             rv.setInt(PINS[i], "setColorFilter", palette.textVariant)
 
-            val hasTeacher = row.teacher.isNotEmpty()
+            val hasTeacher = style.teacher && row.teacher.isNotEmpty()
             rv.setTextViewText(TEACHERS[i], row.teacher)
             rv.setTextViewTextSize(TEACHERS[i], TypedValue.COMPLEX_UNIT_SP, 11f * s)
             rv.setTextColor(TEACHERS[i], palette.textVariant)

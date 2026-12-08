@@ -57,8 +57,8 @@ class StyleEditorActivity : Activity() {
         stage = findViewById(R.id.se_stage)
 
         originalStyle = styleStore.load()
-        originalThemeMode = draft.style.themeMode
-        draft = StyleDraft(originalStyle, originalThemeMode)
+        originalThemeMode = originalStyle.themeMode
+        draft = StyleDraft(originalStyle)
         timetable = timetableStore.load()
 
         sizeBar = findViewById(R.id.se_size)
@@ -209,6 +209,7 @@ class StyleEditorActivity : Activity() {
         val state = WidgetStateBuilder.build(
             sessions = data.sessions,
             nowWall = now,
+            widthDp = widthDp,
             heightDp = heightDp,
             style = draft.style,
             semester = semester

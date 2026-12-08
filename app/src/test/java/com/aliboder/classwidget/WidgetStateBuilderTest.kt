@@ -16,7 +16,7 @@ class WidgetStateBuilderTest {
 
     private fun buildAt(now: Long, sessions: List<com.aliboder.classwidget.core.model.Session>,
                         heightDp: Int = 344, sem: Semester = Semester()) =
-        WidgetStateBuilder.build(sessions, now, heightDp, style, sem, TestFixtures.dotColors)
+        WidgetStateBuilder.build(sessions, now, 340, heightDp, style, sem, TestFixtures.dotColors)
 
     @Test
     fun `进行中的课给出倒计时和进度`() {
@@ -54,7 +54,7 @@ class WidgetStateBuilderTest {
     fun `开启未来课程后今天没课也能列出明天`() {
         val tomorrow = TestFixtures.session("运输组织学", 8, 30, 10, 5, dayOffset = 1)
         val state = WidgetStateBuilder.build(
-            listOf(tomorrow), TestFixtures.at(0, 11, 0), 344,
+            listOf(tomorrow), TestFixtures.at(0, 11, 0), 340, 344,
             style.copy(upcoming = true), Semester(), TestFixtures.dotColors
         )
         assertEquals(1, state.rows.size)
@@ -97,7 +97,7 @@ class WidgetStateBuilderTest {
     @Test
     fun `周次从学期起点推导`() {
         val state = WidgetStateBuilder.build(
-            listOf(TestFixtures.session("课", 8, 0, 9, 0)), TestFixtures.at(0, 7, 0), 344,
+            listOf(TestFixtures.session("课", 8, 0, 9, 0)), TestFixtures.at(0, 7, 0), 340, 344,
             style, Semester("2026-12-01", 20), TestFixtures.dotColors
         )
         assertTrue(state.footerLeft.startsWith("第 2 周"))

@@ -19,6 +19,10 @@ data class WidgetState(
     val fontScale: Float = 1f,
     /** 每张卡的目标高度（dp，0=按内容）；Android 12+ 用它等分，保证比例 */
     val cardHeightDp: Int = 0,
+    /** 卡片间距（dp） */
+    val gapDp: Int = 6,
+    /** 组件内容内距（dp） */
+    val padDp: Int = 12,
     val showFooter: Boolean = true,
     val compact: Boolean = false
 ) {

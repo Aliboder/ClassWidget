@@ -99,6 +99,7 @@ class ScheduleWidgetProvider : AppWidgetProvider() {
                 val state = WidgetStateBuilder.build(
                     sessions = timetable.sessions,
                     nowWall = now,
+                    widthDp = w,
                     heightDp = h,
                     style = style,
                     semester = semester

@@ -3,42 +3,66 @@ package com.aliboder.classwidget.widget
 import com.aliboder.classwidget.data.Style
 
 /**
- * 尺寸档：桌面格子高度 → 行数 / 字号 / 是否显示页脚。
- * ⚠️ 字号**只分三档**（不连续缩放）：不同 ROM 的格子高度不同，连续缩放会让「同一个 4×2」字不一样大。
+ * 组件尺寸模型（第一性原理）：
+ *
+ * 桌面只告诉我们「占了几格」，不告诉真实像素：各 ROM 的格子是 60~80dp、内距 0~16dp，
+ * 所以**不能**按固定 dp 猜高度，只能按「拿到的宽高」推导一套比例。
+ *
+ * 三条规则：
+ *   ① 一个基准：设计稿按 4 列 × 2 行 ≈ 340 × 190dp；实际 width/height 与它相除得到 k；
+ *   ② 一切都乘 k：字号、内距、间距、卡片最小高度（这样「大组件大字、小组件小字」永远成立）；
+ *   ③ 行数由「可用高度 ÷ 最小可读卡片高」决定，卡片再等分剩余高度（不会半张卡被裁）。
  */
 object WidgetSizing {
+    /** ⚠️ 必须与 widget_schedule.xml 里实际生成的卡片数一致（6 张） */
     const val MAX_ROWS = 6
+    const val REF_W = 340f
+    const val REF_H = 190f
 
-    /** 表头 + 分隔 + 上下内边距的固定开销（dp） */
-    private const val CHROME_DP = 40f
-    /** 页脚占位（dp） */
-    private const val FOOTER_DP = 20f
-    /** 默认行高（dp） */
-    private const val ROW_DP = 62f
+    data class Plan(
+        /** 能放几张卡 */
+        val rows: Int,
+        /** 整体比例（字号 / 内距 / 间距都要乘它） */
+        val scale: Float,
+        /** 每张卡的目标高度（dp） */
+        val cardHeightDp: Int,
+        /** 卡片间距（dp） */
+        val gapDp: Int,
+        /** 组件内容内距（dp） */
+        val padDp: Int,
+        val headerHeightDp: Int,
+        val showFooter: Boolean
+    )
 
-    fun showFooter(heightDp: Int): Boolean = heightDp >= 300
+    fun plan(widthDp: Int, heightDp: Int, style: Style): Plan {
+        val w = if (widthDp > 0) widthDp.toFloat() else REF_W
+        val h = if (heightDp > 0) heightDp.toFloat() else REF_H
 
-    fun compact(heightDp: Int): Boolean = heightDp < 200
+        // 宽高各自相对基准的比例，取小的那个：任何一个方向挤，整体就缩
+        val kW = w / REF_W
+        val kH = h / REF_H
+        val base = minOf(kW, kH).coerceIn(0.82f, 1.5f)
+        val user = style.fontPercent.coerceIn(70, 150) / 100f
+        val scale = (base * user).coerceIn(0.75f, 1.7f)
 
-    fun rowsFor(heightDp: Int, style: Style): Int {
-        if (heightDp <= 0) return 2
-        val usable = heightDp - CHROME_DP - if (showFooter(heightDp)) FOOTER_DP else 0f
-        val unit = if (style.cardHeight > 0) style.cardHeight.toFloat() else ROW_DP
-        // 向下取整：宁可少显示一张，也不要让最后一张被裁掉
-        return Math.floor((usable / unit).toDouble()).toInt().coerceIn(1, MAX_ROWS)
-    }
+        val pad = (12f * base).toInt().coerceIn(8, 22)
+        val headerH = (30f * scale).toInt().coerceIn(24, 48)
+        val sepGap = (10f * base).toInt().coerceIn(6, 16)
+        val footerH = if (h >= 260f * base) (18f * base).toInt().coerceIn(14, 28) else 0
+        val showFooter = footerH > 0
 
-    /** 字号倍数：三档 × 用户字号百分比 */
-    fun fontScale(heightDp: Int, fontPercent: Int): Float {
-        val bucket = when {
-            heightDp < 200 -> 0.95f
-            heightDp < 300 -> 1.0f
-            heightDp < 420 -> 1.12f
-            else -> 1.25f
+        val avail = (h - pad * 2 - headerH - sepGap - footerH).toInt().coerceAtLeast(40)
+        val gap = (6f * base).toInt().coerceIn(4, 12)
+        // 最小可读卡片高：正文字号 ~14sp、上下内距 ~8+8、副行 ~14 → 48sp 左右
+        val cardMin = if (style.cardHeight > 0) {
+            (style.cardHeight * user).toInt().coerceIn(40, 140)
+        } else {
+            (50f * scale).toInt().coerceIn(40, 140)
         }
-        return (bucket * (fontPercent.coerceIn(70, 150) / 100f)).coerceIn(0.8f, 1.7f)
-    }
 
-    /** 固定卡片高度模式下，每行实际高度（dp）；0 表示按内容自适应 */
-    fun rowHeightDp(style: Style): Int = if (style.cardHeight > 0) style.cardHeight else 0
+        val rows = (((avail + gap) / (cardMin + gap)).coerceAtLeast(1)).coerceAtMost(MAX_ROWS)
+        val cardH = ((avail - (rows - 1) * gap) / rows).coerceAtLeast(38)
+
+        return Plan(rows, scale, cardH, gap, pad, headerH, showFooter)
+    }
 }

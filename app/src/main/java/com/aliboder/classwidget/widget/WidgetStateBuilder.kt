@@ -17,6 +17,7 @@ object WidgetStateBuilder {
     fun build(
         sessions: List<Session>,
         nowWall: Long,
+        widthDp: Int,
         heightDp: Int,
         style: Style,
         semester: Semester,
@@ -25,7 +26,8 @@ object WidgetStateBuilder {
         val todayStart = Dates.startOfDay(nowWall)
         val todayEnd = todayStart + Dates.DAY_MS
         val today = sessions.filter { it.start >= todayStart && it.start < todayEnd }.sortedBy { it.start }
-        val rowsCapacity = WidgetSizing.rowsFor(heightDp, style)
+        val plan = WidgetSizing.plan(widthDp, heightDp, style)
+        val rowsCapacity = plan.rows
         val todayCount = today.size
 
         val live = today.firstOrNull { it.isLive(nowWall) }
@@ -66,14 +68,13 @@ object WidgetStateBuilder {
             }
         }
 
-        val showFooter = WidgetSizing.showFooter(heightDp) && rows.isNotEmpty()
+        val showFooter = plan.showFooter && rows.isNotEmpty()
         val week = semester.weekOf(nowWall)
         val footerLeft = if (week > 0) "第 " + week + " 周 · 今天 " + todayCount + " 节" else "今天 " + todayCount + " 节"
         val footerRight = nextTomorrow?.let { whenDayLabel(it.start, todayStart) + " " + hhmm(it.start) + " " + shortTitle(it.title) } ?: ""
 
-        // 卡片目标高度：可用高度（去掉表头/页脚/内距）按行数等分，再减掉卡片间距
-        val chrome = 12 + 12 + 26 + 8 + if (showFooter) 18 else 0
-        val cardH = if (rows.isEmpty()) 0 else ((heightDp - chrome) / rows.size - 6).coerceAtLeast(40)
+        // 上限：卡片最多比内容高一点（约 78dp×比例），剩下的留白也不会显得被拉伸
+        val cardH = if (rows.isEmpty()) 0 else minOf(plan.cardHeightDp, (78f * plan.scale).toInt().coerceAtLeast(44))
 
         return WidgetState(
             dateText = Dates.format(nowWall, "M月d日"),
@@ -85,10 +86,12 @@ object WidgetStateBuilder {
             emptySub = if (empty) emptySub else "",
             footerLeft = footerLeft,
             footerRight = footerRight,
-            fontScale = WidgetSizing.fontScale(heightDp, style.fontPercent),
+            fontScale = plan.scale,
             cardHeightDp = cardH,
+            gapDp = plan.gapDp,
+            padDp = plan.padDp,
             showFooter = showFooter,
-            compact = WidgetSizing.compact(heightDp)
+            compact = plan.scale < 0.95f
         )
     }
 
