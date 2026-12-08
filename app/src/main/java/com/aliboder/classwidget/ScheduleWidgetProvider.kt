@@ -79,44 +79,6 @@ class ScheduleWidgetProvider : AppWidgetProvider() {
         }
 
 
-        // ---------------- 过渡期兼容（S4 重写编辑器后删除） ----------------
-        // 旧 PreviewActivity 还按老 API 预览组件：这里把「旧 Event 列表」临时转成新模型再画。
-
-        /** 字号档（不含用户字号百分比 —— 旧调用方自己乘） */
-        @JvmStatic
-        fun scaleFor(heightDp: Int): Float = WidgetSizing.fontScale(heightDp, 100)
-
-        @JvmStatic
-        fun rowsFor(heightDp: Int): Int = WidgetSizing.rowsFor(heightDp, Style())
-
-        @JvmStatic
-        fun build(context: Context, heightDp: Int, events: List<Event>): RemoteViews {
-            val app = context.applicationContext
-            val style = StyleStore(app).load()
-            val sessions = events.map { e ->
-                Session(
-                    id = "preview-" + e.start,
-                    title = e.title ?: "",
-                    place = e.place ?: "",
-                    teacher = e.teacher ?: "",
-                    kind = Kind.ofLabel(e.kind),
-                    start = e.start,
-                    end = e.end,
-                    allDay = e.allDay
-                )
-            }
-            val themed = Theme.wrap(app)
-            val state = WidgetStateBuilder.build(
-                sessions = sessions,
-                nowWall = System.currentTimeMillis(),
-                nowElapsed = SystemClock.elapsedRealtime(),
-                heightDp = heightDp,
-                style = style,
-                semester = Semester()
-            ) { seed -> if (seed == "__exam__") themed.getColor(R.color.cw_danger) else CoursePalette.colorOf(themed, seed) }
-            return WidgetBinder(app).bind(state, style)
-        }
-
         /** 一个实例一份状态（高度不同 → 行数/字号不同） */
         private fun render(context: Context, manager: AppWidgetManager, ids: IntArray) {
             val app = context.applicationContext

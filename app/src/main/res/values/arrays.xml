@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="se_sizes">
+        <item>2×2</item>
+        <item>4×2</item>
+        <item>4×4</item>
+        <item>平板</item>
+    </string-array>
+    <string-array name="se_modes">
+        <item>跟随系统</item>
+        <item>浅色</item>
+        <item>深色</item>
+    </string-array>
+    <string-array name="se_radii">
+        <item>直角</item>
+        <item>小</item>
+        <item>中</item>
+        <item>大</item>
+    </string-array>
+    <string-array name="se_alphas">
+        <item>50%</item>
+        <item>75%</item>
+        <item>93%</item>
+        <item>不透明</item>
+    </string-array>
+</resources>

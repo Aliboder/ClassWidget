@@ -43,9 +43,9 @@
         </activity>
 
         <activity
-            android:name=".PreviewActivity"
+            android:name=".ui.style.StyleEditorActivity"
             android:exported="false"
-            android:label="组件预览" />
+            android:label="编辑样式" />
 
         <receiver
             android:name=".ScheduleWidgetProvider"

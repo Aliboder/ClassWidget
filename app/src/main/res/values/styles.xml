@@ -63,4 +63,59 @@
         <item name="android:textColor">@color/text_secondary</item>
         <item name="android:textSize">14sp</item>
     </style>
+
+    <!-- 样式编辑器：分区容器 / 标题 / 分段条 / 开关行 -->
+    <style name="StyleSection">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">12dp</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:background">@drawable/card_section_tl</item>
+        <item name="android:padding">14dp</item>
+    </style>
+
+    <style name="StyleSectionTitle">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textColor">@color/cw_on_surface_variant</item>
+        <item name="android:textSize">10.5sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:letterSpacing">0.06</item>
+    </style>
+
+    <style name="StyleSectionSub">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textColor">@color/cw_on_surface_tertiary</item>
+        <item name="android:textSize">11sp</item>
+    </style>
+
+    <style name="StyleSegmentBar">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">38dp</item>
+        <item name="android:layout_marginTop">10dp</item>
+        <item name="android:orientation">horizontal</item>
+    </style>
+
+    <style name="StyleRow">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">46dp</item>
+        <item name="android:orientation">horizontal</item>
+        <item name="android:gravity">center_vertical</item>
+    </style>
+
+    <style name="StyleRowLabel">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:textColor">@color/cw_on_surface</item>
+        <item name="android:textSize">13sp</item>
+    </style>
+
+    <style name="StyleSwitch">
+        <item name="android:layout_width">40dp</item>
+        <item name="android:layout_height">22dp</item>
+        <item name="android:background">@drawable/tgl_off_tl</item>
+        <item name="android:contentDescription">@string/se_toggle</item>
+    </style>
 </resources>

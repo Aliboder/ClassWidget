@@ -18,10 +18,10 @@ import com.aliboder.classwidget.design.Theme
  * 只做「把状态填进 RemoteViews」—— 不含任何业务判断。
  * ★ 必须用 [Theme.wrap] 之后的 context：否则用户选的浅色/深色对桌面组件不生效（旧版的老毛病）。
  */
-class WidgetBinder(private val appContext: Context) {
+class WidgetBinder(private val appContext: Context, private val themeModeOverride: Int? = null) {
 
     fun bind(state: WidgetState, style: Style): RemoteViews {
-        val ctx = Theme.wrap(appContext)
+        val ctx = if (themeModeOverride == null) Theme.wrap(appContext) else Theme.wrap(appContext, themeModeOverride)
         val dark = Theme.isDark(ctx)
         val accent = Accent.forDark(Accent.color(style.accentIndex), dark)
         val rv = RemoteViews(ctx.packageName, R.layout.widget_schedule)

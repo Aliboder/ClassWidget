@@ -18,4 +18,20 @@
     <string name="pair_tip">在小程序「导出日历」里生成 6 位配对码，点一下复制，这里会自动填入。</string>
     <string name="pair_cancel">取消</string>
     <string name="pair_ok">获取课表</string>
+    <string name="se_title">编辑样式</string>
+    <string name="se_tip">改动即时预览，保存后生效</string>
+    <string name="se_stage_hint">预览用的是桌面组件同一套渲染代码；桌面上的实际尺寸由你在桌面上拉伸决定。</string>
+    <string name="se_sec_size">预览尺寸</string>
+    <string name="se_sec_theme">主题</string>
+    <string name="se_sec_content">内容</string>
+    <string name="se_sec_look">外观</string>
+    <string name="se_place">显示地点</string>
+    <string name="se_teacher">显示教师</string>
+    <string name="se_upcoming">今天排不满时接未来课程</string>
+    <string name="se_kind">显示身份标签</string>
+    <string name="se_radius">外框圆角</string>
+    <string name="se_alpha">背景不透明度</string>
+    <string name="se_reset">还原</string>
+    <string name="se_save">保存并应用</string>
+    <string name="se_toggle">开关</string>
 </resources>

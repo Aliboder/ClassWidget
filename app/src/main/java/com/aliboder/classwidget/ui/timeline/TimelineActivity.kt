@@ -11,7 +11,7 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import com.aliboder.classwidget.PreviewActivity
+import com.aliboder.classwidget.ui.style.StyleEditorActivity
 import com.aliboder.classwidget.R
 import com.aliboder.classwidget.ScheduleWidgetProvider
 import com.aliboder.classwidget.core.model.Session
@@ -117,7 +117,7 @@ class TimelineActivity : Activity() {
     }
 
     private fun openStyleEditor() {
-        startActivity(Intent(this, PreviewActivity::class.java))
+        startActivity(Intent(this, StyleEditorActivity::class.java))
     }
 
     private fun refreshWidget() {
