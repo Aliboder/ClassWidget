@@ -82,6 +82,8 @@ class WidgetBinder(private val appContext: Context) {
             rv.setFloat(cardId, "setAlpha", if (row.dim && !row.live) 0.55f else 1f)
 
             // 开始时间：课程色**淡底** + 屏上文字色（对齐小程序 .tm-pill--s）
+            // 时间列（父容器）与胶囊一起缩放 —— 只缩胶囊不缩父容器就会被裁成"8:3"
+            if (api31) rv.setViewLayoutWidth(TCOLS[i], dp(WidgetSpec.CARD_TIME_W).toFloat(), TypedValue.COMPLEX_UNIT_PX)
             // 时间胶囊整块按 k 缩放（容器 + 文字同步，避免"字变大、胶囊不变"）
             if (api31) {
                 rv.setViewLayoutWidth(CHIPBOXES[i], dp(WidgetSpec.PILL_W).toFloat(), TypedValue.COMPLEX_UNIT_PX)
@@ -210,6 +212,7 @@ class WidgetBinder(private val appContext: Context) {
     private companion object {
         const val MANUAL = 0xFF7C52DB.toInt()
         val CARDS = intArrayOf(R.id.w_row1, R.id.w_row2, R.id.w_row3, R.id.w_row4, R.id.w_row5, R.id.w_row6)
+        val TCOLS = intArrayOf(R.id.w_tcol1, R.id.w_tcol2, R.id.w_tcol3, R.id.w_tcol4, R.id.w_tcol5, R.id.w_tcol6)
         val CHIPBOXES = intArrayOf(R.id.w_chipbox1, R.id.w_chipbox2, R.id.w_chipbox3, R.id.w_chipbox4, R.id.w_chipbox5, R.id.w_chipbox6)
         val CHIPS = intArrayOf(R.id.w_chip1, R.id.w_chip2, R.id.w_chip3, R.id.w_chip4, R.id.w_chip5, R.id.w_chip6)
         val STARTS = intArrayOf(R.id.w_start1, R.id.w_start2, R.id.w_start3, R.id.w_start4, R.id.w_start5, R.id.w_start6)

@@ -91,7 +91,8 @@
 
                 <!-- 时间列：开始胶囊 / 虚线 / 结束胶囊 -->
                 <LinearLayout
-                    android:layout_width="52dp"
+                    android:id="@+id/w_tcol1"
+                    android:layout_width="60dp"
                     android:layout_height="wrap_content"
                     android:gravity="center_horizontal"
                     android:orientation="vertical">
@@ -243,7 +244,8 @@
 
                 <!-- 时间列：开始胶囊 / 虚线 / 结束胶囊 -->
                 <LinearLayout
-                    android:layout_width="52dp"
+                    android:id="@+id/w_tcol2"
+                    android:layout_width="60dp"
                     android:layout_height="wrap_content"
                     android:gravity="center_horizontal"
                     android:orientation="vertical">
@@ -395,7 +397,8 @@
 
                 <!-- 时间列：开始胶囊 / 虚线 / 结束胶囊 -->
                 <LinearLayout
-                    android:layout_width="52dp"
+                    android:id="@+id/w_tcol3"
+                    android:layout_width="60dp"
                     android:layout_height="wrap_content"
                     android:gravity="center_horizontal"
                     android:orientation="vertical">
@@ -547,7 +550,8 @@
 
                 <!-- 时间列：开始胶囊 / 虚线 / 结束胶囊 -->
                 <LinearLayout
-                    android:layout_width="52dp"
+                    android:id="@+id/w_tcol4"
+                    android:layout_width="60dp"
                     android:layout_height="wrap_content"
                     android:gravity="center_horizontal"
                     android:orientation="vertical">
@@ -699,7 +703,8 @@
 
                 <!-- 时间列：开始胶囊 / 虚线 / 结束胶囊 -->
                 <LinearLayout
-                    android:layout_width="52dp"
+                    android:id="@+id/w_tcol5"
+                    android:layout_width="60dp"
                     android:layout_height="wrap_content"
                     android:gravity="center_horizontal"
                     android:orientation="vertical">
@@ -851,7 +856,8 @@
 
                 <!-- 时间列：开始胶囊 / 虚线 / 结束胶囊 -->
                 <LinearLayout
-                    android:layout_width="52dp"
+                    android:id="@+id/w_tcol6"
+                    android:layout_width="60dp"
                     android:layout_height="wrap_content"
                     android:gravity="center_horizontal"
                     android:orientation="vertical">
