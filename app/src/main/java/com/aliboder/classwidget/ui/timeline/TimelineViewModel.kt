@@ -107,9 +107,11 @@ class TimelineViewModel(private val store: TimetableStore) {
                            showPast: Boolean): List<TimelineUiState.Row> {
             val rows = ArrayList<TimelineUiState.Row>()
 
-            // 过去 N 天（小程序「过去 N 天」折叠口径）：默认不下发过去的段，只给一个开关
+            // 历史范围：从**最早一节课那天**到今天（不再固定 28 天；整学期都能回看）
+            val earliest = all.minOfOrNull { it.start } ?: todayStart
+            val span = ((todayStart - Dates.startOfDay(earliest)) / Dates.DAY_MS).toInt()
             val pastDays = ArrayList<Pair<Long, List<Session>>>()
-            for (offset in 1..PAST_DAYS) {
+            for (offset in 1..span.coerceAtLeast(0)) {
                 val from = todayStart - offset * Dates.DAY_MS
                 val to = from + Dates.DAY_MS
                 val day = all.filter { it.start in from until to }.sortedBy { it.start }

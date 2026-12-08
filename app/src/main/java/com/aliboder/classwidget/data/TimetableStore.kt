@@ -17,6 +17,26 @@ class TimetableStore(context: Context) {
 
     /** 旧版数据仍在写入（重写过渡期：旧 UI 还走 EventStore）→ 取**较新**的一份 */
     fun load(): Timetable {
+        return enrich(loadRaw())
+    }
+
+    /** 没有 ICS 下发色时，用「整学期课名集合」贪心分配（与小程序同一算法） */
+    private fun enrich(t: Timetable): Timetable {
+        if (t.sessions.isEmpty()) return t
+        if (t.sessions.none { it.color.isEmpty() }) return t
+        val map = com.aliboder.classwidget.design.CourseColors.buildColorMap(
+            t.sessions.map { it.title }.distinct()
+        )
+        val fixed = t.sessions.map { s ->
+            if (s.color.isNotEmpty()) s
+            else s.copy(color = formatHex(map[s.title] ?: 0))
+        }
+        return t.copy(sessions = fixed)
+    }
+
+    private fun formatHex(c: Int): String = String.format("#%06X", c and 0xFFFFFF)
+
+    private fun loadRaw(): Timetable {
         val newTime = maxOf(file.lastModified(), backup.lastModified())
         val legacyTime = if (legacy.exists()) legacy.lastModified() else 0L
         if (legacy.exists() && legacyTime > newTime) {

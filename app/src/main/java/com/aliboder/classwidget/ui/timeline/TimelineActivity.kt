@@ -50,10 +50,14 @@ class TimelineActivity : Activity() {
     /** 「过去 N 天」是否展开（只影响 App 列表，与桌面组件无关） */
     private var showPast = false
 
+    /** 本界面创建时用的主题模式；从编辑页返回发现变了就重建 */
+    private var appliedMode = -1
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_timeline)
 
+        appliedMode = com.aliboder.classwidget.design.ThemeMode.mode(this)
         store = TimetableStore(this)
         viewModel = TimelineViewModel(store)
         adapter = TimelineAdapter { togglePast() }
@@ -78,6 +82,13 @@ class TimelineActivity : Activity() {
     }
 
     override fun onResume() {
+        super.onResume()
+        // 编辑页改了深浅色 → 主界面必须跟着重建，否则返回还是旧主题
+        if (appliedMode >= 0 && appliedMode != com.aliboder.classwidget.design.ThemeMode.mode(this)) {
+            appliedMode = com.aliboder.classwidget.design.ThemeMode.mode(this)
+            recreate()
+            return
+        }
         super.onResume()
         render()
     }
