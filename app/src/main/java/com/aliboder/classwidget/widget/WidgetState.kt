@@ -23,6 +23,8 @@ data class WidgetState(
     val gapDp: Int = 6,
     /** 组件内容内距（dp） */
     val padDp: Int = 12,
+    /** 表头压缩比例（1=正常） */
+    val headerScale: Float = 1f,
     val showFooter: Boolean = true,
     val compact: Boolean = false
 ) {

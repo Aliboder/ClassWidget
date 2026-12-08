@@ -20,6 +20,8 @@ object WidgetSizing {
         val gapDp: Int,
         val padDp: Int,
         val headerHeightDp: Int,
+        /** 表头压缩比例（1=正常；小尺寸时压到 0.72 以多放一张卡） */
+        val headerScale: Float,
         val showFooter: Boolean
     )
 
@@ -34,10 +36,30 @@ object WidgetSizing {
         val gap = (WidgetSpec.CARD_GAP * k).toInt().coerceIn(3, 14)
         val cardH = ((WidgetSpec.CARD_MIN_H + 4f) * k).toInt().coerceIn(40, 150)
 
-        val avail = (h - pad * 2 - headerH - (if (showFooter) footerH else 0)).toInt().coerceAtLeast(40)
-        // 只放整卡：放不下的部分由组件边界裁掉（比例不妥协）
-        val rows = (((avail + gap) / (cardH + gap)).coerceAtLeast(1)).coerceAtMost(MAX_ROWS)
+        fun fit(hd: Int): Int {
+            val avail = (h - pad * 2 - hd - (if (showFooter) footerH else 0)).toInt().coerceAtLeast(40)
+            return (((avail + gap) / (cardH + gap)).coerceAtLeast(1)).coerceAtMost(MAX_ROWS)
+        }
 
-        return Plan(rows, k, WidgetSpec.CARD_MIN_H.toInt(), gap, pad, headerH, showFooter)
+        var header = headerH
+        var headerScale = 1f
+        var outerPad = pad
+        var rows = fit(header)
+
+        // 小尺寸（典型 4×2，用户 2026-12-08 定稿）：段头压到 0.65 + 外留白压到 0.7，
+        // 腾出来的空间优先换「第 2 张整卡」；换不到就不压（保持正常观感）。
+        if (rows < 2) {
+            val shrunkHeader = (headerH * 0.65f).toInt()
+            val shrunkPad = (pad * 0.7f).toInt()
+            val avail2 = (h - shrunkPad * 2 - shrunkHeader - (if (showFooter) footerH else 0)).toInt()
+            val rows2 = (((avail2 + gap) / (cardH + gap)).coerceAtLeast(1)).coerceAtMost(MAX_ROWS)
+            if (rows2 > rows) {
+                header = shrunkHeader
+                headerScale = 0.65f
+                outerPad = shrunkPad
+                rows = rows2
+            }
+        }
+        return Plan(rows, k, WidgetSpec.CARD_MIN_H.toInt(), gap, outerPad, header, headerScale, showFooter)
     }
 }

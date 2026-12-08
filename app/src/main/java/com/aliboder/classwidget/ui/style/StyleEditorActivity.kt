@@ -22,6 +22,7 @@ import com.aliboder.classwidget.design.Accent
 import com.aliboder.classwidget.design.CoursePalette
 import com.aliboder.classwidget.design.ThemeMode
 import com.aliboder.classwidget.design.WidgetPalette
+import com.aliboder.classwidget.widget.WidgetSizing
 import com.aliboder.classwidget.ui.common.AppDialog
 import com.aliboder.classwidget.widget.WidgetBinder
 import com.aliboder.classwidget.widget.WidgetStateBuilder

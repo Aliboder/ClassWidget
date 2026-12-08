@@ -89,6 +89,7 @@ object WidgetStateBuilder {
             cardHeightDp = plan.cardHeightDp,
             gapDp = plan.gapDp,
             padDp = plan.padDp,
+            headerScale = plan.headerScale,
             showFooter = showFooter,
             compact = plan.scale < 0.95f
         )
