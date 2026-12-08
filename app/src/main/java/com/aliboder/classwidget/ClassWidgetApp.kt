@@ -1,11 +1,12 @@
 package com.aliboder.classwidget
 
 import android.app.Application
+import android.content.Context
+import com.aliboder.classwidget.design.ThemeMode
 
-/**
- * 应用入口。
- * ⛔ 不要在这里调 UiModeManager.setApplicationNightMode：
- *    它会把模式持久化钉死，系统切换深浅色时应用反而收不到配置变更。
- *    App 界面跟随系统即可（values / values-night 自动生效）。
- */
-class ClassWidgetApp : Application()
+/** 应用入口：给 Application 套上用户选的主题（AUTO 时原样返回，跟随系统）。 */
+class ClassWidgetApp : Application() {
+    override fun attachBaseContext(base: Context) {
+        super.attachBaseContext(ThemeMode.wrap(base))
+    }
+}

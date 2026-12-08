@@ -16,7 +16,9 @@ data class Session(
     val end: Long = 0L,
     val allDay: Boolean = false,
     /** 取色种子：优先用服务端给的，缺省回落到课名 */
-    val colorSeed: String = ""
+    val colorSeed: String = "",
+    /** 小程序下发的课程色（#RRGGBB，来自 ICS 的 X-CW-COLOR）；空 = 退回哈希取色 */
+    val color: String = ""
 ) {
     /** 进行中（含刚上课那一秒） */
     fun isLive(now: Long): Boolean = now >= start && now < end

@@ -9,7 +9,7 @@ import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.aliboder.classwidget.R
-import com.aliboder.classwidget.design.CoursePalette
+import com.aliboder.classwidget.design.Colors
 
 /** 时间线适配器：Hero / 日期头 / 课程卡 三种行，DiffUtil 增量更新（不再全量重建视图） */
 class TimelineAdapter : ListAdapter<TimelineUiState.Row, RecyclerView.ViewHolder>(DIFF) {
@@ -86,10 +86,7 @@ class TimelineAdapter : ListAdapter<TimelineUiState.Row, RecyclerView.ViewHolder
             val ctx = root.context
             root.setBackgroundResource(if (row.live) R.drawable.card_session_live_tl else R.drawable.card_session_tl)
             root.alpha = if (row.dim && !row.live) 0.72f else 1f
-            strip.setBackgroundColor(
-                if (row.seed == "__exam__") ctx.getColor(R.color.cw_danger)
-                else CoursePalette.colorOf(ctx, row.seed)
-            )
+            strip.setBackgroundColor(Colors.resolve(ctx, row.seed, ctx.getColor(R.color.cw_danger)))
             start.text = row.startText
             end.text = row.endText
             end.visibility = if (row.endText.isEmpty()) View.GONE else View.VISIBLE

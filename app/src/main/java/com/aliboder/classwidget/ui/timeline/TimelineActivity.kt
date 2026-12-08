@@ -33,6 +33,10 @@ import java.util.Calendar
  */
 class TimelineActivity : Activity() {
 
+    override fun attachBaseContext(base: android.content.Context) {
+        super.attachBaseContext(com.aliboder.classwidget.design.ThemeMode.wrap(base))
+    }
+
     private lateinit var store: TimetableStore
     private lateinit var viewModel: TimelineViewModel
     private lateinit var adapter: TimelineAdapter

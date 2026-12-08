@@ -129,7 +129,8 @@ object WidgetStateBuilder {
         val place = if (dayPrefix.isEmpty()) s.place
                     else if (s.place.isEmpty()) dayPrefix
                     else dayPrefix + " · " + s.place
-        val barColor = if (s.kind == Kind.EXAM) dotColors("__exam__") else dotColors(s.seed())
+        // 小程序下发的颜色优先；没有则回落课名哈希
+        val barColor = if (s.kind == Kind.EXAM) dotColors("__exam__") else dotColors(s.color.ifEmpty { s.seed() })
         return WidgetState.Row(
             id = s.id,
             startText = if (s.allDay) "全天" else hhmm(s.start),

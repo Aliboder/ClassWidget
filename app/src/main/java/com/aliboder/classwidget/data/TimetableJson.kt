@@ -30,6 +30,7 @@ object TimetableJson {
             o.put("e", s.end)
             o.put("a", if (s.allDay) 1 else 0)
             o.put("seed", s.colorSeed)
+            o.put("c", s.color)
             arr.put(o)
         }
         root.put("sessions", arr)
@@ -55,7 +56,8 @@ object TimetableJson {
                         start = start,
                         end = o.optLong("e", 0L),
                         allDay = o.optInt("a", 0) == 1,
-                        colorSeed = o.optString("seed", "")
+                        colorSeed = o.optString("seed", ""),
+                        color = o.optString("c", "")
                     )
                 )
             }

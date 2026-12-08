@@ -125,7 +125,7 @@ class TimelineViewModel(private val store: TimetableStore) {
             }
             return TimelineUiState.Row.Course(
                 id = s.id,
-                seed = if (s.kind == Kind.EXAM) "__exam__" else s.seed(),
+                seed = if (s.kind == Kind.EXAM) "__exam__" else s.color.ifEmpty { s.seed() },
                 startText = if (s.allDay) "全天" else Dates.format(s.start, "HH:mm"),
                 endText = if (s.allDay || s.end <= s.start) "" else Dates.format(s.end, "HH:mm"),
                 title = s.title,

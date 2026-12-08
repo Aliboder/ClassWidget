@@ -55,6 +55,7 @@ object IcsReader {
         var attendee: String? = null
         var status: String? = null
         var hasOverride = false
+        var colorHex = ""
         val exdates = ArrayList<String>()
 
         var depth = 0
@@ -80,6 +81,8 @@ object IcsReader {
                 "RECURRENCE-ID" -> hasOverride = true
                 "STATUS" -> status = value.trim()
                 "CATEGORIES" -> kind = Kind.ofIcs(IcsUnfold.unescape(value))
+                // 小程序写入的课程色（自定义属性，第三方日历会忽略）
+                "X-CW-COLOR" -> colorHex = value.trim()
             }
         }
 
@@ -100,7 +103,7 @@ object IcsReader {
         val k = kind ?: Kind.COURSE
 
         if (rrule.isNullOrEmpty()) {
-            out.add(make(seq, 0, finalTitle, finalPlace, teacher, k, start, end, allDay))
+            out.add(make(seq, 0, finalTitle, finalPlace, teacher, k, start, end, allDay, colorHex))
             return
         }
 
@@ -115,13 +118,13 @@ object IcsReader {
         var i = 0
         for (t in Rrule.expand(start, rrule, startLine)) {
             if (skip.contains(t)) continue
-            out.add(make(seq, i, finalTitle, finalPlace, teacher, k, t, t + duration, allDay))
+            out.add(make(seq, i, finalTitle, finalPlace, teacher, k, t, t + duration, allDay, colorHex))
             i++
         }
     }
 
     private fun make(seq: Int, idx: Int, title: String, place: String, teacher: String, kind: Kind,
-                     start: Long, end: Long, allDay: Boolean): Session = Session(
+                     start: Long, end: Long, allDay: Boolean, color: String = ""): Session = Session(
         id = "ics-$seq-$idx",
         title = title,
         place = place.trim(),
@@ -129,6 +132,7 @@ object IcsReader {
         kind = kind,
         start = start,
         end = end,
-        allDay = allDay
+        allDay = allDay,
+        color = color
     )
 }

@@ -88,7 +88,7 @@ class ScheduleWidgetProvider : AppWidgetProvider() {
             val semester = Semester(timetable.semesterStart, timetable.weeks)
             val now = System.currentTimeMillis()
             // 组件不吃资源限定符：深浅色 + 强调色都在这里算成具体颜色（见 WidgetPalette）
-            val palette = WidgetPalette.of(ThemeMode.widgetDark(style.themeMode), style.accentIndex)
+            val palette = WidgetPalette.of(ThemeMode.isDark(app, style.themeMode), style.accentIndex)
             val examColor = palette.danger
 
             for (id in ids) {

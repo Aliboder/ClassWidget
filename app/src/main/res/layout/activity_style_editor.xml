@@ -68,12 +68,6 @@
                 android:textColor="@color/cw_on_surface_tertiary"
                 android:textSize="10.5sp" />
 
-            <!-- 预览尺寸 -->
-            <LinearLayout style="@style/StyleSection">
-                <TextView style="@style/StyleSectionTitle" android:text="@string/se_sec_size" />
-                <LinearLayout android:id="@+id/se_size" style="@style/StyleSegmentBar" />
-            </LinearLayout>
-
             <!-- 主题 -->
             <LinearLayout style="@style/StyleSection">
                 <TextView style="@style/StyleSectionTitle" android:text="@string/se_sec_theme" />

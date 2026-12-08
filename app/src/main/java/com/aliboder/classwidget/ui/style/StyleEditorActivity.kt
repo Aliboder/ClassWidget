@@ -32,6 +32,10 @@ import com.aliboder.classwidget.widget.WidgetStateBuilder
  */
 class StyleEditorActivity : Activity() {
 
+    override fun attachBaseContext(base: android.content.Context) {
+        super.attachBaseContext(com.aliboder.classwidget.design.ThemeMode.wrap(base))
+    }
+
     private lateinit var styleStore: StyleStore
     private lateinit var timetableStore: TimetableStore
     private lateinit var stage: FrameLayout
@@ -41,7 +45,6 @@ class StyleEditorActivity : Activity() {
     private lateinit var draft: StyleDraft
     private var timetable: Timetable = Timetable()
 
-    private lateinit var sizeBar: LinearLayout
     private lateinit var modeBar: LinearLayout
     private lateinit var radiusBar: LinearLayout
     private lateinit var alphaBar: LinearLayout
@@ -61,7 +64,6 @@ class StyleEditorActivity : Activity() {
         draft = StyleDraft(originalStyle)
         timetable = timetableStore.load()
 
-        sizeBar = findViewById(R.id.se_size)
         modeBar = findViewById(R.id.se_mode)
         radiusBar = findViewById(R.id.se_radius)
         alphaBar = findViewById(R.id.se_alpha)
@@ -88,7 +90,6 @@ class StyleEditorActivity : Activity() {
 
     private fun buildBars() {
         bindBar(radiusBar, resources.getStringArray(R.array.se_radii)) { update { d -> d.withRootStep(it) } }
-        bindBar(sizeBar, resources.getStringArray(R.array.se_sizes)) { update { d -> d.withPreviewSize(it) } }
         bindBar(modeBar, resources.getStringArray(R.array.se_modes)) { update { d -> d.withThemeMode(it) } }
         bindBar(alphaBar, resources.getStringArray(R.array.se_alphas)) {
             update { d -> d.withAlpha(StyleDraft.ALPHAS[it]) }
@@ -182,7 +183,6 @@ class StyleEditorActivity : Activity() {
     }
 
     private fun renderAll() {
-        paintBar(sizeBar, draft.previewSizeIndex)
         paintBar(modeBar, draft.style.themeMode)
         paintBar(radiusBar, draft.style.rootRadiusStep)
         paintBar(alphaBar, alphaIndex())
@@ -202,7 +202,7 @@ class StyleEditorActivity : Activity() {
         // 优先用桌面实测尺寸（同一份 RemoteViews 在真实尺寸下渲染，才和桌面对得上）
         val measuredW = styleStore.lastW()
         val measuredH = styleStore.lastH()
-        val heightDp = if (measuredH > 0) measuredH else draft.previewHeightDp()
+        val heightDp = if (measuredH > 0) measuredH else 190
         val widthDp = if (measuredW > 0) measuredW else PREVIEW_WIDTH_DP
         val examColor = getColor(R.color.cw_danger)
 
@@ -216,7 +216,7 @@ class StyleEditorActivity : Activity() {
         ) { seed -> if (seed == "__exam__") examColor else CoursePalette.colorOf(this, seed) }
 
         // 预览与桌面走同一条链路：调色板由草稿里的主题选择算出来
-        val palette = WidgetPalette.of(ThemeMode.widgetDark(draft.style.themeMode), draft.style.accentIndex)
+        val palette = WidgetPalette.of(ThemeMode.isDark(this, draft.style.themeMode), draft.style.accentIndex)
         val rv = WidgetBinder(this).bind(state, draft.style, palette)
         val host = FrameLayout(this)
         val view = rv.apply(this, host)
@@ -251,14 +251,19 @@ class StyleEditorActivity : Activity() {
     }
 
     private fun save() {
-        val modeBefore = originalStyle.themeMode
+        val modeBefore = ThemeMode.mode(this)
         styleStore.save(draft.style)
+        // App 与组件共用同一设置：写回后重建页面，App 立刻跟随
+        ThemeMode.setMode(this, draft.style.themeMode)
         ScheduleWidgetProvider.refreshAll(this)
         originalStyle = draft.style
         originalThemeMode = draft.style.themeMode
         Toast.makeText(this, "已保存，桌面组件已刷新", Toast.LENGTH_SHORT).show()
         // 组件主题变了：重建页面让「预览 + 分段选中态」与新样式一致
-        if (draft.style.themeMode != modeBefore) recreate()
+        if (draft.style.themeMode != modeBefore) {
+            recreate()
+            return
+        }
     }
 
     @Deprecated("Activity 的老 back 回调；只为了拦「有未保存改动」")
