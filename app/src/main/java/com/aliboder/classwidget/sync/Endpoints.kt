@@ -21,6 +21,8 @@ object Endpoints {
 
     fun apkMetaUrl(context: Context): String = host(context) + "/apk?meta=1"
 
+    fun apkDownload(context: Context): String = host(context) + "/apk"
+
     private fun host(context: Context): String {
         val custom = context.applicationContext
             .getSharedPreferences(PREFS, Context.MODE_PRIVATE)

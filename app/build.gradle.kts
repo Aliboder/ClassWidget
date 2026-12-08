@@ -34,6 +34,7 @@ android {
 
     buildFeatures {
         viewBinding = true
+        buildConfig = true
     }
 
     buildTypes {
@@ -64,4 +65,6 @@ android {
 dependencies {
     implementation(libs.androidx.recyclerview)
     testImplementation(libs.junit)
+    // JVM 单测里 android 自带的 org.json 是桩，这里给真实实现
+    testImplementation(libs.orgjson)
 }

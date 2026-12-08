@@ -14,6 +14,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.aliboder.classwidget.ui.style.StyleEditorActivity
 import com.aliboder.classwidget.R
 import com.aliboder.classwidget.ScheduleWidgetProvider
+import com.aliboder.classwidget.BuildConfig
 import com.aliboder.classwidget.core.model.Session
 import com.aliboder.classwidget.core.model.Timetable
 import com.aliboder.classwidget.core.time.Dates
@@ -21,6 +22,8 @@ import com.aliboder.classwidget.data.TimetableStore
 import com.aliboder.classwidget.design.Theme
 import com.aliboder.classwidget.ics.IcsReader
 import com.aliboder.classwidget.sync.PairClient
+import com.aliboder.classwidget.sync.UpdateChecker
+import com.aliboder.classwidget.sync.UpdateInstaller
 import com.aliboder.classwidget.ui.common.AppDialog
 import com.aliboder.classwidget.ui.pair.PairCodeDialog
 import java.util.Calendar
@@ -107,11 +110,12 @@ class TimelineActivity : Activity() {
     /* ---------------- 入口 ---------------- */
 
     private fun openMenu() {
-        AppDialog.menu(this, listOf("输入配对码", "选择 .ics 文件", "刷新桌面组件")) { index ->
+        AppDialog.menu(this, listOf("输入配对码", "选择 .ics 文件", "刷新桌面组件", "检查更新")) { index ->
             when (index) {
                 0 -> openPair()
                 1 -> openPicker()
-                else -> refreshWidget()
+                2 -> refreshWidget()
+                else -> checkUpdate()
             }
         }
     }
@@ -128,6 +132,31 @@ class TimelineActivity : Activity() {
         Toast.makeText(this,
             if (ids.isEmpty()) "桌面还没有添加组件" else "已刷新 " + ids.size + " 个组件",
             Toast.LENGTH_SHORT).show()
+    }
+
+    /* ---------------- 检查更新 ---------------- */
+
+    private fun checkUpdate() {
+        toast("正在检查更新…")
+        UpdateChecker(this).checkAsync(BuildConfig.VERSION_CODE) { result ->
+            when (result) {
+                is UpdateChecker.Result.Newer -> {
+                    val info = result.info
+                    val size = if (info.size > 0) "，约 " + (info.size / 1024 / 1024 + 1) + " MB" else ""
+                    AppDialog.choose(
+                        this,
+                        "发现新版本 " + info.versionName,
+                        "当前 " + BuildConfig.VERSION_NAME + " → 新版 " + info.versionName + size + "。\\n下载后系统会询问是否安装。",
+                        "下载并安装",
+                        Runnable { UpdateInstaller(this).downloadAndInstall(info) { msg -> toast(msg) } },
+                        "以后再说",
+                        null
+                    )
+                }
+                UpdateChecker.Result.Latest -> toast("已经是最新版本（" + BuildConfig.VERSION_NAME + "）")
+                is UpdateChecker.Result.Failed -> toast(result.message)
+            }
+        }
     }
 
     /* ---------------- 导入：配对码 ---------------- */

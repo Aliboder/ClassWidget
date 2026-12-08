@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 应用内更新下载的 APK 落在这里，装完即可删 -->
+<paths>
+    <cache-path name="updates" path="updates/" />
+    <external-cache-path name="updates_ext" path="updates/" />
+</paths>
