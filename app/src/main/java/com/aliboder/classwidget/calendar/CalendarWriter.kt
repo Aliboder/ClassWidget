@@ -94,9 +94,38 @@ class CalendarWriter(private val context: Context) {
             put(CalendarContract.Calendars.VISIBLE, 1)
             put(CalendarContract.Calendars.SYNC_EVENTS, 1)
         }
-        val uri = resolver.insert(CalendarContract.Calendars.CONTENT_URI, values)
-        val id = uri?.lastPathSegment?.toLongOrNull() ?: -1L
+        // ⚠️ Android 7+ 建日历必须声明自己是 sync adapter，否则 insert 直接抛/返回 null
+        val uri = try {
+            resolver.insert(syncAdapterUri(), values)
+        } catch (e: Exception) { null }
+        var id = uri?.lastPathSegment?.toLongOrNull() ?: -1L
+
+        // 建不出来（部分 ROM 禁止本地日历）→ 回落到用户已有的可写日历
+        if (id <= 0) id = firstWritableCalendar()
         store.setCalendarId(id)
+        return id
+    }
+
+    /** 建/改用本地日历时要带的 sync-adapter 身份（缺了就会被日历提供者拒绝） */
+    private fun syncAdapterUri(): android.net.Uri = CalendarContract.Calendars.CONTENT_URI.buildUpon()
+        .appendQueryParameter(CalendarContract.CALLER_IS_SYNCADAPTER, "true")
+        .appendQueryParameter(CalendarContract.Calendars.ACCOUNT_NAME, CALENDAR_NAME)
+        .appendQueryParameter(CalendarContract.Calendars.ACCOUNT_TYPE, CalendarContract.ACCOUNT_TYPE_LOCAL)
+        .build()
+
+    /** 兜底：任意一个当前用户可写的日历（CAL_ACCESS_LEVEL ≥ CONTRIBUTOR） */
+    private fun firstWritableCalendar(): Long {
+        val cursor = try {
+            resolver.query(
+                CalendarContract.Calendars.CONTENT_URI,
+                arrayOf(CalendarContract.Calendars._ID),
+                CalendarContract.Calendars.CALENDAR_ACCESS_LEVEL + " >= ?",
+                arrayOf(CalendarContract.Calendars.CAL_ACCESS_CONTRIBUTOR.toString()),
+                null
+            )
+        } catch (e: Exception) { null }
+        var id = -1L
+        cursor?.use { if (it.moveToFirst()) id = it.getLong(0) }
         return id
     }
 

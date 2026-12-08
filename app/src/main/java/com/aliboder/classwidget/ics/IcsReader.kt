@@ -56,6 +56,7 @@ object IcsReader {
         var status: String? = null
         var hasOverride = false
         var colorHex = ""
+        var semesterStart = ""
         val exdates = ArrayList<String>()
 
         var depth = 0
@@ -81,6 +82,7 @@ object IcsReader {
                 "RECURRENCE-ID" -> hasOverride = true
                 "STATUS" -> status = value.trim()
                 "CATEGORIES" -> kind = Kind.ofIcs(IcsUnfold.unescape(value))
+                "X-CW-SEMESTER-START" -> { semesterStart = value.trim(); IcsMeta.semesterStart = semesterStart }
                 // 小程序写入的课程色（自定义属性，第三方日历会忽略）
                 "X-CW-COLOR" -> colorHex = value.trim()
             }

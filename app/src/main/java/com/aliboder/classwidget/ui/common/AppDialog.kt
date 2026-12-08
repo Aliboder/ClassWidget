@@ -66,8 +66,139 @@ object AppDialog {
         })
         dlg.setContentView(box)
         dlg.show()
+        dlg.window?.apply {
+            val w = Math.min(activity.resources.displayMetrics.widthPixels - dp(activity, 48), dp(activity, 380))
+            setLayout(w, ViewGroup.LayoutParams.WRAP_CONTENT)
+        }
     }
 
+    /** 带标题+说明的列表：用于"选择提醒时间"这类需要解释的场景 */
+    @JvmStatic
+    fun menuTitled(activity: Activity, title: String, message: String, items: List<String>, onPick: (Int) -> Unit) {
+        val dlg = baseDialog(activity)
+        val box = LinearLayout(activity).apply {
+            orientation = LinearLayout.VERTICAL
+            background = sheetBg(activity)
+            clipToOutline = true
+        }
+        val pad = dp(activity, 20)
+        box.addView(TextView(activity).apply {
+            text = title
+            textSize = 17f
+            setTextColor(activity.getColor(R.color.cw_on_surface))
+            setTypeface(typeface, android.graphics.Typeface.BOLD)
+            setPadding(pad, dp(activity, 20), pad, dp(activity, 6))
+        })
+        box.addView(TextView(activity).apply {
+            text = message
+            textSize = 13f
+            setTextColor(activity.getColor(R.color.cw_on_surface_variant))
+            setPadding(pad, 0, pad, dp(activity, 10))
+        })
+        items.forEachIndexed { index, text ->
+            if (index > 0) {
+                box.addView(View(activity).apply {
+                    layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(activity, 1))
+                    setBackgroundColor(activity.getColor(R.color.cw_outline))
+                })
+            }
+            box.addView(TextView(activity).apply {
+                this.text = text
+                textSize = 15.5f
+                setTextColor(activity.getColor(R.color.cw_on_surface))
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding(pad, dp(activity, 15), pad, dp(activity, 15))
+                setOnClickListener { dlg.dismiss(); onPick(index) }
+            })
+        }
+        box.addView(TextView(activity).apply {
+            text = "取消"
+            textSize = 15f
+            gravity = Gravity.CENTER
+            setTextColor(activity.getColor(R.color.cw_on_surface_variant))
+            setPadding(0, dp(activity, 15), 0, dp(activity, 15))
+            setOnClickListener { dlg.dismiss() }
+        })
+        dlg.setContentView(box)
+        dlg.show()
+        dlg.window?.apply {
+            val w = Math.min(activity.resources.displayMetrics.widthPixels - dp(activity, 48), dp(activity, 380))
+            setLayout(w, ViewGroup.LayoutParams.WRAP_CONTENT)
+        }
+    }
+
+    /** 数字输入（自定义提醒分钟数） */
+    @JvmStatic
+    fun promptNumber(activity: Activity, title: String, hint: String, onValue: (Int) -> Unit) {
+        val dlg = baseDialog(activity)
+        val box = LinearLayout(activity).apply {
+            orientation = LinearLayout.VERTICAL
+            background = sheetBg(activity)
+            val pad = dp(activity, 20)
+            setPadding(pad, pad, pad, dp(activity, 14))
+        }
+        box.addView(TextView(activity).apply {
+            text = title
+            textSize = 17f
+            setTypeface(typeface, android.graphics.Typeface.BOLD)
+            setTextColor(activity.getColor(R.color.cw_on_surface))
+        })
+        box.addView(TextView(activity).apply {
+            text = "请输入提前的分钟数（1~1440）"
+            textSize = 13f
+            setTextColor(activity.getColor(R.color.cw_on_surface_variant))
+            setPadding(0, dp(activity, 6), 0, dp(activity, 10))
+        })
+        val input = android.widget.EditText(activity).apply {
+            this.hint = hint
+            inputType = android.text.InputType.TYPE_CLASS_NUMBER
+            textSize = 16f
+            setTextColor(activity.getColor(R.color.cw_on_surface))
+            setHintTextColor(activity.getColor(R.color.cw_on_surface_variant))
+            setPadding(dp(activity, 12), dp(activity, 10), dp(activity, 12), dp(activity, 10))
+            background = android.graphics.drawable.GradientDrawable().apply {
+                cornerRadius = dp(activity, 10).toFloat()
+                setColor(activity.getColor(R.color.cw_outline))
+            }
+        }
+        box.addView(input)
+        val row = LinearLayout(activity).apply {
+            orientation = LinearLayout.HORIZONTAL
+            setPadding(0, dp(activity, 14), 0, 0)
+        }
+        row.addView(TextView(activity).apply {
+            text = "取消"
+            textSize = 14f
+            gravity = Gravity.CENTER
+            setTextColor(activity.getColor(R.color.cw_on_surface_variant))
+            setBackgroundResource(R.drawable.bg_btn_ghost_tl)
+            layoutParams = LinearLayout.LayoutParams(0, dp(activity, 46), 1f)
+            setOnClickListener { dlg.dismiss() }
+        })
+        val okPad = dp(activity, 10)
+        row.addView(TextView(activity).apply {
+            text = "确定"
+            textSize = 14f
+            gravity = Gravity.CENTER
+            setTextColor(activity.getColor(R.color.cw_on_primary))
+            setBackgroundResource(R.drawable.bg_btn_primary_tl)
+            setTypeface(typeface, android.graphics.Typeface.BOLD)
+            layoutParams = LinearLayout.LayoutParams(0, dp(activity, 46), 1f).apply { marginStart = okPad }
+            setOnClickListener {
+                val v = input.text.toString().trim().toIntOrNull()
+                if (v == null || v < 1 || v > 1440) return@setOnClickListener
+                dlg.dismiss()
+                onValue(v)
+            }
+        })
+        box.addView(row)
+        dlg.setContentView(box)
+        dlg.show()
+        dlg.window?.apply {
+            val w = Math.min(activity.resources.displayMetrics.widthPixels - dp(activity, 48), dp(activity, 360))
+            setLayout(w, ViewGroup.LayoutParams.WRAP_CONTENT)
+        }
+    }
     @JvmStatic
     fun confirm(activity: Activity, title: String, message: String, okText: String, onOk: Runnable?) {
         choose(activity, title, message, okText, onOk, null, null)

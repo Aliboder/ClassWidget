@@ -57,6 +57,18 @@ class TimetableStore(context: Context) {
     }
 
     fun save(t: Timetable) {
+        // 学期开始日：ICS 里没写就用「最早一节课」兜底（历史跨度按它算）
+        val fixed = if (t.semesterStart.isNotEmpty()) t else {
+            val start = com.aliboder.classwidget.ics.IcsMeta.semesterStart.ifEmpty {
+                t.sessions.minOfOrNull { it.start }?.let { com.aliboder.classwidget.core.time.Dates.dayIso(
+                    com.aliboder.classwidget.core.time.Dates.startOfDay(it)) } ?: ""
+            }
+            t.copy(semesterStart = start)
+        }
+        saveInternal(fixed)
+    }
+
+    private fun saveInternal(t: Timetable) {
         val payload = TimetableJson.encode(t)
         try {
             if (file.exists()) {

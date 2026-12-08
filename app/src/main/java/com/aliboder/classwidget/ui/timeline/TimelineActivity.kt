@@ -297,19 +297,24 @@ class TimelineActivity : Activity() {
     /* ---------------- 写入系统日历 ---------------- */
 
     private fun writeToCalendar() {
-        val store = com.aliboder.classwidget.calendar.CalendarSyncStore(this)
-        val last = store.lastReminderMinutes()
-        val items = mutableListOf("不提醒", "提前 5 分钟", "提前 10 分钟", "提前 15 分钟", "提前 30 分钟", "提前 60 分钟")
-        AppDialog.menu(this, items) { idx2 ->
-            val minutes = when (idx2) {
-                0 -> -1
-                1 -> 5
-                2 -> 10
-                3 -> 15
-                4 -> 30
-                else -> 60
+        val items = listOf("不提醒", "提前 5 分钟", "提前 10 分钟", "提前 15 分钟", "提前 30 分钟", "提前 60 分钟", "自定义分钟数…")
+        AppDialog.menuTitled(
+            this,
+            "写入系统日历",
+            "写入后由系统日历在每节课前提醒你。\n请选择提前多久（每次写入都要确认一次）。",
+            items
+        ) { idx ->
+            when (idx) {
+                0 -> confirmCalendarSync(-1, -1)
+                1 -> confirmCalendarSync(5, 5)
+                2 -> confirmCalendarSync(10, 10)
+                3 -> confirmCalendarSync(15, 15)
+                4 -> confirmCalendarSync(30, 30)
+                5 -> confirmCalendarSync(60, 60)
+                else -> AppDialog.promptNumber(this, "自定义提醒", "15") { minutes ->
+                    confirmCalendarSync(minutes, minutes)
+                }
             }
-            confirmCalendarSync(minutes, last)
         }
     }
 

@@ -13,6 +13,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
 import android.widget.EditText
+import android.widget.LinearLayout
 import android.widget.TextView
 import com.aliboder.classwidget.R
 
@@ -40,11 +41,11 @@ class PairCodeDialog(context: Context, private val onSubmit: (String) -> Unit) :
         input = findViewById(R.id.pair_input)
         ok = findViewById(R.id.pair_ok)
 
-        // 相邻格子留 6dp 间距
+        // 6 格等分铺满（原来固定宽度：窄屏会被裁掉最后一格/按钮）
         val gap = dp(6)
-        for (i in 1 until 6) {
-            val lp = cells[i]!!.layoutParams as ViewGroup.MarginLayoutParams
-            lp.marginStart = gap
+        for (i in 0 until 6) {
+            val lp = LinearLayout.LayoutParams(0, cells[i]!!.layoutParams.height, 1f)
+            if (i > 0) lp.marginStart = gap
             cells[i]!!.layoutParams = lp
         }
 
