@@ -125,7 +125,7 @@
                     <TextView
                         android:id="@+id/w_end1"
                         android:layout_width="52dp"
-                        android:layout_height="18dp"
+                        android:layout_height="20dp"
                         android:background="@drawable/w_pill_neutral"
                         android:fontFeatureSettings="tnum"
                         android:gravity="center"
@@ -276,7 +276,7 @@
                     <TextView
                         android:id="@+id/w_end2"
                         android:layout_width="52dp"
-                        android:layout_height="18dp"
+                        android:layout_height="20dp"
                         android:background="@drawable/w_pill_neutral"
                         android:fontFeatureSettings="tnum"
                         android:gravity="center"
@@ -427,7 +427,7 @@
                     <TextView
                         android:id="@+id/w_end3"
                         android:layout_width="52dp"
-                        android:layout_height="18dp"
+                        android:layout_height="20dp"
                         android:background="@drawable/w_pill_neutral"
                         android:fontFeatureSettings="tnum"
                         android:gravity="center"
@@ -578,7 +578,7 @@
                     <TextView
                         android:id="@+id/w_end4"
                         android:layout_width="52dp"
-                        android:layout_height="18dp"
+                        android:layout_height="20dp"
                         android:background="@drawable/w_pill_neutral"
                         android:fontFeatureSettings="tnum"
                         android:gravity="center"
@@ -729,7 +729,7 @@
                     <TextView
                         android:id="@+id/w_end5"
                         android:layout_width="52dp"
-                        android:layout_height="18dp"
+                        android:layout_height="20dp"
                         android:background="@drawable/w_pill_neutral"
                         android:fontFeatureSettings="tnum"
                         android:gravity="center"
@@ -880,7 +880,7 @@
                     <TextView
                         android:id="@+id/w_end6"
                         android:layout_width="52dp"
-                        android:layout_height="18dp"
+                        android:layout_height="20dp"
                         android:background="@drawable/w_pill_neutral"
                         android:fontFeatureSettings="tnum"
                         android:gravity="center"

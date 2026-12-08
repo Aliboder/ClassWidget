@@ -83,11 +83,11 @@ class WidgetBinder(private val appContext: Context) {
 
             // 开始时间：课程色**淡底** + 屏上文字色（对齐小程序 .tm-pill--s）
             rv.setImageViewResource(CHIPS[i], R.drawable.w_time_chip)
-            rv.setInt(CHIPS[i], "setColorFilter", Accent.alpha(row.barColor, if (palette.dark) 0.28f else 0.16f))
+            rv.setInt(CHIPS[i], "setColorFilter", Accent.mixOn(palette.cardBg, row.barColor, 0.18f))
             // 胶囊尺寸由布局 + 字号决定；⛔ 不要用 setViewLayoutWidth/Height 改（会把圆角撑成方框）
             rv.setTextViewText(STARTS[i], row.startText)
             rv.setTextViewTextSize(STARTS[i], TypedValue.COMPLEX_UNIT_SP, sp(WidgetSpec.PILL_TEXT))
-            rv.setTextColor(STARTS[i], palette.text)
+            rv.setTextColor(STARTS[i], Accent.pickOn(Accent.mixOn(palette.cardBg, row.barColor, 0.18f)))
 
             // 虚线（连接两张胶囊）
             rv.setViewVisibility(DASHES[i], if (row.endText.isEmpty()) View.GONE else View.VISIBLE)
@@ -96,11 +96,12 @@ class WidgetBinder(private val appContext: Context) {
             val hasEnd = row.endText.isNotEmpty()
             rv.setViewVisibility(ENDS[i], if (hasEnd) View.VISIBLE else View.GONE)
             rv.setTextViewText(ENDS[i], row.endText)
-            rv.setTextViewTextSize(ENDS[i], TypedValue.COMPLEX_UNIT_SP, sp(WidgetSpec.PILL_TEXT_SMALL))
+            rv.setTextViewTextSize(ENDS[i], TypedValue.COMPLEX_UNIT_SP, sp(WidgetSpec.PILL_TEXT - 1f))
             rv.setTextColor(ENDS[i], palette.textVariant)
             rv.setInt(ENDS[i], "setBackgroundResource",
                 if (palette.dark) R.drawable.w_pill_neutral_dark else R.drawable.w_pill_neutral)
-            rv.setViewPadding(ENDS[i], dp(6f), dp(2f), dp(6f), dp(2f))
+            // 两个胶囊等宽等高：不加内距（加了会把文字挤成"小一圈"，就是你看到的大小不一）
+            rv.setViewPadding(ENDS[i], 0, 0, 0, 0)
 
             // 课程色竖条
             rv.setImageViewResource(BARS[i], R.drawable.w_course_bar)
