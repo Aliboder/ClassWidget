@@ -84,10 +84,6 @@
             <LinearLayout style="@style/StyleSection">
                 <TextView style="@style/StyleSectionTitle" android:text="@string/se_sec_content" />
                 <LinearLayout style="@style/StyleRow">
-                </LinearLayout>
-                <LinearLayout style="@style/StyleRow">
-                </LinearLayout>
-                <LinearLayout style="@style/StyleRow">
                     <TextView style="@style/StyleRowLabel" android:text="@string/se_upcoming" />
                     <ImageView android:id="@+id/se_upcoming" style="@style/StyleSwitch" />
                 </LinearLayout>

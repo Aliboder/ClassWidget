@@ -14,13 +14,21 @@ import com.aliboder.classwidget.R
 /** 自绘对话框（不用系统 AlertDialog：它的 Material 面板跟本应用风格割裂）。 */
 object AppDialog {
 
+    /** 对话框底层：按当前主题实时生成圆角底（⛔ 不用写死的白底 drawable，深色下会白板） */
+    private fun sheetBg(activity: Activity): android.graphics.drawable.Drawable {
+        return android.graphics.drawable.GradientDrawable().apply {
+            cornerRadius = dp(activity, 22).toFloat()
+            setColor(activity.getColor(R.color.cw_surface))
+        }
+    }
+
     /** 列表菜单：items 逐行点选 */
     @JvmStatic
     fun menu(activity: Activity, items: List<String>, onPick: (Int) -> Unit) {
         val dlg = baseDialog(activity)
         val box = LinearLayout(activity).apply {
             orientation = LinearLayout.VERTICAL
-            setBackgroundResource(R.drawable.bg_sheet_tl)
+            background = sheetBg(activity)
             clipToOutline = true
         }
         items.forEachIndexed { index, text ->

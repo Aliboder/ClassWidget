@@ -129,11 +129,12 @@ class TimelineActivity : Activity() {
     /* ---------------- 入口 ---------------- */
 
     private fun openMenu() {
-        AppDialog.menu(this, listOf("输入配对码", "选择 .ics 文件", "刷新桌面组件", "检查更新")) { index ->
+        AppDialog.menu(this, listOf("输入配对码", "选择 .ics 文件", "写入系统日历", "刷新桌面组件", "检查更新")) { index ->
             when (index) {
                 0 -> openPair()
                 1 -> openPicker()
-                2 -> refreshWidget()
+                2 -> writeToCalendar()
+                3 -> refreshWidget()
                 else -> checkUpdate()
             }
         }
@@ -291,5 +292,58 @@ class TimelineActivity : Activity() {
 
     private companion object {
         const val REQ_PICK = 1001
+    }
+
+    /* ---------------- 写入系统日历 ---------------- */
+
+    private fun writeToCalendar() {
+        val store = com.aliboder.classwidget.calendar.CalendarSyncStore(this)
+        val last = store.lastReminderMinutes()
+        val items = mutableListOf("不提醒", "提前 5 分钟", "提前 10 分钟", "提前 15 分钟", "提前 30 分钟", "提前 60 分钟")
+        AppDialog.menu(this, items) { idx2 ->
+            val minutes = when (idx2) {
+                0 -> -1
+                1 -> 5
+                2 -> 10
+                3 -> 15
+                4 -> 30
+                else -> 60
+            }
+            confirmCalendarSync(minutes, last)
+        }
+    }
+
+    private fun confirmCalendarSync(remindMinutes: Int, last: Int) {
+        if (!com.aliboder.classwidget.calendar.CalendarWriter.hasPermission(this)) {
+            requestPermissions(arrayOf(android.Manifest.permission.READ_CALENDAR, android.Manifest.permission.WRITE_CALENDAR), 42)
+            Toast.makeText(this, "请允许日历权限后重试", Toast.LENGTH_LONG).show()
+            return
+        }
+        val all = store.load().sessions
+        if (all.isEmpty()) {
+            Toast.makeText(this, "还没有导入课表", Toast.LENGTH_SHORT).show()
+            return
+        }
+        val syncStore = com.aliboder.classwidget.calendar.CalendarSyncStore(this)
+        val plan = com.aliboder.classwidget.calendar.CalendarDiff.plan(all, syncStore.keys())
+        val msg = "新增 " + plan.inserts.size + " 条 · 更新 " + plan.updates.size +
+            " 条 · 删除 " + plan.deletes.size + " 条\n\n提醒：" +
+            (if (remindMinutes < 0) "不提醒" else "提前 " + remindMinutes + " 分钟")
+        AppDialog.choose(this, "写入系统日历", msg, "开始写入", Runnable { runCalendarSync(remindMinutes) }, "取消", Runnable { })
+    }
+
+    private fun runCalendarSync(remindMinutes: Int) {
+        val syncStore = com.aliboder.classwidget.calendar.CalendarSyncStore(this)
+        syncStore.setReminderMinutes(remindMinutes)
+        val sessions = store.load().sessions
+        Thread {
+            val result = try {
+                com.aliboder.classwidget.calendar.CalendarWriter(applicationContext).sync(sessions, remindMinutes)
+            } catch (e: Exception) { null }
+            runOnUiThread {
+                if (result == null) Toast.makeText(this, "写入失败：日历不可写", Toast.LENGTH_LONG).show()
+                else AppDialog.confirm(this, "写入完成", result.text(), "好") { }
+            }
+        }.start()
     }
 }
