@@ -59,6 +59,8 @@ class StyleEditorActivity : Activity() {
         styleStore = StyleStore(this)
         timetableStore = TimetableStore(this)
         stage = findViewById(R.id.se_stage)
+        // 开发/验收用：长按预览区 → 直接把这枚组件钉到桌面（真实启动器渲染 RemoteViews）
+        stage.setOnLongClickListener { pinWidgetToHome(); true }
 
         originalStyle = styleStore.load()
         originalThemeMode = originalStyle.themeMode
@@ -282,6 +284,21 @@ class StyleEditorActivity : Activity() {
             "继续编辑",
             Runnable { }
         )
+    }
+
+    private fun pinWidgetToHome() {
+        if (android.os.Build.VERSION.SDK_INT < 26) {
+            Toast.makeText(this, "系统版本过低，请手动在桌面添加组件", Toast.LENGTH_SHORT).show()
+            return
+        }
+        val mgr = android.appwidget.AppWidgetManager.getInstance(this)
+        if (!mgr.isRequestPinAppWidgetSupported) {
+            Toast.makeText(this, "当前桌面不支持一键添加，请手动长按桌面添加", Toast.LENGTH_SHORT).show()
+            return
+        }
+        val provider = android.content.ComponentName(this, ScheduleWidgetProvider::class.java)
+        mgr.requestPinAppWidget(provider, null, null)
+        Toast.makeText(this, "已请求添加到桌面", Toast.LENGTH_SHORT).show()
     }
 
     private fun dp(v: Int): Int = Math.round(v * resources.displayMetrics.density)
