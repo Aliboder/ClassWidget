@@ -20,7 +20,9 @@ class StyleStore(context: Context) {
         place = true,
         teacher = true,
         accentIndex = sp.getInt("accent", 0),
-        themeMode = sp.getInt("widget_theme", sp.getInt("theme_mode", 0))
+        themeMode = sp.getInt("widget_theme", sp.getInt("theme_mode", 0)),
+        sizeOverrideW = sp.getInt("sizeW", 0),
+        sizeOverrideH = sp.getInt("sizeH", 0)
     ).clamped()
 
     fun save(style: Style) {
@@ -37,6 +39,8 @@ class StyleStore(context: Context) {
             .putBoolean("showKind", s.showKind)
             .putInt("accent", s.accentIndex)
             .putInt("widget_theme", s.themeMode)
+            .putInt("sizeW", s.sizeOverrideW)
+            .putInt("sizeH", s.sizeOverrideH)
             .apply()
     }
 

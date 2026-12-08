@@ -116,17 +116,20 @@ class ScheduleWidgetProvider : AppWidgetProvider() {
                     minH > 0 -> minH
                     else -> 190
                 }
-                StyleStore(app).recordSize(w, h)
+                // 用户手动校准过尺寸 → 以手动值为准（桌面少报时唯一能对齐比例的办法）
+                val wUse = if (style.sizeOverrideW > 0) style.sizeOverrideW else w
+                val hUse = if (style.sizeOverrideH > 0) style.sizeOverrideH else h
+                StyleStore(app).recordSize(wUse, hUse)
                 val plan = WidgetSizing.plan(w, h, style, textScale(app))
                 android.util.Log.d("CWBIND",
-                    "id=" + id + " min=" + minH + " max=" + maxH + " use=" + h +
+                    "id=" + id + " min=" + minH + " max=" + maxH + " use=" + hUse +
                     " rows=" + plan.rows + " cardH=" + plan.cardHeightDp + " hs=" + plan.headerScale)
 
                 val state = WidgetStateBuilder.build(
                     sessions = timetable.sessions,
                     nowWall = now,
-                    widthDp = w,
-                    heightDp = h,
+                    widthDp = wUse,
+                    heightDp = hUse,
                     style = style,
                     semester = semester,
                     dotColors = { seed -> Colors.resolve(app, seed, examColor) },

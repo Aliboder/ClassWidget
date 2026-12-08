@@ -26,7 +26,11 @@ data class Style(
     /** 强调色下标（0..7，见 design/Accent） */
     val accentIndex: Int = 0,
     /** 小组件主题：0=跟随系统 1=浅色 2=深色（App 界面本身永远跟随系统） */
-    val themeMode: Int = 0
+    val themeMode: Int = 0,
+    /** 手动指定组件宽（dp，0=用桌面上报值）：部分桌面少报一整列/一行，只能由用户校准 */
+    val sizeOverrideW: Int = 0,
+    /** 手动指定组件高（dp，0=用桌面上报值） */
+    val sizeOverrideH: Int = 0
 ) {
     fun rootRadiusDp(): Int = ROOT_RADIUS[coerceStep(rootRadiusStep)]
 

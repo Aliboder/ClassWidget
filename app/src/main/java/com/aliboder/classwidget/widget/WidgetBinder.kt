@@ -78,6 +78,7 @@ class WidgetBinder(private val appContext: Context) {
             }
             rv.setViewVisibility(cardId, View.VISIBLE)
             rv.setInt(cardId, "setBackgroundResource", if (row.live) palette.cardLiveRes else palette.cardBgRes)
+            // 卡高固定按 k 缩放（长宽比恒定）；空余空间不上缴给卡片，避免比例被拉伸
             rv.setViewLayoutHeight(cardId, (sdp(WidgetSpec.CARD_MIN_H) + dp(1f)).toFloat(), TypedValue.COMPLEX_UNIT_PX)
             rv.setViewPadding(cardId, dp(WidgetSpec.CARD_PAD_V), dp(WidgetSpec.CARD_PAD_V),
                 dp(WidgetSpec.CARD_PAD_R), dp(WidgetSpec.CARD_PAD_V))

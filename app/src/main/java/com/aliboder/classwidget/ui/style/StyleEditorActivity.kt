@@ -59,7 +59,12 @@ class StyleEditorActivity : Activity() {
         timetableStore = TimetableStore(this)
         stage = findViewById(R.id.se_stage)
         // 开发/验收用：长按预览区 → 直接把这枚组件钉到桌面（真实启动器渲染 RemoteViews）
-        stage.setOnLongClickListener { pinWidgetToHome(); true }
+        stage.setOnLongClickListener {
+            AppDialog.menu(this, listOf("钉到桌面", "校准组件尺寸")) { idx ->
+                if (idx == 0) pinWidgetToHome() else askCalibrate()
+            }
+            true
+        }
 
         originalStyle = styleStore.load()
         originalThemeMode = originalStyle.themeMode
@@ -280,6 +285,21 @@ class StyleEditorActivity : Activity() {
             "继续编辑",
             Runnable { }
         )
+    }
+
+    /** 手动校准：桌面少报尺寸时，用它把「实际占多少 dp」告诉渲染层 */
+    private fun askCalibrate() {
+        val curW = if (draft.style.sizeOverrideW > 0) draft.style.sizeOverrideW else styleStore.lastW()
+        val curH = if (draft.style.sizeOverrideH > 0) draft.style.sizeOverrideH else styleStore.lastH()
+        AppDialog.promptNumber(this, "组件实际宽度（dp）", curW.toString()) { w ->
+            AppDialog.promptNumber(this, "组件实际高度（dp）", curH.toString()) { h ->
+                draft = draft.withStyle(draft.style.copy(sizeOverrideW = w, sizeOverrideH = h))
+                styleStore.save(draft.style)
+                ScheduleWidgetProvider.refreshAll(this)
+                Toast.makeText(this, "已校准为 " + w + " × " + h + " dp", Toast.LENGTH_SHORT).show()
+                renderAll()
+            }
+        }
     }
 
     private fun pinWidgetToHome() {
