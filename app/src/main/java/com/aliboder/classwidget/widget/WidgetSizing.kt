@@ -48,7 +48,8 @@ object WidgetSizing {
 
         val compactHeader = (headerH * 0.65f).toInt()
         val compactPad = (pad * 0.7f).toInt()
-        val wantFooter = h >= (170f * k)
+        // 2026-12-08 用户要求：去掉底部小字（页脚）。固定不显示，全部高度让给课程卡。
+        val wantFooter = false
 
         // ① 正常档
         var rows = rowsWith(headerH, pad, wantFooter)
