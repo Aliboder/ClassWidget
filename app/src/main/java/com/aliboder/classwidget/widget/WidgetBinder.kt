@@ -7,7 +7,7 @@ import android.graphics.Color
 import android.util.TypedValue
 import android.view.View
 import android.widget.RemoteViews
-import com.aliboder.classwidget.MainActivity
+import com.aliboder.classwidget.ui.timeline.TimelineActivity
 import com.aliboder.classwidget.R
 import com.aliboder.classwidget.data.Style
 import com.aliboder.classwidget.design.Accent
@@ -124,7 +124,7 @@ class WidgetBinder(private val appContext: Context) {
     }
 
     private fun bindClick(ctx: Context, rv: RemoteViews) {
-        val open = Intent(ctx, MainActivity::class.java).apply {
+        val open = Intent(ctx, TimelineActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
         }
         val pi = PendingIntent.getActivity(ctx, 0, open,

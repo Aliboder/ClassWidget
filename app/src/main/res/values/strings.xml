@@ -8,4 +8,14 @@
     <string name="hint">选一个 .ics 文件导入；之后桌面长按 → 小部件 → 课表。重新导入会覆盖旧数据。</string>
     <string name="no_data">还没有数据，先选一个 .ics 文件</string>
     <string name="no_widget">桌面上还没有添加「课表」小部件</string>
+    <string name="tl_title">课程表</string>
+    <string name="tl_refresh">刷新桌面组件</string>
+    <string name="tl_style">编辑样式</string>
+    <string name="tl_more">更多</string>
+    <string name="tl_empty_pair">输入配对码导入</string>
+    <string name="tl_empty_file">选择 .ics 文件</string>
+    <string name="pair_title">输入配对码</string>
+    <string name="pair_tip">在小程序「导出日历」里生成 6 位配对码，点一下复制，这里会自动填入。</string>
+    <string name="pair_cancel">取消</string>
+    <string name="pair_ok">获取课表</string>
 </resources>

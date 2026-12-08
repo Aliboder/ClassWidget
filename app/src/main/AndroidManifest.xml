@@ -12,7 +12,7 @@
         android:theme="@style/AppTheme">
 
         <activity
-            android:name=".MainActivity"
+            android:name=".ui.timeline.TimelineActivity"
             android:exported="true"
             android:label="@string/app_name"
             android:launchMode="singleTask">

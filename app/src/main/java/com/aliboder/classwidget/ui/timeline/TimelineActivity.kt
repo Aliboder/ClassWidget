@@ -1,0 +1,247 @@
+package com.aliboder.classwidget.ui.timeline
+
+import android.app.Activity
+import android.appwidget.AppWidgetManager
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.os.Bundle
+import android.view.View
+import android.widget.TextView
+import android.widget.Toast
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
+import com.aliboder.classwidget.PreviewActivity
+import com.aliboder.classwidget.R
+import com.aliboder.classwidget.ScheduleWidgetProvider
+import com.aliboder.classwidget.core.model.Session
+import com.aliboder.classwidget.core.model.Timetable
+import com.aliboder.classwidget.core.time.Dates
+import com.aliboder.classwidget.data.TimetableStore
+import com.aliboder.classwidget.design.Theme
+import com.aliboder.classwidget.ics.IcsReader
+import com.aliboder.classwidget.sync.PairClient
+import com.aliboder.classwidget.ui.common.AppDialog
+import com.aliboder.classwidget.ui.pair.PairCodeDialog
+import java.util.Calendar
+
+/**
+ * 首页：Hero + 按天分组的课程时间线。
+ * 只做三件事：把状态交给适配器、处理导入入口、把改动同步到桌面组件。
+ */
+class TimelineActivity : Activity() {
+
+    private lateinit var store: TimetableStore
+    private lateinit var viewModel: TimelineViewModel
+    private lateinit var adapter: TimelineAdapter
+    private lateinit var list: RecyclerView
+    private lateinit var emptyBox: View
+    private lateinit var emptyTitle: TextView
+    private lateinit var emptySub: TextView
+    private lateinit var emptyActions: View
+    private lateinit var subtitle: TextView
+
+    override fun attachBaseContext(base: Context) {
+        super.attachBaseContext(Theme.wrap(base))
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_timeline)
+
+        store = TimetableStore(this)
+        viewModel = TimelineViewModel(store)
+        adapter = TimelineAdapter()
+
+        list = findViewById(R.id.tl_list)
+        subtitle = findViewById(R.id.tl_sub)
+        emptyBox = findViewById(R.id.tl_empty)
+        emptyTitle = findViewById(R.id.tl_empty_t)
+        emptySub = findViewById(R.id.tl_empty_s)
+        emptyActions = findViewById(R.id.tl_empty_pair)
+
+        list.layoutManager = LinearLayoutManager(this)
+        list.adapter = adapter
+
+        findViewById<View>(R.id.tl_btn_refresh).setOnClickListener { refreshWidget() }
+        findViewById<View>(R.id.tl_btn_style).setOnClickListener { openStyleEditor() }
+        findViewById<View>(R.id.tl_btn_more).setOnClickListener { openMenu() }
+        emptyActions.setOnClickListener { openPair() }
+        findViewById<View>(R.id.tl_empty_file).setOnClickListener { openPicker() }
+
+        handleViewIntent(intent)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        render()
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handleViewIntent(intent)
+    }
+
+    /* ---------------- 渲染 ---------------- */
+
+    private fun render() {
+        val state = viewModel.load(System.currentTimeMillis())
+        subtitle.text = state.subtitle
+        subtitle.visibility = if (state.subtitle.isEmpty()) View.GONE else View.VISIBLE
+        adapter.submitList(state.rows)
+
+        val empty = state.empty
+        if (empty == null) {
+            emptyBox.visibility = View.GONE
+            list.visibility = View.VISIBLE
+        } else {
+            emptyBox.visibility = View.VISIBLE
+            list.visibility = View.GONE
+            emptyTitle.text = empty.title
+            emptySub.text = empty.sub
+            emptyActions.visibility = if (empty.actions) View.VISIBLE else View.GONE
+        }
+    }
+
+    /* ---------------- 入口 ---------------- */
+
+    private fun openMenu() {
+        AppDialog.menu(this, listOf("输入配对码", "选择 .ics 文件", "刷新桌面组件")) { index ->
+            when (index) {
+                0 -> openPair()
+                1 -> openPicker()
+                else -> refreshWidget()
+            }
+        }
+    }
+
+    private fun openStyleEditor() {
+        startActivity(Intent(this, PreviewActivity::class.java))
+    }
+
+    private fun refreshWidget() {
+        val ids = AppWidgetManager.getInstance(this).getAppWidgetIds(
+            android.content.ComponentName(this, ScheduleWidgetProvider::class.java)
+        )
+        ScheduleWidgetProvider.refreshAll(this)
+        Toast.makeText(this,
+            if (ids.isEmpty()) "桌面还没有添加组件" else "已刷新 " + ids.size + " 个组件",
+            Toast.LENGTH_SHORT).show()
+    }
+
+    /* ---------------- 导入：配对码 ---------------- */
+
+    private fun openPair() {
+        PairCodeDialog(this) { code -> importByPairCode(code) }.show()
+    }
+
+    private fun importByPairCode(code: String) {
+        toast("正在获取配对码 $code 的课表…")
+        PairClient(this).fetchAsync(code) { payload ->
+            if (!payload.ok) {
+                toast("获取失败：" + payload.message)
+                return@fetchAsync
+            }
+            saveIcs(payload.ics, payload.name, "pair")
+        }
+    }
+
+    /* ---------------- 导入：本机 .ics ---------------- */
+
+    private fun openPicker() {
+        val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+            addCategory(Intent.CATEGORY_OPENABLE)
+            type = "*/*"
+            putExtra(Intent.EXTRA_MIME_TYPES, arrayOf(
+                "text/calendar", "text/x-vcalendar", "application/ics",
+                "application/octet-stream", "text/plain"
+            ))
+        }
+        try {
+            startActivityForResult(intent, REQ_PICK)
+        } catch (e: Exception) {
+            toast("没有可用的文件选择器")
+        }
+    }
+
+    @Deprecated("旧的 startActivityForResult 链路：不引入 androidx.activity 时这是最省的写法")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode != REQ_PICK || resultCode != RESULT_OK || data == null) return
+        val uri: Uri = data.data ?: return
+        importUri(uri, uri.lastPathSegment ?: "schedule.ics")
+    }
+
+    private fun handleViewIntent(intent: Intent?) {
+        if (intent == null || Intent.ACTION_VIEW != intent.action) return
+        val uri = intent.data ?: return
+        importUri(uri, uri.lastPathSegment ?: "schedule.ics")
+    }
+
+    private fun importUri(uri: Uri, name: String) {
+        toast("正在解析 " + name + "…")
+        Thread {
+            try {
+                val text = contentResolver.openInputStream(uri)?.use { it.readBytes().toString(Charsets.UTF_8) }
+                if (text.isNullOrBlank()) {
+                    ui { toast("文件读不出来") }
+                    return@Thread
+                }
+                saveIcsOnBg(text, name, "file")
+            } catch (e: Exception) {
+                ui { toast("解析失败：" + (e.message ?: e.javaClass.simpleName)) }
+            }
+        }.start()
+    }
+
+    private fun saveIcs(ics: String, name: String, source: String) {
+        Thread { saveIcsOnBg(ics, name, source) }.start()
+    }
+
+    private fun saveIcsOnBg(ics: String, name: String, source: String) {
+        val sessions = try {
+            IcsReader.read(ics)
+        } catch (e: Exception) {
+            ui { toast("解析失败：" + (e.message ?: "未知错误")) }
+            return
+        }
+        if (sessions.isEmpty()) {
+            ui { toast("没解析到课表，确认这是导出的 .ics 文件") }
+            return
+        }
+        store.save(timetableOf(sessions, name, source))
+        ui {
+            toast("已导入 " + sessions.size + " 条日程")
+            render()
+          ScheduleWidgetProvider.refreshAll(this)
+        }
+    }
+
+    /** 从第一节课的周一倒推学期起点（ICS 里没有学期信息，用它来算「第 X 周」） */
+    private fun timetableOf(sessions: List<Session>, name: String, source: String): Timetable {
+        val first = sessions.minOf { it.start }
+        val cal = Calendar.getInstance().apply { timeInMillis = first }
+        val dow = cal.get(Calendar.DAY_OF_WEEK)
+        cal.add(Calendar.DAY_OF_MONTH, -(if (dow == Calendar.SUNDAY) 6 else dow - 2))
+        return Timetable(
+            name = name,
+            semesterStart = Dates.dayIso(Dates.startOfDay(cal.timeInMillis)),
+            weeks = 20,
+            importedAt = System.currentTimeMillis(),
+            source = source,
+            sessions = sessions
+        )
+    }
+
+    private fun ui(block: () -> Unit) = runOnUiThread(block)
+
+    private fun toast(text: String) {
+        val app = applicationContext
+        runOnUiThread { Toast.makeText(app, text, Toast.LENGTH_SHORT).show() }
+    }
+
+    private companion object {
+        const val REQ_PICK = 1001
+    }
+}

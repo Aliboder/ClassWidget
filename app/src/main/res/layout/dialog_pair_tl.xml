@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_sheet_tl"
+    android:orientation="vertical"
+    android:paddingLeft="20dp"
+    android:paddingTop="20dp"
+    android:paddingRight="20dp"
+    android:paddingBottom="16dp">
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:fontFamily="sans-serif-medium"
+        android:text="@string/pair_title"
+        android:textColor="@color/cw_on_surface"
+        android:textSize="16sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/pair_tip"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:lineSpacingExtra="3dp"
+        android:text="@string/pair_tip"
+        android:textColor="@color/cw_on_surface_variant"
+        android:textSize="11sp" />
+
+    <!-- 6 格只是视觉层；真正接键盘的是盖在上面的透明 EditText -->
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="52dp"
+        android:layout_marginTop="16dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:orientation="horizontal">
+
+            <TextView android:id="@+id/pair_cell1" style="@style/PairCell" />
+            <TextView android:id="@+id/pair_cell2" style="@style/PairCell" />
+            <TextView android:id="@+id/pair_cell3" style="@style/PairCell" />
+            <TextView android:id="@+id/pair_cell4" style="@style/PairCell" />
+            <TextView android:id="@+id/pair_cell5" style="@style/PairCell" />
+            <TextView android:id="@+id/pair_cell6" style="@style/PairCell" />
+        </LinearLayout>
+
+        <EditText
+            android:id="@+id/pair_input"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@android:color/transparent"
+            android:cursorVisible="false"
+            android:importantForAutofill="no"
+            android:inputType="number"
+            android:maxLength="6"
+            android:textColor="@android:color/transparent"
+            android:textSize="1sp" />
+    </FrameLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="18dp"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/pair_cancel"
+            android:layout_width="0dp"
+            android:layout_height="46dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_btn_ghost_tl"
+            android:gravity="center"
+            android:text="@string/pair_cancel"
+            android:textColor="@color/cw_on_surface_variant"
+            android:textSize="13sp" />
+
+        <TextView
+            android:id="@+id/pair_ok"
+            android:layout_width="0dp"
+            android:layout_height="46dp"
+            android:layout_marginStart="10dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_btn_primary_tl"
+            android:gravity="center"
+            android:text="@string/pair_ok"
+            android:textColor="@color/cw_on_primary"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+</LinearLayout>
