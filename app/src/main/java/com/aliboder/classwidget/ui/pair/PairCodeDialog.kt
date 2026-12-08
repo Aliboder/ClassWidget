@@ -1,61 +1,65 @@
 package com.aliboder.classwidget.ui.pair
 
+import android.app.Activity
 import android.app.Dialog
 import android.content.ClipboardManager
 import android.content.Context
-import android.graphics.Color
-import android.graphics.drawable.ColorDrawable
-import android.os.Bundle
+import android.graphics.drawable.GradientDrawable
 import android.text.Editable
 import android.text.TextWatcher
 import android.view.Gravity
-import android.view.View
 import android.view.ViewGroup
-import android.view.WindowManager
 import android.widget.EditText
+import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
 import com.aliboder.classwidget.R
+import com.aliboder.classwidget.ui.common.Sheet
 
 /**
- * 配对码输入：6 格只是视觉层，真正接键盘的是盖在上面的透明 EditText；
- * 打开时自动读剪贴板（小程序点一下码就能过来）。
+ * 配对码输入（2026-12-08 整体重做，程序化布局、不再用 XML）。
+ * 结构：标题 / 说明 / 6 格等分 / 状态提示 / 主次按钮；打开即读剪贴板。
  */
-class PairCodeDialog(context: Context, private val onSubmit: (String) -> Unit) :
-    Dialog(context, R.style.Theme_PairCodeDialog) {
+class PairCodeDialog(
+    private val activity: Activity,
+    private val onSubmit: (String) -> Unit
+) : Dialog(activity) {
 
-    private val cells = arrayOfNulls<TextView>(6)
+    private val ctx: Context get() = context
+    private val dp = { v: Int -> Sheet.dp(ctx, v) }
+    private lateinit var cells: Array<TextView>
     private lateinit var input: EditText
-    private lateinit var ok: TextView
+    private lateinit var tip: TextView
+    private lateinit var dlgRef: Dialog
 
-    override fun onCreate(savedInstanceState: Bundle?) {
+    override fun onCreate(savedInstanceState: android.os.Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.dialog_pair_tl)
-        // 底板：主题色圆角卡片（旧版靠布局里的白底 drawable，深色下会透明）
-        findViewById<View>(R.id.pair_root).background = android.graphics.drawable.GradientDrawable().apply {
-            cornerRadius = dp(22).toFloat()
-            setColor(context.getColor(R.color.cw_surface))
+
+        cells = Array(6) { i -> cellView(i) }
+        input = EditText(ctx).apply {
+            background = null
+            setTextColor(android.graphics.Color.TRANSPARENT)
+            setCursorVisible(false)
+            inputType = android.text.InputType.TYPE_CLASS_NUMBER
+            filters = arrayOf(android.text.InputFilter.LengthFilter(6))
+            layoutParams = FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
         }
-        window?.setLayout(
-            Math.min(context.resources.displayMetrics.widthPixels - dp(48), dp(380)),
-            ViewGroup.LayoutParams.WRAP_CONTENT
-        )
+        tip = TextView(ctx).apply {
+            text = "粘贴或输入 6 位数字"
+            textSize = 12f
+            setTextColor(ctx.getColor(R.color.cw_on_surface_variant))
+            setPadding(0, dp(10), 0, 0)
+        }
 
-        cells[0] = findViewById(R.id.pair_cell1)
-        cells[1] = findViewById(R.id.pair_cell2)
-        cells[2] = findViewById(R.id.pair_cell3)
-        cells[3] = findViewById(R.id.pair_cell4)
-        cells[4] = findViewById(R.id.pair_cell5)
-        cells[5] = findViewById(R.id.pair_cell6)
-        input = findViewById(R.id.pair_input)
-        ok = findViewById(R.id.pair_ok)
-
-        // 6 格等分铺满（原来固定宽度：窄屏会被裁掉最后一格/按钮）
-        val gap = dp(6)
-        for (i in 0 until 6) {
-            val lp = LinearLayout.LayoutParams(0, cells[i]!!.layoutParams.height, 1f)
-            if (i > 0) lp.marginStart = gap
-            cells[i]!!.layoutParams = lp
+        val grid = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
+        cells.forEachIndexed { i, cell ->
+            val lp = LinearLayout.LayoutParams(0, dp(54), 1f).apply { if (i > 0) marginStart = dp(6) }
+            grid.addView(cell, lp)
+        }
+        val gridWrap = FrameLayout(ctx).apply {
+            addView(grid)
+            addView(input)
         }
 
         input.addTextChangedListener(object : TextWatcher {
@@ -64,66 +68,76 @@ class PairCodeDialog(context: Context, private val onSubmit: (String) -> Unit) :
             override fun afterTextChanged(s: Editable?) = refresh()
         })
 
-        ok.setOnClickListener {
-            val code = input.text.toString().trim()
-            if (code.length == 6) {
-                dismiss()
-                onSubmit(code)
-            }
-        }
-        findViewById<View>(R.id.pair_cancel).setOnClickListener { dismiss() }
+        val view = Sheet.Builder(ctx)
+            .title("输入配对码")
+            .subtitle("在小程序「导出日历」里生成，6 位数字")
+            .content(gridWrap)
+            .content(tip)
+            .buttons(
+                primary = "读取课表",
+                onPrimary = {
+                    val code = input.text.toString().trim()
+                    if (code.length == 6) {
+                        dismiss()
+                        onSubmit(code)
+                    } else {
+                        tip.text = "配对码是 6 位数字，还差 " + (6 - code.length) + " 位"
+                    }
+                },
+                secondary = "取消",
+                onSecondary = { dismiss() },
+                onReady = { dlgRef = this@PairCodeDialog }
+            )
+            .build()
 
-        readClipCode()?.let {
+        setContentView(view)
+        window?.setLayout(
+            Math.min(activity.resources.displayMetrics.widthPixels - dp(48), dp(380)),
+            ViewGroup.LayoutParams.WRAP_CONTENT
+        )
+
+        clipCode()?.let {
             input.setText(it)
             input.setSelection(it.length)
-            findViewById<TextView>(R.id.pair_tip).text =
-                "已从剪贴板填入配对码，确认无误后点「获取课表」"
+            tip.text = "已从剪贴板填入，确认无误后点「读取课表」"
         }
         refresh()
-    }
-
-    override fun show() {
-        super.show()
-        window?.apply {
-            setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
-            setGravity(Gravity.CENTER)
-            setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-            setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE)
-            decorView.setPadding(dp(20), 0, dp(20), 0)
-        }
         input.requestFocus()
-        input.postDelayed({
-            val imm = context.getSystemService(Context.INPUT_METHOD_SERVICE) as? android.view.inputmethod.InputMethodManager
-            imm?.showSoftInput(input, android.view.inputmethod.InputMethodManager.SHOW_IMPLICIT)
-        }, 120)
     }
 
-    /** 剪贴板里正好是 6 位数字才用（容忍「165 247」这种带空格的形态） */
-    private fun readClipCode(): String? {
+    private fun cellView(index: Int): TextView = TextView(ctx).apply {
+        gravity = Gravity.CENTER
+        textSize = 22f
+        setTypeface(typeface, android.graphics.Typeface.BOLD)
+        setTextColor(ctx.getColor(R.color.cw_on_surface))
+        background = GradientDrawable().apply {
+            cornerRadius = dp(12).toFloat()
+            setColor(ctx.getColor(R.color.cw_surface))
+            setStroke(dp(1), ctx.getColor(R.color.cw_outline))
+        }
+        setOnClickListener { input.requestFocus() }
+    }
+
+    private fun refresh() {
+        val code = input.text.toString().filter { it.isDigit() }
+        for (i in 0 until 6) {
+            cells[i].text = if (i < code.length) code[i].toString() else ""
+            val active = i == code.length.coerceAtMost(5)
+            (cells[i].background as? GradientDrawable)?.setStroke(
+                dp(if (active) 2 else 1),
+                ctx.getColor(if (active) R.color.cw_primary else R.color.cw_outline)
+            )
+        }
+    }
+
+    private fun clipCode(): String? {
         return try {
-            val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager ?: return null
-            if (!cm.hasPrimaryClip()) return null
-            val clip = cm.primaryClip ?: return null
-            if (clip.itemCount == 0) return null
-            val text = clip.getItemAt(0).coerceToText(context)?.toString() ?: return null
-            val digits = text.replace(Regex("[^0-9]"), "")
-            if (digits.length == 6) digits else null
+            val cm = ctx.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+            val text = cm.primaryClip?.getItemAt(0)?.text?.toString()?.trim() ?: return null
+            val digits = text.filter { it.isDigit() }
+            if (digits.length == 6 && text.length <= 12) digits else null
         } catch (e: Exception) {
             null
         }
     }
-
-    private fun refresh() {
-        val code = input.text.toString()
-        for (i in 0 until 6) {
-            val filled = i < code.length
-            cells[i]?.text = if (filled) code[i].toString() else ""
-            cells[i]?.setBackgroundResource(if (filled) R.drawable.cell_pair_on_tl else R.drawable.cell_pair_tl)
-        }
-        val ready = code.length == 6
-        ok.alpha = if (ready) 1f else 0.45f
-        ok.isEnabled = ready
-    }
-
-    private fun dp(v: Int): Int = Math.round(v * context.resources.displayMetrics.density)
 }

@@ -160,25 +160,12 @@ class TimelineActivity : Activity() {
         toast("正在检查更新…")
         UpdateChecker(this).checkAsync(BuildConfig.VERSION_CODE) { result ->
             when (result) {
-                is UpdateChecker.Result.Newer -> {
-                    val info = result.info
-                    val size = if (info.size > 0) "，约 " + (info.size / 1024 / 1024 + 1) + " MB" else ""
-                    AppDialog.choose(
-                        this,
-                        "发现新版本 " + info.versionName,
-                        "当前 " + BuildConfig.VERSION_NAME + " → 新版 " + info.versionName + size + "。\\n下载后系统会询问是否安装。",
-                        "下载并安装",
-                        Runnable { UpdateInstaller(this).downloadAndInstall(info) { msg -> toast(msg) } },
-                        "以后再说",
-                        null
-                    )
-                }
+                is UpdateChecker.Result.Newer -> com.aliboder.classwidget.ui.update.UpdateSheet.show(this, result.info)
                 UpdateChecker.Result.Latest -> toast("已经是最新版本（" + BuildConfig.VERSION_NAME + "）")
                 is UpdateChecker.Result.Failed -> toast(result.message)
             }
         }
     }
-
     /* ---------------- 导入：配对码 ---------------- */
 
     private fun openPair() {
