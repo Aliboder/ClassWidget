@@ -9,9 +9,18 @@ import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.aliboder.classwidget.R
+import com.aliboder.classwidget.design.Accent
 import com.aliboder.classwidget.design.Colors
 
 /** 时间线适配器：Hero / 日期头 / 课程卡 三种行，DiffUtil 增量更新（不再全量重建视图） */
+/** 运行时圆角背景（App 侧不是 RemoteViews，可以直接造 drawable） */
+private fun rounded(ctx: android.content.Context, color: Int, radiusDp: Float): android.graphics.drawable.GradientDrawable {
+    return android.graphics.drawable.GradientDrawable().apply {
+        setColor(color)
+        cornerRadius = radiusDp * ctx.resources.displayMetrics.density
+    }
+}
+
 class TimelineAdapter(private val onTogglePast: () -> Unit = {}) :
     ListAdapter<TimelineUiState.Row, RecyclerView.ViewHolder>(DIFF) {
 
@@ -86,20 +95,29 @@ class TimelineAdapter(private val onTogglePast: () -> Unit = {}) :
 
     class CourseVH(view: View) : RecyclerView.ViewHolder(view) {
         private val root: View = view.findViewById(R.id.sc_root)
-        private val strip: View = view.findViewById(R.id.sc_strip)
+        private val strip: android.widget.ImageView = view.findViewById(R.id.sc_strip)
         private val start: TextView = view.findViewById(R.id.sc_start)
         private val end: TextView = view.findViewById(R.id.sc_end)
         private val title: TextView = view.findViewById(R.id.sc_title)
         private val tag: TextView = view.findViewById(R.id.sc_tag)
         private val sub: TextView = view.findViewById(R.id.sc_sub)
-        private val bar: ProgressBar = view.findViewById(R.id.sc_bar)
 
         fun bind(row: TimelineUiState.Row.Course) {
             val ctx = root.context
             root.setBackgroundResource(if (row.live) R.drawable.card_session_live_tl else R.drawable.card_session_tl)
             root.alpha = if (row.dim && !row.live) 0.72f else 1f
-            strip.setBackgroundColor(Colors.resolve(ctx, row.seed, ctx.getColor(R.color.cw_danger)))
+            val courseColor = Colors.resolve(ctx, row.seed, ctx.getColor(R.color.cw_danger))
+            strip.setColorFilter(courseColor)
+
+            // 开始胶囊：课程色淡底 + 按对比度算出的字色（同小程序 .tm-pill--s）
+            val pale = Accent.mixOn(ctx.getColor(R.color.cw_surface), courseColor, 0.16f)
+            start.background = rounded(ctx, pale, 999f)
+            start.setTextColor(Accent.pickOn(pale))
             start.text = row.startText
+
+            // 结束胶囊：中性底 + 次要字色（同 .tm-pill--e）
+            end.background = rounded(ctx, ctx.getColor(R.color.cw_surface), 999f)
+            end.setTextColor(ctx.getColor(R.color.cw_on_surface_variant))
             end.text = row.endText
             end.visibility = if (row.endText.isEmpty()) View.GONE else View.VISIBLE
             title.text = row.title
@@ -120,13 +138,6 @@ class TimelineAdapter(private val onTogglePast: () -> Unit = {}) :
                     tag.setBackgroundResource(R.drawable.pill_mute_tl)
                     tag.setTextColor(ctx.getColor(R.color.cw_on_surface_variant))
                 }
-            }
-
-            if (row.progress >= 0) {
-                bar.visibility = View.VISIBLE
-                bar.progress = row.progress
-            } else {
-                bar.visibility = View.GONE
             }
         }
     }
