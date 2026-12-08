@@ -37,7 +37,9 @@ object WidgetSizing {
         val footerH = ((WidgetSpec.FOOTER + 8f) * k).toInt()
         val gap = (WidgetSpec.CARD_GAP * k).toInt().coerceIn(3, 14)
         // 卡高按「文字缩放」算：字体放大后一张卡真的更高，行数必须相应减少
-        val cardH = ((WidgetSpec.CARD_MIN_H + 4f) * k * textScale.coerceIn(0.85f, 1.6f)).toInt().coerceIn(40, 200)
+        // 预算用**精确卡高**：+4dp 是给卡片自身防裁的余量，不能算进「能放几张」，
+        // 否则临界高度上会少算一张（实测差 1~2dp 就丢一格）。
+        val cardH = (WidgetSpec.CARD_MIN_H * k * textScale.coerceIn(0.85f, 1.6f)).toInt().coerceIn(36, 200)
 
         fun rowsWith(hd: Int, padV: Int, footer: Boolean): Int {
             val avail = (h - padV * 2 - hd - (if (footer) footerH else 0)).toInt()

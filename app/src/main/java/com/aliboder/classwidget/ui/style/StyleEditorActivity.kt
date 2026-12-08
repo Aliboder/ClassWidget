@@ -237,7 +237,7 @@ class StyleEditorActivity : Activity() {
         view.scaleY = fit
         stage.addView(holder)
         findViewById<TextView>(R.id.se_stage_hint).text =
-            if (measuredH > 0) "预览按桌面实测尺寸 " + widthDp + " × " + heightDp + " dp 渲染（与桌面同一套代码）"
+            if (measuredH > 0) "预览按桌面实测尺寸 " + widthDp + " × " + heightDp + " dp 渲染 · 可放 " + state.rows.size + " 张"
             else "预览是模拟尺寸；桌面上的实际尺寸由你在桌面上拉伸决定"
         (stage.layoutParams as? ViewGroup.MarginLayoutParams)?.let { }
     }

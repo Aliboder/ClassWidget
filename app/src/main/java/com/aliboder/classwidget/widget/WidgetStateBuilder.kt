@@ -117,7 +117,7 @@ object WidgetStateBuilder {
                              todayEnd: Long, capacity: Int, dotColors: (String) -> Int) {
         var day = todayEnd
         var guard = 0
-        while (out.size < capacity && guard < 7) {
+        while (out.size < capacity && guard < 60) {
             val from = day
             val to = day + Dates.DAY_MS
             sessions.filter { it.start >= from && it.start < to }.sortedBy { it.start }.forEach { s ->
