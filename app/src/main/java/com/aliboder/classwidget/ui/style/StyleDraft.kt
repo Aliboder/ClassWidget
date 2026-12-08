@@ -31,7 +31,7 @@ data class StyleDraft(
 
     companion object {
         /** 2×2 / 4×2 / 4×4 / 平板 的典型高度（与组件尺寸档对齐） */
-        val SIZES = intArrayOf(110, 152, 344, 500)
+        val SIZES = intArrayOf(110, 190, 344, 500)
         /** 背景不透明度四档 */
         val ALPHAS = intArrayOf(50, 75, 93, 100)
     }

@@ -22,10 +22,17 @@ class RefreshPlannerTest {
     }
 
     @Test
-    fun `进行中则取这节课的下课时刻`() {
+    fun `进行中每分钟刷一次（下课那一刻由下一次 tick 收敛）`() {
         val now = TestFixtures.at(0, 11, 0)
         val s = TestFixtures.session("体育", 10, 15, 12, 0)
-        assertEquals(s.end, RefreshPlanner.nextRefreshAt(listOf(s), now))
+        assertEquals(now + 60_000L, RefreshPlanner.nextRefreshAt(listOf(s), now))
+    }
+
+    @Test
+    fun `进行中时下一分钟就刷（倒计时文案靠它走）`() {
+        val now = TestFixtures.at(0, 11, 0)
+        val s = TestFixtures.session("体育", 10, 15, 12, 0)
+        assertEquals(now + 60_000L, RefreshPlanner.nextRefreshAt(listOf(s), now))
     }
 
     @Test

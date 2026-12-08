@@ -6,7 +6,6 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
-import android.os.SystemClock
 import android.widget.RemoteViews
 import com.aliboder.classwidget.core.model.Kind
 import com.aliboder.classwidget.core.model.Semester
@@ -87,7 +86,6 @@ class ScheduleWidgetProvider : AppWidgetProvider() {
             val binder = WidgetBinder(app)
             val semester = Semester(timetable.semesterStart, timetable.weeks)
             val now = System.currentTimeMillis()
-            val elapsed = SystemClock.elapsedRealtime()
             val themed = Theme.wrap(app)
             val examColor = themed.getColor(R.color.cw_danger)
 
@@ -99,7 +97,6 @@ class ScheduleWidgetProvider : AppWidgetProvider() {
                 val state = WidgetStateBuilder.build(
                     sessions = timetable.sessions,
                     nowWall = now,
-                    nowElapsed = elapsed,
                     heightDp = h,
                     style = style,
                     semester = semester

@@ -14,6 +14,9 @@ object RefreshPlanner {
     private const val MIN_GAP_MS = 30_000L
 
     fun nextRefreshAt(sessions: List<Session>, now: Long): Long {
+        // 有课进行中 → 每分钟刷一次（倒计时文案靠它走；只在"上课期间"唤醒，夜里不打扰）
+        val live = sessions.any { it.start <= now && now < it.end }
+        if (live) return now + 60_000L
         // 次日 00:00:30 —— 跨天后表头日期 / 今日列都要换
         var next = Dates.startOfDay(now) + Dates.DAY_MS + 30_000L
         for (s in sessions) {

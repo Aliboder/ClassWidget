@@ -3,7 +3,6 @@ package com.aliboder.classwidget.ui.style
 import android.app.Activity
 import android.content.Context
 import android.os.Bundle
-import android.os.SystemClock
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
@@ -209,7 +208,6 @@ class StyleEditorActivity : Activity() {
         val state = WidgetStateBuilder.build(
             sessions = data.sessions,
             nowWall = now,
-            nowElapsed = SystemClock.elapsedRealtime(),
             heightDp = heightDp,
             style = draft.style,
             semester = semester

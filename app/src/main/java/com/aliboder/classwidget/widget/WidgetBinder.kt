@@ -1,100 +1,111 @@
 package com.aliboder.classwidget.widget
 
+import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
-import android.app.PendingIntent
 import android.graphics.Color
 import android.util.TypedValue
 import android.view.View
 import android.widget.RemoteViews
-import com.aliboder.classwidget.ui.timeline.TimelineActivity
 import com.aliboder.classwidget.R
 import com.aliboder.classwidget.data.Style
 import com.aliboder.classwidget.design.Accent
 import com.aliboder.classwidget.design.Drawables
 import com.aliboder.classwidget.design.Theme
+import com.aliboder.classwidget.ui.timeline.TimelineActivity
 
 /**
- * 只做「把状态填进 RemoteViews」—— 不含任何业务判断。
- * ★ 必须用 [Theme.wrap] 之后的 context：否则用户选的浅色/深色对桌面组件不生效（旧版的老毛病）。
+ * 只做「把状态填进 RemoteViews」——不含任何业务判断。
+ * 排版对齐小程序时间线：时间胶囊（课程色淡底）+ 课程色竖条 + 课名/标签 + 地点·教师（带图标）。
+ * ★ 必须用 [Theme.wrap] 之后的 context：否则用户选的浅色/深色对桌面组件不生效。
  */
 class WidgetBinder(private val appContext: Context, private val themeModeOverride: Int? = null) {
 
     fun bind(state: WidgetState, style: Style): RemoteViews {
-        val ctx = if (themeModeOverride == null) Theme.wrap(appContext) else Theme.wrap(appContext, themeModeOverride)
+        val ctx = if (themeModeOverride == null) Theme.wrap(appContext)
+                  else Theme.wrap(appContext, themeModeOverride)
         val dark = Theme.isDark(ctx)
         val accent = Accent.forDark(Accent.color(style.accentIndex), dark)
         val rv = RemoteViews(ctx.packageName, R.layout.widget_schedule)
 
-        // 圆角 + 任意 ARGB：换 ImageView 的 shape 资源再着色（RemoteViews 只有这条路）
+        // 圆角 + 任意 ARGB：ImageView 的 shape 着色（SRC_ATOP 不透明 + 整层 alpha）
         rv.setImageViewResource(R.id.w_bg, Drawables.round(style.rootRadiusDp()))
-        // ⚠️ ImageView.setColorFilter(int) 用的是 SRC_ATOP：源图不透明 ⇒ 结果也不透明（半透明色会变成灰板）。
-        //    所以「着色用不透明色 + 整层 alpha」两步走。
         rv.setInt(R.id.w_bg, "setColorFilter", if (dark) 0xFF171B20.toInt() else 0xFFFFFFFF.toInt())
         rv.setFloat(R.id.w_bg, "setAlpha", style.alpha.coerceIn(0, 100) / 100f)
 
-        // ---- 表头 ----
         val s = state.fontScale
+        val onSurface = ctx.getColor(R.color.cw_on_surface)
+        val variant = ctx.getColor(R.color.cw_on_surface_variant)
+
+        // ---- 表头 ----
         rv.setTextViewText(R.id.w_date, state.dateText)
         rv.setTextViewText(R.id.w_weekday, state.weekdayText)
-        rv.setTextViewTextSize(R.id.w_date, TypedValue.COMPLEX_UNIT_SP, 15f * s)
-        rv.setTextViewTextSize(R.id.w_weekday, TypedValue.COMPLEX_UNIT_SP, 11f * s)
+        rv.setTextViewTextSize(R.id.w_date, TypedValue.COMPLEX_UNIT_SP, 17f * s)
+        rv.setTextViewTextSize(R.id.w_weekday, TypedValue.COMPLEX_UNIT_SP, 12f * s)
 
         val cd = state.countdown
         if (cd != null) {
             rv.setViewVisibility(R.id.w_meta, View.GONE)
             rv.setViewVisibility(R.id.w_count, View.VISIBLE)
-            rv.setTextViewTextSize(R.id.w_count, TypedValue.COMPLEX_UNIT_SP, 10.5f * s)
-            rv.setTextColor(R.id.w_count, if (cd.ongoing) accent else ctx.getColor(R.color.cw_on_surface_variant))
-            rv.setChronometer(R.id.w_count, cd.base, cd.format, true)
-            rv.setChronometerCountDown(R.id.w_count, true)
+            rv.setTextViewText(R.id.w_count, cd.text)
+            rv.setTextViewTextSize(R.id.w_count, TypedValue.COMPLEX_UNIT_SP, 11f * s)
+            rv.setTextColor(R.id.w_count, if (cd.ongoing) accent else variant)
         } else {
             rv.setViewVisibility(R.id.w_count, View.GONE)
-            if (state.metaText.isEmpty()) {
-                rv.setViewVisibility(R.id.w_meta, View.GONE)
-            } else {
-                rv.setViewVisibility(R.id.w_meta, View.VISIBLE)
-                rv.setTextViewText(R.id.w_meta, state.metaText)
-                rv.setTextViewTextSize(R.id.w_meta, TypedValue.COMPLEX_UNIT_SP, 10.5f * s)
-            }
+            rv.setViewVisibility(R.id.w_meta, if (state.metaText.isEmpty()) View.GONE else View.VISIBLE)
+            rv.setTextViewText(R.id.w_meta, state.metaText)
+            rv.setTextViewTextSize(R.id.w_meta, TypedValue.COMPLEX_UNIT_SP, 11f * s)
         }
 
-        // ---- 课程行 ----
-        val rowH = WidgetSizing.rowHeightDp(style)
+        // ---- 课程卡 ----
         for (i in 0 until WidgetSizing.MAX_ROWS) {
             val row = state.rows.getOrNull(i)
-            val rowId = ROWS[i]
+            val cardId = CARDS[i]
             if (row == null) {
-                rv.setViewVisibility(rowId, View.GONE)
+                rv.setViewVisibility(cardId, View.GONE)
                 continue
             }
-            rv.setViewVisibility(rowId, View.VISIBLE)
-            rv.setInt(rowId, "setBackgroundResource", if (row.live) R.drawable.w_row_live else R.drawable.w_row_plain)
-            rv.setFloat(rowId, "setAlpha", if (row.dim && !row.live) 0.45f else 1f)
-            if (rowH > 0) rv.setInt(rowId, "setMinimumHeight", dp(rowH))
+            rv.setViewVisibility(cardId, View.VISIBLE)
+            rv.setInt(cardId, "setBackgroundResource",
+                if (row.live) R.drawable.card_session_live_tl else R.drawable.card_session_tl)
+            rv.setFloat(cardId, "setAlpha", if (row.dim && !row.live) 0.62f else 1f)
 
-            rv.setInt(DOTS[i], "setColorFilter", row.dotColor)
+            // 时间胶囊：课程色 16% 淡底；上=开始，下=结束
+            rv.setImageViewResource(CHIPS[i], R.drawable.w_time_chip)
+            rv.setInt(CHIPS[i], "setColorFilter", Accent.alpha(row.barColor, 0.16f))
             rv.setTextViewText(STARTS[i], row.startText)
-            rv.setTextViewText(ENDS[i], row.endText)
             rv.setTextViewTextSize(STARTS[i], TypedValue.COMPLEX_UNIT_SP, 11.5f * s)
-            rv.setTextViewTextSize(ENDS[i], TypedValue.COMPLEX_UNIT_SP, 10f * s)
+            rv.setTextColor(STARTS[i], onSurface)
+            rv.setTextViewText(ENDS[i], row.endText)
+            rv.setTextViewTextSize(ENDS[i], TypedValue.COMPLEX_UNIT_SP, 10.5f * s)
+            rv.setViewVisibility(ENDS[i], if (row.endText.isEmpty()) View.GONE else View.VISIBLE)
 
+            // 课程色竖条
+            rv.setImageViewResource(BARS[i], R.drawable.w_course_bar)
+            rv.setInt(BARS[i], "setColorFilter", row.barColor)
+
+            // 课名 + 身份标签
             rv.setTextViewText(TITLES[i], row.title)
-            rv.setTextViewTextSize(TITLES[i], TypedValue.COMPLEX_UNIT_SP, 13.5f * s)
-            if (row.sub.isEmpty()) {
-                rv.setViewVisibility(SUBS[i], View.GONE)
-            } else {
-                rv.setViewVisibility(SUBS[i], View.VISIBLE)
-                rv.setTextViewText(SUBS[i], row.sub)
-                rv.setTextViewTextSize(SUBS[i], TypedValue.COMPLEX_UNIT_SP, 10.5f * s)
-            }
+            rv.setTextViewTextSize(TITLES[i], TypedValue.COMPLEX_UNIT_SP, 15f * s)
+            val kindText = if (row.live) "进行中" else row.kindLabel
+            rv.setTextViewText(KINDS[i], kindText)
+            rv.setTextViewTextSize(KINDS[i], TypedValue.COMPLEX_UNIT_SP, 10f * s)
+            rv.setInt(KINDS[i], "setBackgroundResource",
+                if (row.live) R.drawable.w_kind_pill else R.drawable.w_kind_pill_mute)
+            rv.setTextColor(KINDS[i], if (row.live) accent else variant)
 
-            if (row.progress >= 0) {
-                rv.setViewVisibility(BARS[i], View.VISIBLE)
-                rv.setProgressBar(BARS[i], 100, row.progress, false)
-            } else {
-                rv.setViewVisibility(BARS[i], View.GONE)
-            }
+            // 地点 / 教师（各带图标）
+            val hasPlace = row.place.isNotEmpty()
+            rv.setTextViewText(PLACES[i], row.place)
+            rv.setTextViewTextSize(PLACES[i], TypedValue.COMPLEX_UNIT_SP, 11f * s)
+            rv.setViewVisibility(PINS[i], if (hasPlace) View.VISIBLE else View.GONE)
+            rv.setViewVisibility(PLACES[i], if (hasPlace) View.VISIBLE else View.GONE)
+
+            val hasTeacher = row.teacher.isNotEmpty()
+            rv.setTextViewText(TEACHERS[i], row.teacher)
+            rv.setTextViewTextSize(TEACHERS[i], TypedValue.COMPLEX_UNIT_SP, 11f * s)
+            rv.setViewVisibility(PERSONS[i], if (hasTeacher) View.VISIBLE else View.GONE)
+            rv.setViewVisibility(TEACHERS[i], if (hasTeacher) View.VISIBLE else View.GONE)
         }
 
         // ---- 空态 ----
@@ -109,12 +120,11 @@ class WidgetBinder(private val appContext: Context, private val themeModeOverrid
         }
 
         // ---- 页脚 ----
-        if (state.showFooter) {
+        val foot = listOf(state.footerLeft, state.footerRight).filter { it.isNotEmpty() }.joinToString("   ·   ")
+        if (state.showFooter && foot.isNotEmpty()) {
             rv.setViewVisibility(R.id.w_foot, View.VISIBLE)
-            rv.setTextViewText(R.id.w_foot_l, state.footerLeft)
-            rv.setTextViewText(R.id.w_foot_r, state.footerRight)
-            rv.setTextViewTextSize(R.id.w_foot_l, TypedValue.COMPLEX_UNIT_SP, 10f * s)
-            rv.setTextViewTextSize(R.id.w_foot_r, TypedValue.COMPLEX_UNIT_SP, 10f * s)
+            rv.setTextViewText(R.id.w_foot, foot)
+            rv.setTextViewTextSize(R.id.w_foot, TypedValue.COMPLEX_UNIT_SP, 10f * s)
         } else {
             rv.setViewVisibility(R.id.w_foot, View.GONE)
         }
@@ -133,22 +143,17 @@ class WidgetBinder(private val appContext: Context, private val themeModeOverrid
         rv.setOnClickPendingIntent(R.id.w_empty, pi)
     }
 
-    /** 组件底色：深色比页面底亮一档；透明度由用户在编辑器里调 */
-    private fun widgetBg(alpha: Int, dark: Boolean): Int {
-        val a = Math.round(alpha.coerceIn(0, 100) * 255f / 100f)
-        return if (dark) Color.argb(a, 0x17, 0x1B, 0x20) else Color.argb(a, 0xFF, 0xFF, 0xFF)
-    }
-
-    private fun dp(v: Int): Int =
-        Math.round(v * appContext.resources.displayMetrics.density)
-
     private companion object {
-        val ROWS = intArrayOf(R.id.w_row1, R.id.w_row2, R.id.w_row3, R.id.w_row4, R.id.w_row5, R.id.w_row6)
-        val DOTS = intArrayOf(R.id.w_dot1, R.id.w_dot2, R.id.w_dot3, R.id.w_dot4, R.id.w_dot5, R.id.w_dot6)
+        val CARDS = intArrayOf(R.id.w_row1, R.id.w_row2, R.id.w_row3, R.id.w_row4, R.id.w_row5, R.id.w_row6)
+        val CHIPS = intArrayOf(R.id.w_chip1, R.id.w_chip2, R.id.w_chip3, R.id.w_chip4, R.id.w_chip5, R.id.w_chip6)
         val STARTS = intArrayOf(R.id.w_start1, R.id.w_start2, R.id.w_start3, R.id.w_start4, R.id.w_start5, R.id.w_start6)
         val ENDS = intArrayOf(R.id.w_end1, R.id.w_end2, R.id.w_end3, R.id.w_end4, R.id.w_end5, R.id.w_end6)
-        val TITLES = intArrayOf(R.id.w_title1, R.id.w_title2, R.id.w_title3, R.id.w_title4, R.id.w_title5, R.id.w_title6)
-        val SUBS = intArrayOf(R.id.w_sub1, R.id.w_sub2, R.id.w_sub3, R.id.w_sub4, R.id.w_sub5, R.id.w_sub6)
         val BARS = intArrayOf(R.id.w_bar1, R.id.w_bar2, R.id.w_bar3, R.id.w_bar4, R.id.w_bar5, R.id.w_bar6)
+        val TITLES = intArrayOf(R.id.w_title1, R.id.w_title2, R.id.w_title3, R.id.w_title4, R.id.w_title5, R.id.w_title6)
+        val KINDS = intArrayOf(R.id.w_kind1, R.id.w_kind2, R.id.w_kind3, R.id.w_kind4, R.id.w_kind5, R.id.w_kind6)
+        val PINS = intArrayOf(R.id.w_pin1, R.id.w_pin2, R.id.w_pin3, R.id.w_pin4, R.id.w_pin5, R.id.w_pin6)
+        val PLACES = intArrayOf(R.id.w_place1, R.id.w_place2, R.id.w_place3, R.id.w_place4, R.id.w_place5, R.id.w_place6)
+        val PERSONS = intArrayOf(R.id.w_person1, R.id.w_person2, R.id.w_person3, R.id.w_person4, R.id.w_person5, R.id.w_person6)
+        val TEACHERS = intArrayOf(R.id.w_teacher1, R.id.w_teacher2, R.id.w_teacher3, R.id.w_teacher4, R.id.w_teacher5, R.id.w_teacher6)
     }
 }

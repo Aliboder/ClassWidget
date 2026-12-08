@@ -42,7 +42,7 @@ class StyleDraftTest {
 
     @Test
     fun `预览高度按档位换算`() {
-        assertEquals(152, StyleDraft(base, Theme.AUTO).withPreviewSize(1).previewHeightDp())
+        assertEquals(190, StyleDraft(base, Theme.AUTO).withPreviewSize(1).previewHeightDp())
         assertEquals(344, StyleDraft(base, Theme.AUTO).withPreviewSize(2).previewHeightDp())
         assertEquals(500, StyleDraft(base, Theme.AUTO).withPreviewSize(99).previewHeightDp())
     }

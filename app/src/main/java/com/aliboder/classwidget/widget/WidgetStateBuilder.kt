@@ -17,7 +17,6 @@ object WidgetStateBuilder {
     fun build(
         sessions: List<Session>,
         nowWall: Long,
-        nowElapsed: Long,
         heightDp: Int,
         style: Style,
         semester: Semester,
@@ -33,7 +32,7 @@ object WidgetStateBuilder {
         val next = sessions.filter { it.start > nowWall }.minByOrNull { it.start }
         val nextTomorrow = next?.takeIf { it.start >= todayEnd }
 
-        val countdown = countdownOf(live, next, nowWall, nowElapsed, todayEnd)
+        val countdown = countdownOf(live, next, nowWall, todayEnd)
 
         // 规则：
         //   · 今天还有没上完的课 → 列出今天全部（已上完的淡显，给一天完整上下文）
@@ -88,16 +87,16 @@ object WidgetStateBuilder {
         )
     }
 
-    /** 倒计时只在「进行中」或「今天还有下一节」时用 Chronometer，否则用静态文案 */
-    private fun countdownOf(live: Session?, next: Session?, nowWall: Long, nowElapsed: Long,
+    /** 倒计时只在「进行中」或「今天还有下一节」时显示；文案由闹钟按时重算 */
+    private fun countdownOf(live: Session?, next: Session?, nowWall: Long,
                             todayEnd: Long): WidgetState.Countdown? {
         if (live != null) {
             val left = live.end - nowWall
-            if (left > 0) return WidgetState.Countdown(nowElapsed + left, "距下课 %s", true)
+            if (left > 0) return WidgetState.Countdown("距下课 " + Countdown.text(left / 60000L), true)
         }
         if (next != null && next.start < todayEnd) {
             val left = next.start - nowWall
-            if (left > 0) return WidgetState.Countdown(nowElapsed + left, "距上课 %s", false)
+            if (left > 0) return WidgetState.Countdown("距上课 " + Countdown.text(left / 60000L), false)
         }
         return null
     }
@@ -118,32 +117,22 @@ object WidgetStateBuilder {
     }
 
     private fun rowOf(s: Session, nowWall: Long, dayPrefix: String, dotColors: (String) -> Int): WidgetState.Row {
-        val sub = buildString {
-            if (dayPrefix.isNotEmpty()) append(dayPrefix)
-            if (s.place.isNotEmpty()) {
-                if (isNotEmpty()) append(" · ")
-                append(s.place)
-            }
-            if (s.teacher.isNotEmpty()) {
-                if (isNotEmpty()) append(" · ")
-                append(s.teacher)
-            }
-            if (s.kind == Kind.EXAM) {
-                if (isNotEmpty()) append(" · ")
-                append("考试")
-            }
-        }
-        val dotColor = if (s.kind == Kind.EXAM) dotColors("__exam__") else dotColors(s.seed())
+        // 未来几天的课：把「明天 / 后天」并入地点行，省一个视图
+        val place = if (dayPrefix.isEmpty()) s.place
+                    else if (s.place.isEmpty()) dayPrefix
+                    else dayPrefix + " · " + s.place
+        val barColor = if (s.kind == Kind.EXAM) dotColors("__exam__") else dotColors(s.seed())
         return WidgetState.Row(
             id = s.id,
             startText = if (s.allDay) "全天" else hhmm(s.start),
             endText = if (s.allDay || s.end <= s.start) "" else hhmm(s.end),
             title = s.title,
-            sub = sub,
-            dotColor = dotColor,
+            place = place,
+            teacher = s.teacher,
+            kindLabel = s.kind.label,
+            barColor = barColor,
             live = s.isLive(nowWall),
-            dim = s.isOver(nowWall),
-            progress = Countdown.percent(s, nowWall)
+            dim = s.isOver(nowWall)
         )
     }
 
