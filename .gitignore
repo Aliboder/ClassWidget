@@ -16,3 +16,5 @@ design/
 
 # 打包产物（构建生成，不入库）
 dist/
+
+.kotlin/
