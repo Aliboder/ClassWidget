@@ -13,10 +13,10 @@ object WidgetSpec {
     const val BASE_WIDTH_DP = 375f
 
     // ---- 段头 ----
-    const val HEADER_DATE = 17f      // 34rpx
-    const val HEADER_WEEK = 13f      // 26rpx
-    const val HEADER_COUNT = 11f     // 22rpx
-    const val HEADER_GAP = 6f        // 12rpx
+    const val HEADER_DATE = 15f      // 收紧：17 → 15
+    const val HEADER_WEEK = 11.5f    // 收紧：13 → 11.5
+    const val HEADER_COUNT = 10f     // 收紧：11 → 10
+    const val HEADER_GAP = 4f        // 收紧：6 → 4
 
     // ---- 卡片 ----
     const val CARD_PAD_V = 5f        // 10rpx

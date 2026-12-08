@@ -33,7 +33,7 @@ object WidgetSizing {
         val h = if (heightDp > 0) heightDp.toFloat() else 190f
 
         val pad = (12f * k).toInt().coerceIn(6, 24)
-        val headerH = ((WidgetSpec.HEADER_DATE + WidgetSpec.HEADER_GAP + 8f) * k).toInt().coerceIn(20, 56)
+        val headerH = ((WidgetSpec.HEADER_DATE + WidgetSpec.HEADER_GAP + 5f) * k).toInt().coerceIn(18, 52)
         val footerH = ((WidgetSpec.FOOTER + 8f) * k).toInt()
         val gap = (WidgetSpec.CARD_GAP * k).toInt().coerceIn(3, 14)
         // 卡高按「文字缩放」算：字体放大后一张卡真的更高，行数必须相应减少

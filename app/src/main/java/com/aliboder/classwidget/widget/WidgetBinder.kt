@@ -42,7 +42,8 @@ class WidgetBinder(private val appContext: Context) {
         rv.setFloat(R.id.w_bg, "setAlpha", style.alpha.coerceIn(0, 100) / 100f)
 
         val pad = dp(12f)
-        rv.setViewPadding(R.id.w_body, pad, pad, pad, pad)
+        // 顶部内距单独收紧一档，给课程卡让位
+        rv.setViewPadding(R.id.w_body, pad, dp(10f), pad, pad)
 
         // ---- 表头 ----
         rv.setTextViewText(R.id.w_date, state.dateText)
