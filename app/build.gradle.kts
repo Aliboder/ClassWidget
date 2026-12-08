@@ -26,7 +26,7 @@ android {
 
     defaultConfig {
         applicationId = "com.aliboder.classwidget"
-        minSdk = 24
+        minSdk = 31
         targetSdk = 34
         versionCode = autoVersionCode
         versionName = versionNameProp
