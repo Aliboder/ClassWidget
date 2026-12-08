@@ -19,16 +19,14 @@ import java.nio.charset.StandardCharsets;
 public class PairClient {
 
     /**
-     * 云开发 HTTP 网关，按顺序尝试。
+     * 云开发 HTTP 网关（2026-12-06 起只保留一个环境）。
      *
-     * 为什么两个：小程序有两套环境 —— 正式版（release）连 stable，体验版/开发版连 cloud1。
-     * 只连 stable 的话，拿体验版生成的码会一直 404，没法自测。
-     * 顺序上 stable 优先（正式用户一次命中），cloud1 只在「码不存在」时才兜底，
-     * 过期 / 格式错这类确定性结果不重试。
+     * 背景：小程序原先有 cloud1（测试）/ stable（正式）两套云环境，配对码两边都要试；
+     * 2026-12-06 单环境改造后 cloud1 退役，小程序只连 stable —— 体验版与正式版共用同一套配对。
+     * 保留数组形态是为了以后若再开环境时改动最小。
      */
     static final String[] ENDPOINTS = {
-            "https://stable-d4gw6sm881fb66040-1477658038.ap-shanghai.app.tcloudbase.com/pair",
-            "https://cloud1-d4g7hqf71dc70e821-1477658038.ap-shanghai.app.tcloudbase.com/pair"
+            "https://stable-d4gw6sm881fb66040-1477658038.ap-shanghai.app.tcloudbase.com/pair"
     };
 
     static class Result {
