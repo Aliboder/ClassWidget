@@ -59,6 +59,16 @@ public final class Theme {
         return ui == Configuration.UI_MODE_NIGHT_YES;
     }
 
+    /** 主文字色（旧 UI 兼容：等价于 @color/text_primary） */
+    public static int textPrimary(Context c) {
+        return c.getColor(R.color.text_primary);
+    }
+
+    /** 次要文字色（旧 UI 兼容：等价于 @color/text_secondary） */
+    public static int textSecondary(Context c) {
+        return c.getColor(R.color.text_secondary);
+    }
+
     /** 取色：直接读资源，浅色/深色自动对 */
     public static int color(Context c, int resId) {
         return c.getColor(resId);
