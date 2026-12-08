@@ -70,8 +70,6 @@ class StyleEditorActivity : Activity() {
         accentBar = findViewById(R.id.se_accents)
 
         switches = linkedMapOf(
-            findViewById<ImageView>(R.id.se_place) to true,
-            findViewById<ImageView>(R.id.se_teacher) to true,
             findViewById<ImageView>(R.id.se_upcoming) to true,
             findViewById<ImageView>(R.id.se_kind) to true
         )
@@ -147,14 +145,12 @@ class StyleEditorActivity : Activity() {
     }
 
     private fun bindSwitches() {
-        val keys = listOf(R.id.se_place, R.id.se_teacher, R.id.se_upcoming, R.id.se_kind)
+        val keys = listOf(R.id.se_upcoming, R.id.se_kind)
         keys.forEach { id ->
             findViewById<ImageView>(id).setOnClickListener { v ->
                 val iv = v as ImageView
                 when (id) {
-                    R.id.se_place -> update { d -> d.withPlace(!d.style.place) }
-                    R.id.se_teacher -> update { d -> d.withTeacher(!d.style.teacher) }
-                    R.id.se_upcoming -> update { d -> d.withUpcoming(!d.style.upcoming) }
+                            R.id.se_upcoming -> update { d -> d.withUpcoming(!d.style.upcoming) }
                     else -> update { d -> d.withShowKind(!d.style.showKind) }
                 }
             }
@@ -189,8 +185,6 @@ class StyleEditorActivity : Activity() {
             override fun onStopTrackingTouch(sb: android.widget.SeekBar) = Unit
         })
         paintAccents(draft.style.accentIndex)
-        paintSwitch(findViewById(R.id.se_place), draft.style.place)
-        paintSwitch(findViewById(R.id.se_teacher), draft.style.teacher)
         paintSwitch(findViewById(R.id.se_upcoming), draft.style.upcoming)
         paintSwitch(findViewById(R.id.se_kind), draft.style.showKind)
         renderPreview()

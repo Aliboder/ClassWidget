@@ -15,9 +15,10 @@ class StyleStore(context: Context) {
         rootRadiusStep = Style.stepOfDp(sp.getInt("rootRadius", 24)),
         cardHeight = sp.getInt("cardHeight", 0),
         upcoming = sp.getBoolean("upcoming", false),
-        place = sp.getBoolean("place", true),
-        teacher = sp.getBoolean("teacher", true),
         showKind = sp.getBoolean("showKind", true),
+        // 2026-12-08：地点/教师改为固定显示（不再提供开关）
+        place = true,
+        teacher = true,
         accentIndex = sp.getInt("accent", 0),
         themeMode = sp.getInt("widget_theme", sp.getInt("theme_mode", 0))
     ).clamped()

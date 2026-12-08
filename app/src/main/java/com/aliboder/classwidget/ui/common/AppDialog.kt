@@ -21,20 +21,41 @@ object AppDialog {
         val box = LinearLayout(activity).apply {
             orientation = LinearLayout.VERTICAL
             setBackgroundResource(R.drawable.bg_sheet_tl)
-            val p = dp(activity, 8)
-            setPadding(p, p, p, p)
+            clipToOutline = true
         }
         items.forEachIndexed { index, text ->
-            val row = TextView(activity).apply {
+            if (index > 0) {
+                box.addView(View(activity).apply {
+                    layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(activity, 1))
+                    setBackgroundColor(activity.getColor(R.color.cw_outline))
+                })
+            }
+            box.addView(TextView(activity).apply {
                 this.text = text
-                textSize = 15f
+                textSize = 15.5f
                 setTextColor(activity.getColor(R.color.cw_on_surface))
                 gravity = Gravity.CENTER_VERTICAL
-                setPadding(dp(activity, 18), dp(activity, 16), dp(activity, 18), dp(activity, 16))
+                setPadding(dp(activity, 20), dp(activity, 17), dp(activity, 20), dp(activity, 17))
+                background = activity.obtainStyledAttributes(intArrayOf(android.R.attr.selectableItemBackground)).let {
+                    val bg = it.getDrawable(0)
+                    it.recycle()
+                    bg
+                }
                 setOnClickListener { dlg.dismiss(); onPick(index) }
-            }
-            box.addView(row)
+            })
         }
+        // 底部「取消」：与可点项分离，视觉上收口
+        box.addView(View(activity).apply {
+            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(activity, 8))
+        })
+        box.addView(TextView(activity).apply {
+            text = "取消"
+            textSize = 15f
+            gravity = Gravity.CENTER
+            setTextColor(activity.getColor(R.color.cw_on_surface_variant))
+            setPadding(0, dp(activity, 15), 0, dp(activity, 15))
+            setOnClickListener { dlg.dismiss() }
+        })
         dlg.setContentView(box)
         dlg.show()
     }
