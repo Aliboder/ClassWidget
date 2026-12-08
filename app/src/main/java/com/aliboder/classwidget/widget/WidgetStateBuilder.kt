@@ -74,8 +74,6 @@ object WidgetStateBuilder {
         val footerLeft = if (week > 0) "第 " + week + " 周 · 今天 " + todayCount + " 节" else "今天 " + todayCount + " 节"
         val footerRight = nextTomorrow?.let { whenDayLabel(it.start, todayStart) + " " + hhmm(it.start) + " " + shortTitle(it.title) } ?: ""
 
-        // 上限：卡片最多比内容高一点（约 78dp×比例），剩下的留白也不会显得被拉伸
-        val cardH = if (rows.isEmpty()) 0 else minOf(plan.cardHeightDp, (78f * plan.scale).toInt().coerceAtLeast(44))
 
         return WidgetState(
             dateText = Dates.format(nowWall, "M月d日"),
@@ -88,7 +86,7 @@ object WidgetStateBuilder {
             footerLeft = footerLeft,
             footerRight = footerRight,
             fontScale = plan.scale,
-            cardHeightDp = cardH,
+            cardHeightDp = plan.cardHeightDp,
             gapDp = plan.gapDp,
             padDp = plan.padDp,
             showFooter = showFooter,
@@ -145,7 +143,6 @@ object WidgetStateBuilder {
                 s.isOver(nowWall) -> "结束"
                 else -> ""
             },
-            onColor = Accent.pickOn(barColor),
             barColor = barColor,
             live = s.isLive(nowWall),
             dim = s.isOver(nowWall)
