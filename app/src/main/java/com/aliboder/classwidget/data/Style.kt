@@ -13,6 +13,18 @@ data class Style(
     val cardAlpha: Int = 90,
     /** 字号百分比（70~150） */
     val fontPercent: Int = 100,
+    /** true=精细调节（五项各自独立）；false=统一调节（五项同时等于 fontPercent） */
+    val fontFine: Boolean = false,
+    /** 精细：课程字号（百分比 85~120） */
+    val fontCourse: Int = 100,
+    /** 精细：时间字号 */
+    val fontTime: Int = 100,
+    /** 精细：地点字号 */
+    val fontPlace: Int = 100,
+    /** 精细：教师字号 */
+    val fontTeacher: Int = 100,
+    /** 精细：课程标签字号 */
+    val fontTag: Int = 100,
     /** 外框圆角档位：0..3 → 16 / 20 / 24 / 32 dp */
     val rootRadiusStep: Int = 2,
     /** 固定卡片高度（dp，0 = 自动） */
@@ -38,6 +50,11 @@ data class Style(
         alpha = alpha.coerceIn(50, 100),
         cardAlpha = cardAlpha.coerceIn(0, 100),
         fontPercent = fontPercent.coerceIn(70, 150),
+        fontCourse = fontCourse.coerceIn(85, 120),
+        fontTime = fontTime.coerceIn(85, 120),
+        fontPlace = fontPlace.coerceIn(85, 120),
+        fontTeacher = fontTeacher.coerceIn(85, 120),
+        fontTag = fontTag.coerceIn(85, 120),
         rootRadiusStep = coerceStep(rootRadiusStep),
         cardHeight = cardHeight.coerceIn(0, 120),
         accentIndex = accentIndex.coerceIn(0, 7),

@@ -20,6 +20,17 @@ data class StyleDraft(
     fun withUpcoming(on: Boolean): StyleDraft = withStyle(style.copy(upcoming = on))
     fun withShowKind(on: Boolean): StyleDraft = withStyle(style.copy(showKind = on))
     fun withThemeMode(mode: Int): StyleDraft = withStyle(style.copy(themeMode = mode))
+    /** 统一调节：五项字号同时等于同一个值 */
+    fun withFontUnified(percent: Int): StyleDraft = withStyle(
+        style.copy(fontPercent = percent, fontCourse = percent, fontTime = percent,
+            fontPlace = percent, fontTeacher = percent, fontTag = percent)
+    )
+    fun withFontFine(on: Boolean): StyleDraft = withStyle(style.copy(fontFine = on))
+    fun withFontCourse(v: Int): StyleDraft = withStyle(style.copy(fontCourse = v))
+    fun withFontTime(v: Int): StyleDraft = withStyle(style.copy(fontTime = v))
+    fun withFontPlace(v: Int): StyleDraft = withStyle(style.copy(fontPlace = v))
+    fun withFontTeacher(v: Int): StyleDraft = withStyle(style.copy(fontTeacher = v))
+    fun withFontTag(v: Int): StyleDraft = withStyle(style.copy(fontTag = v))
     fun withPreviewSize(index: Int): StyleDraft = copy(previewSizeIndex = index.coerceIn(0, SIZES.lastIndex))
 
     /** 预览高度（dp）：只是预览，桌面尺寸由用户拉伸决定 */

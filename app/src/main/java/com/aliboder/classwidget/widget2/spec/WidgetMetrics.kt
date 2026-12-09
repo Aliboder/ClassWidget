@@ -7,7 +7,26 @@ package com.aliboder.classwidget.widget2.spec
 data class SizeOverrides(
     val widthDp: Int = 0,
     val heightDp: Int = 0,
-    val fontPercent: Int = 100
+    /** 五类文字各自的百分比（统一模式时由上层填成同一个值） */
+    val fonts: FontPercents = FontPercents()
+)
+
+/** 五类字号的百分比（85~120）。统一模式 = 五项同值；精细模式 = 各自独立。 */
+data class FontPercents(
+    val course: Int = 100,
+    val time: Int = 100,
+    val place: Int = 100,
+    val teacher: Int = 100,
+    val tag: Int = 100
+)
+
+/** 五类文字最终倍率（0.85~1.20），渲染层直接乘到字号上。 */
+data class FontFactors(
+    val course: Float = 1f,
+    val time: Float = 1f,
+    val place: Float = 1f,
+    val teacher: Float = 1f,
+    val tag: Float = 1f
 )
 
 /**
@@ -50,7 +69,9 @@ object WidgetMetrics {
         /** 是否启用了紧凑段头 */
         val compact: Boolean,
         /** 页脚已停用（保留字段，明确「不占预算」） */
-        val showFooter: Boolean
+        val showFooter: Boolean,
+        /** 五类文字倍率：只作用于字号，绝不参与卡高/行数 */
+        val fonts: FontFactors = FontFactors()
     )
 
     fun compute(
@@ -65,10 +86,18 @@ object WidgetMetrics {
         val safeW = if (w > 0) w else tokens.DEFAULT_WIDTH_DP
         val safeH = if (h > 0) h else tokens.DEFAULT_HEIGHT_DP
 
-        val fontFactor = overrides.fontPercent
+        fun factor(percent: Int): Float = percent
             .coerceIn(tokens.MIN_FONT_PERCENT, tokens.MAX_FONT_PERCENT).toFloat() / tokens.FONT_PERCENT_BASE
+        val fonts = FontFactors(
+            course = factor(overrides.fonts.course),
+            time = factor(overrides.fonts.time),
+            place = factor(overrides.fonts.place),
+            teacher = factor(overrides.fonts.teacher),
+            tag = factor(overrides.fonts.tag)
+        )
+        // ⚠️ 字号倍率**不进** scale：卡高、间距、行数完全不受字号影响（用户明确要求）
         val scale = (safeW.toFloat() / tokens.BASE_WIDTH_DP)
-            .coerceIn(tokens.MIN_SCALE, tokens.MAX_SCALE) * fontFactor
+            .coerceIn(tokens.MIN_SCALE, tokens.MAX_SCALE)
         val fontRatio = textScale.coerceIn(tokens.MIN_TEXT_SCALE, tokens.MAX_TEXT_SCALE)
 
         val pad = (tokens.OUTER_PAD * scale * fontRatio)
@@ -112,7 +141,8 @@ object WidgetMetrics {
             cardRenderHeightDp = cardH + tokens.CARD_HEIGHT_EPSILON,
             rows = rows,
             compact = compact,
-            showFooter = tokens.SHOW_FOOTER
+            showFooter = tokens.SHOW_FOOTER,
+            fonts = fonts
         )
     }
 

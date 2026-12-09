@@ -11,6 +11,12 @@ class StyleStore(context: Context) {
         alpha = sp.getInt("alpha", 93),
         cardAlpha = sp.getInt("cardAlpha", 90),
         fontPercent = sp.getInt("font", 100),
+        fontFine = sp.getBoolean("fontFine", false),
+        fontCourse = sp.getInt("fontCourse", 100),
+        fontTime = sp.getInt("fontTime", 100),
+        fontPlace = sp.getInt("fontPlace", 100),
+        fontTeacher = sp.getInt("fontTeacher", 100),
+        fontTag = sp.getInt("fontTag", 100),
         // 旧版本存的是 rootRadius(dp)：迁移成档位
         rootRadiusStep = Style.stepOfDp(sp.getInt("rootRadius", 24)),
         cardHeight = sp.getInt("cardHeight", 0),
@@ -31,6 +37,12 @@ class StyleStore(context: Context) {
             .putInt("alpha", s.alpha)
             .putInt("cardAlpha", s.cardAlpha)
             .putInt("font", s.fontPercent)
+            .putBoolean("fontFine", s.fontFine)
+            .putInt("fontCourse", s.fontCourse)
+            .putInt("fontTime", s.fontTime)
+            .putInt("fontPlace", s.fontPlace)
+            .putInt("fontTeacher", s.fontTeacher)
+            .putInt("fontTag", s.fontTag)
             .putInt("rootRadius", s.rootRadiusDp())
             .putInt("cardHeight", s.cardHeight)
             .putBoolean("upcoming", s.upcoming)

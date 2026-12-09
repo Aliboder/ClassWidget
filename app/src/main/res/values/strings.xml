@@ -25,6 +25,12 @@
     <string name="se_sec_theme">小组件主题</string>
     <string name="se_sec_content">内容</string>
     <string name="se_sec_look">外观</string>
+    <string name="se_sec_font">字号</string>
+    <string name="se_font_course">课程</string>
+    <string name="se_font_time">时间</string>
+    <string name="se_font_place">地点</string>
+    <string name="se_font_teacher">教师</string>
+    <string name="se_font_tag">标签</string>
     <string name="se_place">显示地点</string>
     <string name="se_teacher">显示教师</string>
     <string name="se_upcoming">今天排不满时接未来课程</string>

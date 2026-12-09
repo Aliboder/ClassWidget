@@ -1,5 +1,6 @@
 package com.aliboder.classwidget.widget2
 
+import com.aliboder.classwidget.widget2.spec.FontPercents
 import com.aliboder.classwidget.widget2.spec.SizeOverrides
 import com.aliboder.classwidget.widget2.spec.WidgetMetrics
 import com.aliboder.classwidget.widget2.spec.WidgetTokens
@@ -27,7 +28,9 @@ class WidgetMetricsTest {
         heightDp = height,
         tokens = WidgetTokens,
         textScale = textScale,
-        overrides = SizeOverrides(fontPercent = fontPercent)
+        overrides = SizeOverrides(
+            fonts = FontPercents(fontPercent, fontPercent, fontPercent, fontPercent, fontPercent)
+        )
     )
 
     @Test
@@ -89,7 +92,7 @@ class WidgetMetricsTest {
             heightDp = 400,
             tokens = WidgetTokens,
             textScale = 1f,
-            overrides = SizeOverrides(widthDp = 450, heightDp = 320, fontPercent = 100)
+            overrides = SizeOverrides(widthDp = 450, heightDp = 320)
         )
         assertEquals(450, m.widthDp)
         assertEquals(320, m.heightDp)

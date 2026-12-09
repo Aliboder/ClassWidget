@@ -43,6 +43,7 @@ class StyleEditorActivity : Activity() {
     private var timetable: Timetable = Timetable()
 
     private lateinit var modeBar: LinearLayout
+    private lateinit var fontModeBar: LinearLayout
     private lateinit var accentBar: LinearLayout
     private lateinit var switches: Map<ImageView, Boolean>
 
@@ -69,6 +70,7 @@ class StyleEditorActivity : Activity() {
 
         modeBar = findViewById(R.id.se_mode)
         accentBar = findViewById(R.id.se_accents)
+        fontModeBar = findViewById(R.id.se_font_mode)
 
         switches = linkedMapOf(
             findViewById<ImageView>(R.id.se_upcoming) to true,
@@ -89,6 +91,7 @@ class StyleEditorActivity : Activity() {
 
     private fun buildBars() {
         bindBar(modeBar, resources.getStringArray(R.array.se_modes)) { update { d -> d.withThemeMode(it) } }
+        bindBar(fontModeBar, arrayOf("统一", "精细")) { update { d -> d.withFontFine(it == 1) } }
     }
 
     private fun bindBar(bar: LinearLayout, labels: Array<String>, onPick: (Int) -> Unit) {
@@ -173,6 +176,8 @@ class StyleEditorActivity : Activity() {
 
     private fun renderAll() {
         paintBar(modeBar, draft.style.themeMode)
+        paintBar(fontModeBar, if (draft.style.fontFine) 1 else 0)
+        renderFonts()
         val alphaBarView = findViewById<android.widget.SeekBar>(R.id.se_alpha_bar)
         val alphaVal = findViewById<android.widget.TextView>(R.id.se_alpha_val)
         alphaBarView.progress = draft.style.alpha
@@ -189,6 +194,101 @@ class StyleEditorActivity : Activity() {
         paintSwitch(findViewById(R.id.se_upcoming), draft.style.upcoming)
         paintSwitch(findViewById(R.id.se_kind), draft.style.showKind)
         renderPreview()
+    }
+
+    /* ---------------- 字号（统一 / 精细） ---------------- */
+
+    private fun renderFonts() {
+        val st = draft.style
+        val base = 85
+        findViewById<View>(R.id.se_font_uni).visibility = if (st.fontFine) View.GONE else View.VISIBLE
+        findViewById<View>(R.id.se_font_fine).visibility = if (st.fontFine) View.VISIBLE else View.GONE
+
+        val bar = findViewById<android.widget.SeekBar>(R.id.se_font_bar)
+        val valTv = findViewById<TextView>(R.id.se_font_val)
+        bar.progress = (st.fontPercent - base).coerceIn(0, 35)
+        valTv.text = st.fontPercent.toString() + "%"
+        bar.setOnSeekBarChangeListener(object : android.widget.SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(sb: android.widget.SeekBar, p: Int, fromUser: Boolean) {
+                val v = base + p
+                valTv.text = v.toString() + "%"
+                if (fromUser) update { d -> d.withFontUnified(v) }
+            }
+            override fun onStartTrackingTouch(sb: android.widget.SeekBar) = Unit
+            override fun onStopTrackingTouch(sb: android.widget.SeekBar) = Unit
+        })
+
+        if (st.fontFine) buildFineFonts()
+    }
+
+    /** 精细：五条独立滑块（只建一次，之后仅同步数值） */
+    private fun buildFineFonts() {
+        val box = findViewById<LinearLayout>(R.id.se_font_fine)
+        if (box.childCount == 0) {
+            val roles = listOf(
+                Triple("课程", R.string.se_font_course, 0),
+                Triple("时间", R.string.se_font_time, 1),
+                Triple("地点", R.string.se_font_place, 2),
+                Triple("教师", R.string.se_font_teacher, 3),
+                Triple("标签", R.string.se_font_tag, 4)
+            )
+            for ((label, _, _) in roles) {
+                val row = LinearLayout(this).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    gravity = Gravity.CENTER_VERTICAL
+                    layoutParams = LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+                    setPadding(0, dp(2), 0, 0)
+                }
+                val name = TextView(this).apply {
+                    text = label
+                    textSize = 12f
+                    width = dp(52)
+                    setTextColor(getColor(R.color.cw_on_surface_variant))
+                }
+                val seek = android.widget.SeekBar(this).apply {
+                    max = 35
+                    layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+                }
+                val value = TextView(this).apply {
+                    textSize = 12f
+                    gravity = Gravity.END
+                    width = dp(44)
+                    setTextColor(getColor(R.color.cw_on_surface_variant))
+                }
+                row.addView(name)
+                row.addView(seek)
+                row.addView(value)
+                box.addView(row)
+            }
+        }
+
+        val st = draft.style
+        val values = intArrayOf(st.fontCourse, st.fontTime, st.fontPlace, st.fontTeacher, st.fontTag)
+        for (i in 0 until box.childCount) {
+            val row = box.getChildAt(i) as LinearLayout
+            val seek = row.getChildAt(1) as android.widget.SeekBar
+            val value = row.getChildAt(2) as TextView
+            seek.progress = (values[i] - 85).coerceIn(0, 35)
+            value.text = values[i].toString() + "%"
+            seek.setOnSeekBarChangeListener(object : android.widget.SeekBar.OnSeekBarChangeListener {
+                override fun onProgressChanged(sb: android.widget.SeekBar, p: Int, fromUser: Boolean) {
+                    val v = 85 + p
+                    value.text = v.toString() + "%"
+                    if (fromUser) update { d ->
+                        when (i) {
+                            0 -> d.withFontCourse(v)
+                            1 -> d.withFontTime(v)
+                            2 -> d.withFontPlace(v)
+                            3 -> d.withFontTeacher(v)
+                            else -> d.withFontTag(v)
+                        }
+                    }
+                }
+                override fun onStartTrackingTouch(sb: android.widget.SeekBar) = Unit
+                override fun onStopTrackingTouch(sb: android.widget.SeekBar) = Unit
+            })
+        }
     }
 
     /** 预览：走组件同一条渲染链路（WidgetController → Metrics → Builder → Renderer），所见即桌面所得 */

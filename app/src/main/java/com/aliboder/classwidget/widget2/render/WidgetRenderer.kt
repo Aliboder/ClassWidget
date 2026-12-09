@@ -111,7 +111,7 @@ class WidgetRenderer(private val context: Context) {
             rv.setImageViewResource(CHIPS[i], R.drawable.w_time_chip)
             rv.setInt(CHIPS[i], "setColorFilter", chipColor)
             rv.setTextViewText(STARTS[i], row.startText)
-            rv.setTextViewTextSize(STARTS[i], TypedValue.COMPLEX_UNIT_SP, sp(WidgetTokens.PILL_TEXT))
+        rv.setTextViewTextSize(STARTS[i], TypedValue.COMPLEX_UNIT_SP, sp(WidgetTokens.PILL_TEXT * m.fonts.time))
             rv.setTextColor(STARTS[i], Accent.pickOn(chipColor))
 
             // 虚线（连接开始 / 结束两张胶囊）
@@ -123,7 +123,7 @@ class WidgetRenderer(private val context: Context) {
             val hasEnd = row.endText.isNotEmpty()
             rv.setViewVisibility(ENDS[i], if (hasEnd) View.VISIBLE else View.GONE)
             rv.setTextViewText(ENDS[i], row.endText)
-            rv.setTextViewTextSize(ENDS[i], TypedValue.COMPLEX_UNIT_SP, sp(WidgetTokens.PILL_TEXT_END))
+        rv.setTextViewTextSize(ENDS[i], TypedValue.COMPLEX_UNIT_SP, sp(WidgetTokens.PILL_TEXT_END * m.fonts.time))
             rv.setTextColor(ENDS[i], palette.textVariant)
             rv.setInt(ENDS[i], "setBackgroundResource", if (palette.dark) R.drawable.w_pill_neutral_dark else R.drawable.w_pill_neutral)
             rv.setViewPadding(ENDS[i], 0, 0, 0, 0)
@@ -137,7 +137,7 @@ class WidgetRenderer(private val context: Context) {
 
             // 课名
             rv.setTextViewText(TITLES[i], row.title)
-            rv.setTextViewTextSize(TITLES[i], TypedValue.COMPLEX_UNIT_SP, sp(WidgetTokens.TITLE))
+        rv.setTextViewTextSize(TITLES[i], TypedValue.COMPLEX_UNIT_SP, sp(WidgetTokens.TITLE * m.fonts.course))
             rv.setTextColor(TITLES[i], palette.text)
 
             // 状态标（进行 / 结束）
@@ -146,7 +146,7 @@ class WidgetRenderer(private val context: Context) {
             rv.setViewPadding(KINDS[i], px(dp(WidgetTokens.TAG_PAD_H)), 0, px(dp(WidgetTokens.TAG_PAD_H)), 0)
             rv.setViewLayoutHeight(KINDS[i], dp(WidgetTokens.TAG_H), TypedValue.COMPLEX_UNIT_DIP)
             rv.setTextViewText(KINDS[i], row.statusLabel)
-            rv.setTextViewTextSize(KINDS[i], TypedValue.COMPLEX_UNIT_SP, sp(WidgetTokens.TAG_TEXT))
+        rv.setTextViewTextSize(KINDS[i], TypedValue.COMPLEX_UNIT_SP, sp(WidgetTokens.TAG_TEXT * m.fonts.tag))
             rv.setInt(KINDS[i], "setBackgroundResource", if (row.live) palette.pillLiveRes else palette.pillRes)
             rv.setTextColor(KINDS[i], if (row.live) palette.primary else palette.textVariant)
 
@@ -155,7 +155,7 @@ class WidgetRenderer(private val context: Context) {
             rv.setViewPadding(SRCS[i], px(dp(WidgetTokens.TAG_PAD_H)), 0, px(dp(WidgetTokens.TAG_PAD_H)), 0)
             rv.setViewLayoutHeight(SRCS[i], dp(WidgetTokens.TAG_H), TypedValue.COMPLEX_UNIT_DIP)
             rv.setTextViewText(SRCS[i], row.kind.label)
-            rv.setTextViewTextSize(SRCS[i], TypedValue.COMPLEX_UNIT_SP, sp(WidgetTokens.TAG_TEXT))
+        rv.setTextViewTextSize(SRCS[i], TypedValue.COMPLEX_UNIT_SP, sp(WidgetTokens.TAG_TEXT * m.fonts.tag))
             rv.setInt(SRCS[i], "setBackgroundResource", palette.pillRes)
             rv.setTextColor(SRCS[i], when (row.kind) {
                 Kind.EXAM -> palette.danger
@@ -166,7 +166,7 @@ class WidgetRenderer(private val context: Context) {
             // 地点 / 教师
             val hasPlace = style.place && row.place.isNotEmpty()
             rv.setTextViewText(PLACES[i], row.place)
-            rv.setTextViewTextSize(PLACES[i], TypedValue.COMPLEX_UNIT_SP, sp(WidgetTokens.META))
+        rv.setTextViewTextSize(PLACES[i], TypedValue.COMPLEX_UNIT_SP, sp(WidgetTokens.META * m.fonts.place))
             rv.setTextColor(PLACES[i], palette.textVariant)
             rv.setViewVisibility(PINS[i], if (hasPlace) View.VISIBLE else View.GONE)
             rv.setViewVisibility(PLACES[i], if (hasPlace) View.VISIBLE else View.GONE)
@@ -176,7 +176,7 @@ class WidgetRenderer(private val context: Context) {
 
             val hasTeacher = style.teacher && row.teacher.isNotEmpty()
             rv.setTextViewText(TEACHERS[i], row.teacher)
-            rv.setTextViewTextSize(TEACHERS[i], TypedValue.COMPLEX_UNIT_SP, sp(WidgetTokens.META))
+        rv.setTextViewTextSize(TEACHERS[i], TypedValue.COMPLEX_UNIT_SP, sp(WidgetTokens.META * m.fonts.teacher))
             rv.setTextColor(TEACHERS[i], palette.textVariant)
             rv.setViewVisibility(PERSONS[i], if (hasTeacher) View.VISIBLE else View.GONE)
             rv.setViewVisibility(TEACHERS[i], if (hasTeacher) View.VISIBLE else View.GONE)
@@ -190,8 +190,8 @@ class WidgetRenderer(private val context: Context) {
             rv.setViewVisibility(R.id.w_empty, View.VISIBLE)
             rv.setTextViewText(R.id.w_empty_t, state.emptyTitle)
             rv.setTextViewText(R.id.w_empty_s, state.emptySub)
-            rv.setTextViewTextSize(R.id.w_empty_t, TypedValue.COMPLEX_UNIT_SP, sp(WidgetTokens.META))
-            rv.setTextViewTextSize(R.id.w_empty_s, TypedValue.COMPLEX_UNIT_SP, sp(WidgetTokens.FOOTER))
+        rv.setTextViewTextSize(R.id.w_empty_t, TypedValue.COMPLEX_UNIT_SP, sp(WidgetTokens.META * m.fonts.course))
+        rv.setTextViewTextSize(R.id.w_empty_s, TypedValue.COMPLEX_UNIT_SP, sp(WidgetTokens.FOOTER * m.fonts.place))
             rv.setTextColor(R.id.w_empty_t, palette.text)
             rv.setTextColor(R.id.w_empty_s, palette.textVariant)
         } else {

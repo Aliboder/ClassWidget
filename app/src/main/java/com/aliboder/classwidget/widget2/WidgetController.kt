@@ -15,6 +15,7 @@ import com.aliboder.classwidget.design.WidgetPalette
 import com.aliboder.classwidget.widget2.model.WidgetBuilder
 import com.aliboder.classwidget.widget2.model.WidgetState
 import com.aliboder.classwidget.widget2.render.WidgetRenderer
+import com.aliboder.classwidget.widget2.spec.FontPercents
 import com.aliboder.classwidget.widget2.spec.SizeOverrides
 import com.aliboder.classwidget.widget2.spec.WidgetMetrics
 import com.aliboder.classwidget.widget2.spec.WidgetTokens
@@ -96,8 +97,21 @@ class WidgetController(context: Context) {
         heightDp = heightDp,
         tokens = WidgetTokens,
         textScale = textScale,
-        overrides = SizeOverrides(style.sizeOverrideW, style.sizeOverrideH, style.fontPercent)
+        overrides = SizeOverrides(
+            widthDp = style.sizeOverrideW,
+            heightDp = style.sizeOverrideH,
+            fonts = fontPercents(style)
+        )
     )
+
+    /** 统一模式：五项都取 fontPercent；精细模式：各自独立。 */
+    private fun fontPercents(style: Style): FontPercents =
+        if (style.fontFine) {
+            FontPercents(style.fontCourse, style.fontTime, style.fontPlace, style.fontTeacher, style.fontTag)
+        } else {
+            FontPercents(style.fontPercent, style.fontPercent, style.fontPercent,
+                style.fontPercent, style.fontPercent)
+        }
 
     /**
      * 桌面 options → 渲染基准尺寸（先不看手动校准：校准由 [WidgetMetrics] 统一应用）。

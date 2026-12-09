@@ -25,9 +25,9 @@ object WidgetTokens {
     val MIN_SCALE = 0.5f
     val MAX_SCALE = 4f
 
-    /** 编辑器字号百分比（Style.fontPercent）允许区间。 */
-    val MIN_FONT_PERCENT = 80
-    val MAX_FONT_PERCENT = 130
+    /** 编辑器字号百分比允许区间（统一/精细共用；卡高固定，所以上限压到 120%）。 */
+    val MIN_FONT_PERCENT = 85
+    val MAX_FONT_PERCENT = 120
     val FONT_PERCENT_BASE = 100f
 
     /** 系统字体缩放（scaledDensity / density）允许区间。 */

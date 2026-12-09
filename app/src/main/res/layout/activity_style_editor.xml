@@ -122,6 +122,40 @@
                         android:textSize="12sp" />
                 </LinearLayout>
             </LinearLayout>
+            <!-- 字号：统一 / 精细 -->
+            <LinearLayout style="@style/StyleSection">
+                <TextView style="@style/StyleSectionTitle" android:text="@string/se_sec_font" />
+                <LinearLayout android:id="@+id/se_font_mode" style="@style/StyleSegmentBar" />
+                <LinearLayout
+                    android:id="@+id/se_font_uni"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <SeekBar
+                        android:id="@+id/se_font_bar"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:max="35" />
+
+                    <TextView
+                        android:id="@+id/se_font_val"
+                        android:layout_width="44dp"
+                        android:layout_height="wrap_content"
+                        android:gravity="end"
+                        android:textColor="@color/cw_on_surface_variant"
+                        android:textSize="12sp" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/se_font_fine"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical" />
+            </LinearLayout>
         </LinearLayout>
     </ScrollView>
 
