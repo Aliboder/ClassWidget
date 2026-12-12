@@ -14,7 +14,8 @@ import org.junit.Test
  *   ② 行数预算不越界（整卡 floor，绝不拉伸），且必须把段头 / 现在标线 / 段前留白算进去；
  *   ③ 系统字体放大后行数只能变少或不变；
  *   ④ 手动校准宽度是缩放基准；
- *   ⑤ 行数预算不能混入防裁余量（否则临界高度少算一张）。
+ *   ⑤ 行数预算不能混入防裁余量（否则临界高度少算一张）；
+ *   ⑥ 页面留白上下 != 左右（小程序上下各 4dp、左右 16dp），预算必须分开扣。
  */
 class WidgetMetricsTest {
 
@@ -73,7 +74,7 @@ class WidgetMetricsTest {
                     if (m.rows == 0) continue
                     val gaps = if (m.rows > 1) (m.rows - 1) * m.gapDp else 0f
                     val used = m.rows * m.cardHeightDp + gaps + m.headerHeightDp +
-                        m.cardsPadTopDp + m.nowHeightDp + 2f * m.padDp
+                        m.cardsPadTopDp + m.nowHeightDp + m.padTopDp + m.padBottomDp
                     assertTrue(
                         "w=" + w + " h=" + h + " now=" + showNow + " rows=" + m.rows + " used=" + used + " 超过高度",
                         used <= h + 1e-2f
@@ -118,7 +119,7 @@ class WidgetMetricsTest {
     fun `行数预算不混入防裁余量`() {
         for (n in 1..4) {
             val m = metrics(340, 800)
-            val needed = 2f * m.padDp + m.headerHeightDp + m.cardsPadTopDp + m.nowHeightDp +
+            val needed = m.padTopDp + m.padBottomDp + m.headerHeightDp + m.cardsPadTopDp + m.nowHeightDp +
                 n * m.cardHeightDp + (n - 1) * m.gapDp
             val exact = Math.ceil(needed.toDouble()).toInt() + 1
             assertEquals("刚好够 " + n + " 张时必须给 " + n + " 张", n, metrics(340, exact).rows)

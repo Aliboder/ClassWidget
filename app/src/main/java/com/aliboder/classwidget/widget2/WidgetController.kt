@@ -120,8 +120,11 @@ class WidgetController(context: Context) {
     }
 
     /**
-     * 实测卡高：上下内距 + 课名行 + 行距 + 地点/教师行，再与设计卡高取大者。
-     * 纯测量，不改变比例；只在「字真的放不下」时才把卡撑高。
+     * 实测卡高：上下内距 + 课名行 + 行距 + 地点/教师行，与时间列取高者。
+     *
+     * ⚠️ 返回值就是卡片的**实际高度**（布局里卡片是 wrap_content，没有 minHeight）。
+     *    以前这里还跟设计卡高 CARD_H 取大者，卡片改成「跟着内容长」以后那个下限就变成了
+     *    **高估**——行数预算按 56dp 算，实际卡片只有 45dp，结果组件底部空出一大截（7.30 手机上的问题）。
      */
     private fun measuredCardHeight(scale: Float, textScale: Float, style: Style): Float {
         val dm = app.resources.displayMetrics
@@ -137,8 +140,10 @@ class WidgetController(context: Context) {
             percent.coerceIn(WidgetTokens.MIN_FONT_PERCENT, WidgetTokens.MAX_FONT_PERCENT).toFloat() /
                 WidgetTokens.FONT_PERCENT_BASE
         // 内容列：课名行（与标签取高者）+ 行距 + 地点行
+        // 标签是 wrap_content + 2dp 上下内距（不再固定 19dp；与渲染器里的 PILL_PAD_V 一致）
+        val tagPad = 2f * 2f * scale * textScale
         val titleLine = lineHeightDp(WidgetTokens.CARD_TITLE * scale * factor(fp.course))
-        val tagBox = WidgetTokens.TAG_H * scale * textScale * factor(fp.tag)
+        val tagBox = lineHeightDp(WidgetTokens.TAG_TEXT * scale * factor(fp.tag)) + tagPad
         val metaLine = maxOf(
             lineHeightDp(WidgetTokens.CARD_META * scale * factor(fp.place)),
             lineHeightDp(WidgetTokens.CARD_META * scale * factor(fp.teacher)),
@@ -146,13 +151,12 @@ class WidgetController(context: Context) {
         )
         val contentCol = maxOf(titleLine, tagBox) +
             WidgetTokens.CARD_CONTENT_GAP * scale * textScale + metaLine
-        // 时间列：两个胶囊 + 虚线（胶囊高度同样跟字号放大）
-        val pillH = WidgetTokens.PILL_H * scale * textScale * factor(fp.time)
-        val timeCol = pillH * 2f +
+        // 时间列：两个胶囊（文字撑高 + 2dp 上下内距）+ 虚线
+        val pillLine = lineHeightDp(WidgetTokens.PILL_TEXT * scale * factor(fp.time)) + tagPad
+        val timeCol = pillLine * 2f +
             (WidgetTokens.DASH_H + WidgetTokens.DASH_MARGIN * 2f) * scale * textScale
         val inner = maxOf(contentCol, timeCol)
-        val content = WidgetTokens.CARD_PAD_V * scale * textScale * 2f + inner
-        return maxOf(WidgetTokens.CARD_H * scale * textScale, content + 0.5f)
+        return WidgetTokens.CARD_PAD_V * scale * textScale * 2f + inner + 0.5f
     }
 
     /** 统一模式：五项都取 fontPercent；精细模式：各自独立。 */

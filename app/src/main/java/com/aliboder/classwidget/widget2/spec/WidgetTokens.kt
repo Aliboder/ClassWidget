@@ -45,7 +45,14 @@ object WidgetTokens {
 
     // ---------- 页面 ----------
     /** 页面左右边距：--sp-4 = 32rpx。 */
+    /**
+     * 左右内距：小程序 `.cards / .timeline` 的 `--sp-4` = 32rpx = 16dp。
+     * 上下**不是**同一个值：小程序顶部只有 `--sp-1` = 8rpx = 4dp，底部为 0。
+     * （2026-12-12 用户反馈「手机上下边距变宽」——就是因为上下也用了 16dp。）
+     */
     val PAGE_PAD = 16f
+    val PAGE_PAD_TOP = 4f
+    val PAGE_PAD_BOTTOM = 4f
     /** 段头 → 首卡：.cards 的 padding-top --sp-2 = 16rpx。 */
     val CARDS_PAD_TOP = 8f
     /** 卡片之间：.cardx 的 margin-bottom --sp-2 = 16rpx。 */

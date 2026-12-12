@@ -59,7 +59,12 @@ class WidgetRenderer(private val context: Context) {
         rv.setImageViewResource(R.id.w_bg, Drawables.rootRound(context, style.rootRadiusDp()))
         rv.setInt(R.id.w_bg, "setColorFilter", palette.rootBg)
         rv.setFloat(R.id.w_bg, "setAlpha", style.alpha.coerceIn(0, 100).toFloat() / WidgetTokens.ALPHA_PERCENT_BASE)
-        rv.setViewPadding(R.id.w_body, px(metrics.padDp), px(metrics.padDp), px(metrics.padDp), px(metrics.padDp))
+        // 上下留白与左右不同：小程序顶部只有 4dp、底部 4dp（左右 16dp）
+        rv.setViewPadding(
+            R.id.w_body,
+            px(metrics.padDp), px(metrics.padTopDp),
+            px(metrics.padDp), px(metrics.padBottomDp)
+        )
 
         // ---------------- 段头：日期 | 周几 ……… 第N周 ----------------
         val todayColor = if (state.isToday) palette.primary else palette.text

@@ -58,6 +58,10 @@ object WidgetMetrics {
         val textScale: Float,
         /** 页面左右留白（dp） */
         val padDp: Float,
+        /** 页面顶部留白（dp，只有左右留白的 1/4：小程序 --sp-1） */
+        val padTopDp: Float,
+        /** 页面底部留白（dp） */
+        val padBottomDp: Float,
         /** 段头高度（dp） */
         val headerHeightDp: Float,
         /** 「现在」标线高度（dp，含底部留白）；不显示时为 0 */
@@ -113,6 +117,8 @@ object WidgetMetrics {
         val fontRatio = textScale.coerceIn(tokens.MIN_TEXT_SCALE, tokens.MAX_TEXT_SCALE)
 
         val pad = tokens.PAGE_PAD * scale
+        val padTop = tokens.PAGE_PAD_TOP * scale
+        val padBottom = tokens.PAGE_PAD_BOTTOM * scale
         val gap = tokens.CARD_GAP * scale
         val cardsTop = tokens.CARDS_PAD_TOP * scale
         val header = tokens.HEAD_DATE * tokens.HEAD_LINE * scale * fontRatio
@@ -120,7 +126,7 @@ object WidgetMetrics {
         val cardH = if (overrides.cardHeightDp > 0f) overrides.cardHeightDp
         else tokens.CARD_H * scale * fontRatio
 
-        val content = (safeH.toFloat() - pad * 2f - header - cardsTop - nowH).coerceAtLeast(0f)
+        val content = (safeH.toFloat() - padTop - padBottom - header - cardsTop - nowH).coerceAtLeast(0f)
         val dayHeader = tokens.HEAD_DATE * tokens.HEAD_LINE * scale * fontRatio + cardsTop
         val rows = if (content < cardH) 0 else {
             (((content + gap) / (cardH + gap)).toInt()).coerceIn(0, tokens.MAX_ROWS)
@@ -132,6 +138,8 @@ object WidgetMetrics {
             scale = scale,
             textScale = fontRatio,
             padDp = pad,
+            padTopDp = padTop,
+            padBottomDp = padBottom,
             headerHeightDp = header,
             nowHeightDp = nowH,
             cardsPadTopDp = cardsTop,
