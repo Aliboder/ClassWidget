@@ -57,6 +57,10 @@ data class WidgetState(
         /** 状态标文案：进行 / 结束；空串 = 不显示 */
         val statusLabel: String,
         /** 来源标文案：课程 / 考试 / 日程 */
-        val sourceLabel: String
+        val sourceLabel: String,
+        /** 跨天时的段头文案（「12月9日 | 周三」）；空串 = 这张卡沿用上方的段头 */
+        val dayLabel: String = "",
+        /** 跨天段头右侧的「第 N 周」（与当天所属周一致，不是列表首日） */
+        val dayWeek: String = ""
     )
 }

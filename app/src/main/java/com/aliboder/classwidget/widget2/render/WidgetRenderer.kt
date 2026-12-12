@@ -166,6 +166,25 @@ class WidgetRenderer(private val context: Context) {
         }
         rv.setViewVisibility(card, View.VISIBLE)
 
+        // 跨天段头（只有换天后的第一张卡带）：形态与顶部段头一致 .sec-hd
+        val hasDayHead = row.dayLabel.isNotEmpty()
+        rv.setViewVisibility(DAY_HEAD[i], if (hasDayHead) View.VISIBLE else View.GONE)
+        if (hasDayHead) {
+            rv.setTextViewText(DAY[i], row.dayLabel)
+            rv.setTextViewTextSize(DAY[i], TypedValue.COMPLEX_UNIT_SP, sp(WidgetTokens.HEAD_DATE))
+            rv.setTextColor(DAY[i], palette.text)
+            rv.setViewPadding(DAY_HEAD[i], 0, 0, 0, px(dp(WidgetTokens.CARDS_PAD_TOP)))
+
+            val hasWeek = row.dayWeek.isNotEmpty()
+            rv.setViewVisibility(DAY_WEEK[i], if (hasWeek) View.VISIBLE else View.GONE)
+            if (hasWeek) {
+                rv.setTextViewText(DAY_WEEK[i], row.dayWeek)
+                rv.setTextViewTextSize(DAY_WEEK[i], TypedValue.COMPLEX_UNIT_SP, sp(WidgetTokens.HEAD_WEEK))
+                rv.setTextColor(DAY_WEEK[i], palette.textVariant)
+                rv.setViewLayoutMargin(DAY_WEEK[i], EDGE_RIGHT, dp(WidgetTokens.HEAD_WEEK_MARGIN), TypedValue.COMPLEX_UNIT_DIP)
+            }
+        }
+
         // 卡高与卡片间距：高度只由 s 与系统字体缩放决定，绝不拉伸
         rv.setViewLayoutHeight(card, metrics.cardRenderHeightDp, TypedValue.COMPLEX_UNIT_DIP)
         rv.setViewLayoutMargin(card, EDGE_BOTTOM, dp(WidgetTokens.CARD_GAP), TypedValue.COMPLEX_UNIT_DIP)
@@ -357,6 +376,9 @@ class WidgetRenderer(private val context: Context) {
         const val EDGE_BOTTOM = 3
 
         val CARDS = intArrayOf(R.id.w_row1, R.id.w_row2, R.id.w_row3, R.id.w_row4, R.id.w_row5, R.id.w_row6)
+        val DAY_HEAD = intArrayOf(R.id.w_dayhead1, R.id.w_dayhead2, R.id.w_dayhead3, R.id.w_dayhead4, R.id.w_dayhead5, R.id.w_dayhead6)
+        val DAY = intArrayOf(R.id.w_day1, R.id.w_day2, R.id.w_day3, R.id.w_day4, R.id.w_day5, R.id.w_day6)
+        val DAY_WEEK = intArrayOf(R.id.w_dayweek1, R.id.w_dayweek2, R.id.w_dayweek3, R.id.w_dayweek4, R.id.w_dayweek5, R.id.w_dayweek6)
         val CARD_BG = intArrayOf(R.id.w_cardbg1, R.id.w_cardbg2, R.id.w_cardbg3, R.id.w_cardbg4, R.id.w_cardbg5, R.id.w_cardbg6)
         val FILL = intArrayOf(R.id.w_fill1, R.id.w_fill2, R.id.w_fill3, R.id.w_fill4, R.id.w_fill5, R.id.w_fill6)
         val TCOL = intArrayOf(R.id.w_tcol1, R.id.w_tcol2, R.id.w_tcol3, R.id.w_tcol4, R.id.w_tcol5, R.id.w_tcol6)

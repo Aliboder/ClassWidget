@@ -13,10 +13,10 @@ import com.aliboder.classwidget.widget2.spec.WidgetMetrics
  * (sessions, now, metrics, style) → [WidgetState] 的**纯函数**（无 android.*）。
  *
  * 口径（2026-12-12 用户定稿「时间线视图的等比例放缩」）：
- *   · 组件只画**一个日期段** —— 今天，或今天没有剩余课程时接到下一天（开「未来课程」时）；
- *   · 段内卡片 = 该天「还没结束」的课（更早的已经滚出视野，和把时间线向下滚是同一个观感）；
- *   · 今天有剩余课程时必画「现在」标线，倒计时胶囊就挂在标线上（与小程序同一个位置）；
- *   · 行数严格由 metrics.rows 截断，放不下就少画一张，绝不拉伸。
+ *   · 组件画的是时间线的一段：**从今天（或下一天）开始，按剩余高度往下接**；
+ *   · 同一天内不画段头（顶部那行就是它的段头）；跨到另一天时补一个段头（与小程序 .sec-hd 同款）；
+ *   · 今天有剩余课程时必画「现在」标线，倒计时胶囊挂在标线上；
+ *   · 高度是唯一预算：一张整卡 = cardHeight，跨天再 + dayHeaderHeight，放不下就停，绝不拉伸。
  */
 object WidgetBuilder {
 
@@ -29,7 +29,7 @@ object WidgetBuilder {
         val todayFinished: Boolean
     )
 
-    /** 选段：今天还有课就是今天；否则（且开了「未来课程」）往后找第一个有课的日子。 */
+    /** 选首段：今天还有课就是今天；否则（且开了「未来课程」）往后找第一个有课的日子。 */
     fun pickDay(sessions: List<Session>, now: Long, followNext: Boolean): Day {
         val todayStart = Dates.startOfDay(now)
         val todayEnd = todayStart + Dates.DAY_MS
@@ -37,14 +37,8 @@ object WidgetBuilder {
         val remaining = today.filter { it.end > now }
         if (remaining.isNotEmpty()) return Day(todayStart, remaining, true, false)
         if (followNext) {
-            var i = 1
-            while (i <= 60) {
-                val from = todayStart + i * Dates.DAY_MS
-                val to = from + Dates.DAY_MS
-                val day = sessions.filter { it.start >= from && it.start < to }.sortedBy { it.start }
-                if (day.isNotEmpty()) return Day(from, day, false, today.isNotEmpty())
-                i++
-            }
+            val next = nextDayWithSessions(sessions, todayStart)
+            if (next != null) return Day(next, daySessions(sessions, next), false, today.isNotEmpty())
         }
         return Day(todayStart, emptyList(), true, today.isNotEmpty())
     }
@@ -57,7 +51,44 @@ object WidgetBuilder {
         semester: Semester = Semester(),
         day: Day = pickDay(sessions, now, style.upcoming)
     ): WidgetState {
-        val rows = day.cards.take(metrics.rows).map { rowOf(it, now) }
+        val rows = ArrayList<WidgetState.Row>(metrics.rows)
+        var used = 0f
+        var firstDay = true
+        var current: Day? = day
+        var guard = 0
+
+        while (current != null && guard < 30) {
+            val cards = current.cards.filter { it.end > now }.sortedBy { it.start }
+            if (cards.isNotEmpty()) {
+                // 换天：段头只挂在当天第一张卡上，且段头自己吃掉「上一张卡的间距」
+                val header = if (firstDay) "" else dayLabelOf(current.start)
+                val firstCost = if (firstDay) 0f else metrics.dayHeaderHeightDp
+                if (used + firstCost + metrics.cardHeightDp > metrics.contentHeightDp + 0.01f) break
+                used += firstCost + metrics.cardHeightDp
+                rows.add(
+                    rowOf(
+                        s = cards[0],
+                        now = now,
+                        dayLabel = header,
+                        dayWeek = if (firstDay) "" else weekTextOf(semester, current.start)
+                    )
+                )
+                for (s in cards.drop(1)) {
+                    if (used + metrics.gapDp + metrics.cardHeightDp > metrics.contentHeightDp + 0.01f) break
+                    used += metrics.gapDp + metrics.cardHeightDp
+                    rows.add(rowOf(s, now, dayLabel = "", dayWeek = ""))
+                }
+                firstDay = false
+                // 当天都没画完就没有「以后」了
+                if (rows.size < cards.size) break
+            }
+            if (!style.upcoming) break
+            current = nextDayWithSessions(sessions, current.start)?.let {
+                Day(it, daySessions(sessions, it), false, false)
+            }
+            guard++
+        }
+
         val emptyText = when {
             sessions.isEmpty() -> "还没有导入课表，点开 App 导入"
             rows.isNotEmpty() -> ""
@@ -77,6 +108,21 @@ object WidgetBuilder {
             metrics = metrics
         )
     }
+
+    /** 某天（含）之后第一个有课的日子（最多往后找 60 天） */
+    private fun nextDayWithSessions(sessions: List<Session>, afterDayStart: Long): Long? {
+        var i = 1
+        while (i <= 60) {
+            val from = afterDayStart + i * Dates.DAY_MS
+            val to = from + Dates.DAY_MS
+            if (sessions.any { it.start >= from && it.start < to }) return from
+            i++
+        }
+        return null
+    }
+
+    private fun daySessions(sessions: List<Session>, dayStart: Long): List<Session> =
+        sessions.filter { it.start >= dayStart && it.start < dayStart + Dates.DAY_MS }.sortedBy { it.start }
 
     /**
      * 现在标线：倒计时口径与小程序一致
@@ -103,7 +149,7 @@ object WidgetBuilder {
         return WidgetState.NowLine(hint = hint, ending = ending, timeText = "现在 " + Dates.format(now, "HH:mm"))
     }
 
-    private fun rowOf(s: Session, now: Long): WidgetState.Row {
+    private fun rowOf(s: Session, now: Long, dayLabel: String, dayWeek: String): WidgetState.Row {
         val live = s.isLive(now)
         val past = s.isOver(now)
         val livePct = if (live && s.end > s.start) {
@@ -126,7 +172,9 @@ object WidgetBuilder {
                 past -> "结束"
                 else -> ""
             },
-            sourceLabel = s.kind.label
+            sourceLabel = s.kind.label,
+            dayLabel = dayLabel,
+            dayWeek = dayWeek
         )
     }
 
@@ -146,6 +194,10 @@ object WidgetBuilder {
             null
         }
     }
+
+    /** 「12月9日 | 周三」（与 .sec-hd 的「日期 | 周几」同一形态） */
+    private fun dayLabelOf(millis: Long): String =
+        Dates.format(millis, "M月d日") + " | " + Dates.format(millis, "EEE")
 
     private fun weekTextOf(semester: Semester, dayStart: Long): String {
         val week = semester.weekOf(dayStart)

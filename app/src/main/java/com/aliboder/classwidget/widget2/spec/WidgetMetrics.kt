@@ -67,7 +67,11 @@ object WidgetMetrics {
         val cardRadiusDp: Float,
         /** 卡片可用宽度（dp） */
         val cardWidthDp: Float,
-        /** 能放下的整卡张数 */
+        /** 卡片堆的可用高度（已扣页面留白 / 段头 / 现在标线 / 段前留白） */
+        val contentHeightDp: Float,
+        /** 跨天段头的额外开销（段头行高 + 它到首卡的留白） */
+        val dayHeaderHeightDp: Float,
+        /** 能放下的整卡张数（不含跨天段头） */
         val rows: Int,
         /** 是否显示「现在」标线 */
         val showNow: Boolean,
@@ -108,9 +112,10 @@ object WidgetMetrics {
         val nowH = if (showNow) (tokens.NOW_H + tokens.NOW_PAD_BOTTOM) * scale * fontRatio else 0f
         val cardH = tokens.CARD_H * scale * fontRatio
 
-        val available = safeH.toFloat() - pad * 2f - header - cardsTop - nowH
-        val rows = if (available < cardH) 0 else {
-            (((available + gap) / (cardH + gap)).toInt()).coerceIn(0, tokens.MAX_ROWS)
+        val content = (safeH.toFloat() - pad * 2f - header - cardsTop - nowH).coerceAtLeast(0f)
+        val dayHeader = tokens.HEAD_DATE * tokens.HEAD_LINE * scale * fontRatio + cardsTop
+        val rows = if (content < cardH) 0 else {
+            (((content + gap) / (cardH + gap)).toInt()).coerceIn(0, tokens.MAX_ROWS)
         }
 
         return Metrics(
@@ -127,6 +132,8 @@ object WidgetMetrics {
             cardRenderHeightDp = cardH + tokens.CARD_HEIGHT_EPSILON,
             cardRadiusDp = tokens.CARD_RADIUS * scale,
             cardWidthDp = (safeW - pad * 2f).coerceAtLeast(0f),
+            contentHeightDp = content,
+            dayHeaderHeightDp = dayHeader,
             rows = rows,
             showNow = showNow,
             fonts = fonts

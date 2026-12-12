@@ -152,6 +152,51 @@ class WidgetBuilderTest {
     }
 
     @Test
+    fun `开启未来课程后能连续接多天并补段头`() {
+        val sessions = listOf(
+            TestFixtures.session("今天一", 14, 0, 15, 40),
+            TestFixtures.session("今天二", 16, 0, 17, 40),
+            TestFixtures.session("明天一", 8, 0, 9, 40, dayOffset = 1),
+            TestFixtures.session("明天二", 10, 0, 11, 40, dayOffset = 1),
+            TestFixtures.session("后天一", 8, 0, 9, 40, dayOffset = 2),
+            TestFixtures.session("后天二", 10, 0, 11, 40, dayOffset = 2)
+        )
+        val state = build(
+            TestFixtures.at(0, 13, 0),
+            sessions,
+            height = 420,
+            style = Style(upcoming = true),
+            semester = Semester("2026-12-01", 20)
+        )
+        assertTrue("应跨越多天，实际 " + state.rows.size + " 张", state.rows.size >= 4)
+        // 同一天的第一张之外不重复段头
+        assertEquals("", state.rows[0].dayLabel)
+        assertEquals("", state.rows[1].dayLabel)
+        assertTrue("换天要有段头", state.rows[2].dayLabel.isNotEmpty())
+        assertTrue("段头形如 12月13日 | 周日", state.rows[2].dayLabel.contains("|"))
+        assertEquals("第2周", state.rows[2].dayWeek)
+        assertEquals("12月8日", state.dateText)
+        assertTrue("今天还有课，现在标线仍在", state.now != null)
+    }
+
+    @Test
+    fun `高度只够一天时不会为了跨天挤掉今天的卡`() {
+        val sessions = listOf(
+            TestFixtures.session("今天一", 14, 0, 15, 40),
+            TestFixtures.session("今天二", 16, 0, 17, 40),
+            TestFixtures.session("明天一", 8, 0, 9, 40, dayOffset = 1)
+        )
+        val state = build(
+            TestFixtures.at(0, 13, 0),
+            sessions,
+            height = 152,
+            style = Style(upcoming = true)
+        )
+        assertTrue("矮组件里今天的卡优先", state.rows.all { !it.title.startsWith("明天") })
+        assertTrue(state.rows.isNotEmpty())
+    }
+
+    @Test
     fun `段头显示第几周今天课上完进空态`() {
         val done = TestFixtures.session("早课", 8, 0, 9, 0)
         val state = build(
