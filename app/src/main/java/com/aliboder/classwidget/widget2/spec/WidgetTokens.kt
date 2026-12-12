@@ -1,31 +1,33 @@
 package com.aliboder.classwidget.widget2.spec
 
 /**
- * 组件设计令牌（单位：dp / sp 基准）—— widget2 内所有尺寸的**唯一来源**。
+ * 组件设计令牌 —— **唯一基准是小程序时间线视图的 wxss**。
  *
- * 口径（2026-12-08 定稿，不要改回分档）：
- *   · 只有一个自由度 s：s = 组件宽 / 375；
- *   · 高度不参与缩放，只决定「放得下几张整卡」；
- *   · 所有尺寸 = 本表数值 × s × 系统字体缩放（带文字的盒子必须乘 scaledDensity，否则字放大后会被裁）。
+ * 口径（2026-12-12 用户定稿：「时间线视图的等比例放缩」）：
+ *   · 组件 = 小程序 `components/views/timeline` 的等比缩放，只有一个自由度 s = 组件宽 / 375；
+ *   · 本表数值 = 小程序 rpx 值 ÷ 2（750rpx 宽屏 = 375dp），单位 dp；
+ *   · 实际下发 = 本表数值 × s（文字再交给 SP 让系统字体缩放接管）。
+ *
+ * ⛔ 改任何一个数字，先回去看小程序对应的 wxss 行；注释里标了出处。
  * ⛔ 其它文件不许再写裸的 dp 数字：字号、内距、胶囊、圆角、色条、图标全部从这里取。
  */
 object WidgetTokens {
 
-    /** 小程序设计基准宽（750rpx 宽屏 → 375dp）。 */
+    /** 小程序设计基准宽（750rpx → 375dp）。 */
     val BASE_WIDTH_DP = 375f
 
-    /** 桌面没有上报尺寸时的兜底（与旧实现一致）。 */
+    /** 桌面没有上报尺寸时的兜底。 */
     val DEFAULT_WIDTH_DP = 340
     val DEFAULT_HEIGHT_DP = 190
 
     /** 布局里预置的课程卡数量上限。 */
     val MAX_ROWS = 6
 
-    /** s 的允许区间（连续缩放，禁止分档）。 */
-    val MIN_SCALE = 0.5f
+    /** s 的允许区间。 */
+    val MIN_SCALE = 0.25f
     val MAX_SCALE = 4f
 
-    /** 编辑器字号百分比允许区间（统一/精细共用；卡高固定，所以上限压到 120%）。 */
+    /** 编辑器字号百分比允许区间（只作用于字号）。 */
     val MIN_FONT_PERCENT = 85
     val MAX_FONT_PERCENT = 120
     val FONT_PERCENT_BASE = 100f
@@ -34,73 +36,128 @@ object WidgetTokens {
     val MIN_TEXT_SCALE = 0.85f
     val MAX_TEXT_SCALE = 1.6f
 
-    /** 百分比 → 0..1 的换算基准。 */
     val ALPHA_PERCENT_BASE = 100f
 
-    // ---- 外留白 ----
-    val OUTER_PAD = 12f
-    val BODY_PAD_TOP = 10f
-    val BODY_TOP_RATIO = BODY_PAD_TOP / OUTER_PAD
-    val MIN_OUTER_PAD = 6f
-    val MAX_OUTER_PAD = 24f
-
-    // ---- 段头（日期 / 周几 / 倒计时）----
-    val HEADER_DATE = 15f
-    val HEADER_WEEK = 11.5f
-    val HEADER_COUNT = 10f
-    val HEADER_GAP = 4f
-    /** 段头一行除文字外的行高冗余（旧实现里的 +5dp）。 */
-    val HEADER_SLACK = 5f
-    /** 紧凑档：段头 × 0.65、外留白 × 0.7。 */
-    val HEADER_COMPACT_SCALE = 0.65f
-    val PAD_COMPACT_SCALE = 0.7f
-    val MIN_HEADER = 18f
-    val MAX_HEADER = 52f
-    /** 少于这么多张整卡时，尝试紧凑档。 */
-    val COMPACT_TRIGGER_ROWS = 2
-
-    // ---- 课程卡 ----
-    val CARD_PAD_V = 5f
-    val CARD_PAD_R = 9f
-    val CARD_TIME_W = 60f
-    val CARD_RADIUS = 10f
+    // ---------- 页面 ----------
+    /** 页面左右边距：--sp-4 = 32rpx。 */
+    val PAGE_PAD = 16f
+    /** 段头 → 首卡：.cards 的 padding-top --sp-2 = 16rpx。 */
+    val CARDS_PAD_TOP = 8f
+    /** 卡片之间：.cardx 的 margin-bottom --sp-2 = 16rpx。 */
     val CARD_GAP = 8f
-    /** 设计卡高（106rpx = 53dp）；行数预算按它算，绝不拉伸。 */
-    val CARD_MIN_H = 53f
-    /** 渲染卡高时 +1dp 的防裁余量；⚠️ 不计入行数预算，否则临界高度会少算一张。 */
+
+    // ---------- 段头（.sec-hd） ----------
+    /** 日期：--fs-headline 34rpx。 */
+    val HEAD_DATE = 17f
+    /** 竖线：--fs-label 26rpx。 */
+    val HEAD_SEP = 13f
+    /** 周几：--fs-body 30rpx。 */
+    val HEAD_WEEKDAY = 15f
+    /** 第 N 周：25.5rpx（--fs-body × 0.85）。 */
+    val HEAD_WEEK = 12.75f
+    /** 段头行高：--lh-headline 1.35。 */
+    val HEAD_LINE = 1.35f
+    /** 日期 / 竖线 / 周几 之间：--sp-1 = 8rpx。 */
+    val HEAD_GAP = 4f
+    /** 周次右边距：8rpx（字形右侧留白矫正）。 */
+    val HEAD_WEEK_MARGIN = 4f
+
+    // ---------- 现在标线（.now） ----------
+    /** 行高 = 倒计时胶囊高 36rpx。 */
+    val NOW_H = 18f
+    val NOW_DOT = 7f
+    val NOW_RAIL = 1.5f
+    /** 元素之间 gap：14rpx。 */
+    val NOW_GAP = 7f
+    /** 胶囊左右内边距：14rpx。 */
+    val NOW_HINT_PAD = 7f
+    /** 标线文字：--fs-caption 22rpx。 */
+    val NOW_TEXT = 11f
+    /** 标线底部留白：--sp-2 = 16rpx。 */
+    val NOW_PAD_BOTTOM = 8f
+
+    // ---------- 课程卡（.card / .cardx） ----------
+    /** 设计卡高：内容 92.9rpx + 上下内边距 20rpx = 112.9rpx。 */
+    val CARD_H = 56.45f
+    /** 上下内边距：10rpx。 */
+    val CARD_PAD_V = 5f
+    /** 右内边距：18rpx。 */
+    val CARD_PAD_R = 9f
+    /** 卡片圆角：--r-3 = 24rpx。 */
+    val CARD_RADIUS = 12f
+    /** 渲染卡高 +1dp 防裁余量（不进行数预算）。 */
     val CARD_HEIGHT_EPSILON = 1f
-    val MIN_CARD_GAP = 3f
-    val MAX_CARD_GAP = 14f
-    val CARD_ALPHA_DIM = 0.55f
-    /** RemoteViews.setViewLayoutMargin 的 bottom 边序号。 */
-    val MARGIN_EDGE_BOTTOM = 3
-
-    // ---- 左时间列 ----
-    val PILL_W = 56f
-    val PILL_START_H = 20f
-    val PILL_END_H = 18f
-    val PILL_RADIUS = 6f
-    val PILL_TEXT = 12f
-    val PILL_TEXT_END = 11f
-    val DASH_W = 1f
-    val DASH_H = 5f
-    val STRIP_W = 4f
-    /** 开始胶囊的课程色淡底比例。 */
-    val CHIP_TINT_ALPHA = 0.18f
-
-    // ---- 内容区 ----
-    val TITLE = 17f
-    val META = 11.5f
+    /** 课名行 → 地点行：10rpx。 */
+    val CARD_CONTENT_GAP = 5f
+    /** 课名：--fs-headline 34rpx。 */
+    val CARD_TITLE = 17f
+    /** 地点 / 教师：--fs-label 26rpx。 */
+    val CARD_META = 13f
+    /** 地点行最小高度：36rpx（无地点时也占位，卡高恒定）。 */
+    val CARD_META_MIN_H = 18f
+    /** 地点行元素间距：--sp-1 = 8rpx。 */
+    val CARD_META_GAP = 4f
+    /** 图标：26rpx。 */
     val ICON = 13f
-    val META_GAP = 2f
+    /** 图标与文字：6rpx。 */
+    val ICON_GAP = 3f
+    /** 课名与标签：--sp-2 = 16rpx。 */
+    val TITLE_TAG_GAP = 8f
+    /** 两个标签之间：8rpx。 */
+    val TAG_GAP = 4f
 
-    // ---- 标签 ----
+    // ---------- 左时间列（.card__tm / .tm-pill / .tm-dash） ----------
+    /** 时间列左距：14rpx。 */
+    val TCOL_LEFT = 7f
+    /** 时间列宽：78rpx。 */
+    val TCOL_W = 39f
+    /** 胶囊高：34rpx。 */
+    val PILL_H = 17f
+    /** 胶囊左右内边距：8rpx。 */
+    val PILL_PAD = 4f
+    /** 胶囊文字：--fs-caption 22rpx。 */
+    val PILL_TEXT = 11f
+    /** 竖直虚线：3rpx 宽 × 14rpx 长。 */
+    val DASH_W = 1.5f
+    val DASH_H = 7f
+    /** 虚线与上下胶囊：5rpx。 */
+    val DASH_MARGIN = 2.5f
+    /** 开始胶囊的课程色淡底比例（palette.fadeOf(col, 0.30)）。 */
+    val PILL_TINT_ALPHA = 0.30f
+    /** 进行中进度填充：palette.fadeOf(col, 0.38)。 */
+    val FILL_ALPHA = 0.38f
+
+    // ---------- 课程色条（.card__strip） ----------
+    /** 时间列右缘 → 色条：8rpx。 */
+    val STRIP_GAP_LEFT = 4f
+    /** 色条宽：12rpx。 */
+    val STRIP_W = 6f
+    /** 色条上下内缩：12rpx。 */
+    val STRIP_INSET = 6f
+    /** 色条 → 内容区：8rpx。 */
+    val STRIP_GAP_RIGHT = 4f
+    /** 色条圆角：6rpx（= 宽度一半，视觉是胶囊）。 */
+    val STRIP_RADIUS = 3f
+
+    // ---------- 标签（.tg） ----------
+    /** 标签高：38rpx。 */
     val TAG_H = 19f
+    /** 标签左右内边距：18rpx。 */
     val TAG_PAD_H = 9f
-    val TAG_TEXT = 10.5f
+    /** 标签文字：--fs-caption 22rpx。 */
+    val TAG_TEXT = 11f
 
-    // ---- 页脚（2026-12-08 起停用：腾出的高度全部给课程卡）----
-    val FOOTER = 10.5f
-    val FOOTER_GAP = 8f
-    val SHOW_FOOTER = false
+    // ---------- 卡面装饰 ----------
+    /** 顶部高光条左右内缩：20rpx。 */
+    val SHEEN_INSET = 10f
+    /** 玻璃细边 / 进行中描边宽度：1px → 1dp。 */
+    val EDGE_W = 1f
+    /** 已结束卡片：色条 35% / 时间胶囊 55%（.card--past）。 */
+    val PAST_STRIP_ALPHA = 0.35f
+    val PAST_PILL_ALPHA = 0.55f
+    /** 空态：上下内边距 --sp-2、左右 --sp-4（.empty）。 */
+    val EMPTY_TEXT = 11f
+    val EMPTY_PAD_V = 8f
+    val EMPTY_PAD_H = 16f
+    val EMPTY_LINE = 1.45f
 }

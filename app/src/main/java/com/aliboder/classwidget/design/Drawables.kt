@@ -4,9 +4,36 @@ import com.aliboder.classwidget.R
 
 /**
  * 圆角资源（RemoteViews 不能运行时改 shape 圆角，只能换预生成资源）。
- * 编辑器只给 4 档预设 → 这里保留 8 档台阶即可覆盖（旧版是 41 个）。
+ *
+ * 小程序里所有圆角都是 rpx（随屏宽缩放），组件里只能**量化到台阶**再取资源：
+ * 卡片 / 进度填充用 [radii] 六档（4~24dp），覆盖率最高的 s 区间（0.3~2.0）。
  */
 object Drawables {
+
+    /** 卡片圆角台阶（dp）——与 cw_glass/cw_ring/cw_solid/cw_fill_left 六套资源一一对应 */
+    val RADII = intArrayOf(4, 8, 12, 16, 20, 24)
+
+    private val GLASS_LIGHT = intArrayOf(
+        R.drawable.cw_glass_light_r4, R.drawable.cw_glass_light_r8, R.drawable.cw_glass_light_r12,
+        R.drawable.cw_glass_light_r16, R.drawable.cw_glass_light_r20, R.drawable.cw_glass_light_r24
+    )
+    private val GLASS_DARK = intArrayOf(
+        R.drawable.cw_glass_dark_r4, R.drawable.cw_glass_dark_r8, R.drawable.cw_glass_dark_r12,
+        R.drawable.cw_glass_dark_r16, R.drawable.cw_glass_dark_r20, R.drawable.cw_glass_dark_r24
+    )
+    private val RING = intArrayOf(
+        R.drawable.cw_ring_r4, R.drawable.cw_ring_r8, R.drawable.cw_ring_r12,
+        R.drawable.cw_ring_r16, R.drawable.cw_ring_r20, R.drawable.cw_ring_r24
+    )
+    private val SOLID = intArrayOf(
+        R.drawable.cw_solid_r4, R.drawable.cw_solid_r8, R.drawable.cw_solid_r12,
+        R.drawable.cw_solid_r16, R.drawable.cw_solid_r20, R.drawable.cw_solid_r24
+    )
+    private val FILL_LEFT = intArrayOf(
+        R.drawable.cw_fill_left_r4, R.drawable.cw_fill_left_r8, R.drawable.cw_fill_left_r12,
+        R.drawable.cw_fill_left_r16, R.drawable.cw_fill_left_r20, R.drawable.cw_fill_left_r24
+    )
+
     private val ROUND = intArrayOf(
         R.drawable.shape_round_0, R.drawable.shape_round_4, R.drawable.shape_round_8,
         R.drawable.shape_round_12, R.drawable.shape_round_16, R.drawable.shape_round_20,
@@ -14,15 +41,48 @@ object Drawables {
     )
     private val STEPS = intArrayOf(0, 4, 8, 12, 16, 20, 24, 32)
 
-    /** 任意 dp → 最近的台阶资源 */
+    /** 任意 dp → 最近的台阶资源（外框圆角等旧用途） */
     fun round(radiusDp: Int): Int {
         var best = 0
         for (i in STEPS.indices) if (Math.abs(STEPS[i] - radiusDp) < Math.abs(STEPS[best] - radiusDp)) best = i
         return ROUND[best]
     }
 
-    /** 台阶 dp（编辑器里显示用） */
-    fun roundDp(index: Int): Int = STEPS[index.coerceIn(0, STEPS.lastIndex)]
+    /** 任意 dp → 最近的卡片圆角台阶下标 */
+    fun radiusIndex(radiusDp: Float): Int {
+        var best = 0
+        for (i in RADII.indices) {
+            if (Math.abs(RADII[i] - radiusDp) < Math.abs(RADII[best] - radiusDp)) best = i
+        }
+        return best
+    }
+
+    /** 玻璃卡面（160deg 渐变 + 圆角），浅/深各一套 */
+    fun glass(index: Int, dark: Boolean): Int = (if (dark) GLASS_DARK else GLASS_LIGHT)[index.coerceIn(0, RADII.lastIndex)]
+
+    /** 1px 描边环（透明中心，运行时着色）：玻璃细边 / 进行中描边共用 */
+    fun ring(index: Int): Int = RING[index.coerceIn(0, RADII.lastIndex)]
+
+    /** 实心圆角块（考试卡面等着色） */
+    fun solid(index: Int): Int = SOLID[index.coerceIn(0, RADII.lastIndex)]
+
+    /** 只有左侧两个圆角的实心块（进行中进度填充） */
+    fun fillLeft(index: Int): Int = FILL_LEFT[index.coerceIn(0, RADII.lastIndex)]
+
+    /** 全圆角描边环（标签用） */
+    fun ringFull(): Int = R.drawable.cw_ring_full
+
+    /** 胶囊 / 圆点 / 细线（999dp 圆角，任意尺寸都是胶囊） */
+    fun solidRound(): Int = R.drawable.cw_solid_round
+
+    /** 卡片顶部高光条 */
+    fun sheen(dark: Boolean): Int = if (dark) R.drawable.cw_sheen_dark else R.drawable.cw_sheen_light
+
+    /** 标签玻璃底（与卡面同源） */
+    fun tagGlass(dark: Boolean): Int = if (dark) R.drawable.cw_tag_glass_dark else R.drawable.cw_tag_glass_light
+
+    /** 起止时间之间的竖直虚线 */
+    fun dash(dark: Boolean): Int = if (dark) R.drawable.cw_dash_dark else R.drawable.cw_dash_light
 
     fun dot(): Int = R.drawable.shape_dot
 

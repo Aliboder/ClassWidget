@@ -5,37 +5,39 @@ import com.aliboder.classwidget.widget2.spec.WidgetMetrics
 
 /**
  * 组件的「可渲染状态」：不可变纯数据，不含任何 android.* 类型。
- * 由 [WidgetBuilder] 算出来，交给 render.WidgetRenderer 照着填 —— 业务判断因此可以 JVM 单测。
+ *
+ * ⚠️ 结构照抄小程序时间线的**一个日期段**：
+ *   [段头] 12月8日 | 周二 ……… 第12周
+ *   [现在标线] ● ── [距下节课 38 分钟] 现在 7:51
+ *   [课程卡] × N
+ *  ——「等比例放缩」指的就是把这一段按 s 缩到桌面格子大小。
  */
 data class WidgetState(
     val dateText: String,
     val weekdayText: String,
-    /** 段头右侧静态文案（无倒计时时显示「第 N 周 · 今天 M 节」） */
-    val metaText: String,
-    /** 倒计时（由闹钟按时重算，不用 Chronometer） */
-    val countdown: Countdown?,
+    /** 「第 N 周」；空串 = 不显示 */
+    val weekText: String,
+    /** 这一段是不是今天（今天用主色高亮段头） */
+    val isToday: Boolean,
+    /** 现在标线；没课时为 null */
+    val now: NowLine?,
     val rows: List<Row>,
-    val emptyTitle: String,
-    val emptySub: String,
-    /** 尺寸/行数预算 —— 渲染器只按这里的值下发，不再自己算 */
+    val emptyText: String,
     val metrics: WidgetMetrics.Metrics
 ) {
     fun isEmpty(): Boolean = rows.isEmpty()
 
-    /**
-     * 倒计时文案。
-     * ⛔ 不要改回 Chronometer：它的 base 是 elapsedRealtime（开机计时），
-     *    手机重启后 base 归零 → 显示成「101:55:19」这种天文数字（实机已踩）。
-     */
-    data class Countdown(
-        val text: String,
-        val ongoing: Boolean
+    /** 「现在」标线：圆点 + 细线 + 倒计时胶囊 + 现在时刻（照 .now 的顺序） */
+    data class NowLine(
+        /** 胶囊文案：距下课 23 分钟 / 距下节课 38 分钟；空串 = 不显示胶囊 */
+        val hint: String,
+        /** 胶囊是否强调（倒计时阶段 = 700 字重） */
+        val ending: Boolean,
+        /** 「现在 7:51」 */
+        val timeText: String
     )
 
-    /**
-     * 一张课程卡：时间胶囊 + 课程色竖条 + 课名 + 来源/状态标 + 地点/教师。
-     * [barColor] 是课程色（来自 Session.color 或 CourseColors）；考试在渲染时改用调色板的 danger。
-     */
+    /** 一张课程卡：左时间列（开始/结束胶囊 + 虚线）+ 课程色条 + 内容区 + 右侧两个标签 */
     data class Row(
         val id: String,
         val startText: String,
@@ -44,11 +46,17 @@ data class WidgetState(
         val place: String,
         val teacher: String,
         val kind: Kind,
-        /** 状态标：进行 / 结束 / 空 */
-        val statusLabel: String,
+        /** 是否考试（整卡淡红、字用危险色） */
+        val exam: Boolean,
+        /** 是否已结束（褪色，不加整卡透明度） */
+        val past: Boolean,
         /** 课程色（0xAARRGGBB） */
         val barColor: Int,
-        val live: Boolean,
-        val dim: Boolean
+        /** 进行中进度 0..100；-1 = 不画进度 */
+        val progressPct: Int,
+        /** 状态标文案：进行 / 结束；空串 = 不显示 */
+        val statusLabel: String,
+        /** 来源标文案：课程 / 考试 / 日程 */
+        val sourceLabel: String
     )
 }

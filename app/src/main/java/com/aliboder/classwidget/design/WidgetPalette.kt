@@ -1,13 +1,14 @@
 package com.aliboder.classwidget.design
 
-import com.aliboder.classwidget.R
-
 /**
  * 桌面组件的配色（显式给出，不依赖资源限定符）。
  *
- * 为什么必须有它：RemoteViews 在桌面进程里 inflate，
- * values-night 跟着桌面/系统走、不跟应用内选择 —— 这正是「组件深浅色对不上」的根因。
- * 组件用到的每个颜色都在这里按用户选择算好，再用 setTextColor / setBackgroundResource 下发。
+ * 为什么要它：RemoteViews 在桌面进程里 inflate，`values-night` 跟着系统走、不跟应用内选择；
+ * 而且小程序那套是 **半透明玻璃 + 主题色**，组件里没有 alpha 混合通道，只能**预混成实色**再下发。
+ *
+ * 色值来源：小程序 `theme/source.js` + `theme/accent.js`（与时间线同一张角色表）。
+ * ⚠️ 半透明角色（glass / container-glass / tag 描边）都是「叠在卡面上」的等效实色：
+ *    卡面等效底色 = [cardBase]，预混统一经 [Accent.mixOn] 完成。
  */
 data class WidgetPalette(
     val dark: Boolean,
@@ -15,51 +16,81 @@ data class WidgetPalette(
     val textVariant: Int,
     val primary: Int,
     val onPrimary: Int,
+    /** 主色淡容器上的字（现在标线的倒计时胶囊） */
+    val onPrimaryContainer: Int,
+    /** 现在标线胶囊底（primary-container-glass 预混） */
+    val nowPill: Int,
     val danger: Int,
-    /** 日程标（「日程」来源标签）的身份色 */
-    val schedule: Int,
-    val cardBgRes: Int,
-    val cardLiveRes: Int,
-    val pillRes: Int,
-    val pillLiveRes: Int,
+    /** 考试卡面（danger-container-glass 预混） */
+    val dangerCard: Int,
+    /** 考试卡上的字（on-danger-container） */
+    val onDanger: Int,
+    val tagCourse: Int,
+    val tagManual: Int,
+    val tagExam: Int,
+    /** 卡面等效底色：胶囊淡底 / 进度填充都以它为基准预混 */
+    val cardBase: Int,
     val rootBg: Int,
-    /** 卡片底色（实色，供胶囊预混用） */
-    val cardBg: Int
+    /** 1px 玻璃细边（glass-ring 预混） */
+    val edge: Int
 ) {
     companion object {
+        private const val LIGHT_TEXT = 0xFF14181C.toInt()
+        private const val LIGHT_VARIANT = 0xFF6B7480.toInt()
+        private const val DARK_TEXT = 0xFFE9EDF0.toInt()
+        private const val DARK_VARIANT = 0xFFA8B2BC.toInt()
+
+        /** 浅色卡面等效底色（白玻璃叠在 #F5F7F8 上 ≈ 白） */
+        private const val LIGHT_CARD = 0xFFFFFFFF.toInt()
+
+        /** 深色卡面等效底色（rgba(38,44,52,.55) 叠在 #0B0E11 上 ≈ #1A1F24） */
+        private const val DARK_CARD = 0xFF1A1F24.toInt()
+
         fun of(dark: Boolean, accentIndex: Int = 0): WidgetPalette {
             val accent = Accent.forDark(Accent.color(accentIndex), dark)
             return if (dark) {
                 WidgetPalette(
                     dark = true,
-                    text = 0xFFE9EDF0.toInt(),
-                    textVariant = 0xFFA8B2BC.toInt(),
+                    text = DARK_TEXT,
+                    textVariant = DARK_VARIANT,
                     primary = accent,
                     onPrimary = Accent.onAccent(accent),
+                    // accent.js：深色 on-primary-container = p200（≈ 主色提亮 60%）
+                    onPrimaryContainer = Accent.mixOn(accent, 0xFFFFFFFF.toInt(), 0.60f),
+                    nowPill = Accent.mixOn(DARK_CARD, accent, 0.22f),
                     danger = 0xFFF87171.toInt(),
-                    schedule = 0xFF7C52DB.toInt(),
-                    cardBgRes = R.drawable.w_card_dark,
-                    cardLiveRes = R.drawable.w_card_live_dark,
-                    pillRes = R.drawable.w_pill_dark,
-                    pillLiveRes = R.drawable.w_pill_live_dark,
-                    rootBg = 0xFF171B20.toInt(),
-                    cardBg = 0xFF171B20.toInt()
+                    // rgba(255,138,128,.18) 叠在卡面上
+                    dangerCard = Accent.mixOn(DARK_CARD, 0xFFFF8A80.toInt(), 0.18f),
+                    onDanger = 0xFFFECACA.toInt(),
+                    // accent.js：深色 tag-course = p200
+                    tagCourse = Accent.mixOn(accent, 0xFFFFFFFF.toInt(), 0.60f),
+                    tagManual = 0xFFA78BFA.toInt(),
+                    tagExam = 0xFFF87171.toInt(),
+                    cardBase = DARK_CARD,
+                    rootBg = 0xFF0B0E11.toInt(),
+                    edge = Accent.mixOn(DARK_CARD, 0xFFFFFFFF.toInt(), 0.10f)
                 )
             } else {
                 WidgetPalette(
                     dark = false,
-                    text = 0xFF14181C.toInt(),
-                    textVariant = 0xFF6B7480.toInt(),
+                    text = LIGHT_TEXT,
+                    textVariant = LIGHT_VARIANT,
                     primary = accent,
                     onPrimary = Accent.onAccent(accent),
+                    // accent.js：浅色 on-primary-container / tag-course = p800（≈ 主色压暗到 64%）
+                    onPrimaryContainer = Accent.mixOn(accent, 0xFF000000.toInt(), 0.36f),
+                    nowPill = Accent.mixOn(LIGHT_CARD, accent, 0.16f),
                     danger = 0xFFB91C1C.toInt(),
-                    schedule = 0xFF7C52DB.toInt(),
-                    cardBgRes = R.drawable.w_card_light,
-                    cardLiveRes = R.drawable.w_card_live_light,
-                    pillRes = R.drawable.w_pill_light,
-                    pillLiveRes = R.drawable.w_pill_live_light,
-                    rootBg = 0xFFFFFFFF.toInt(),
-                    cardBg = 0xFFFFFFFF.toInt()
+                    // rgba(217,48,37,.12) 叠在卡面上
+                    dangerCard = Accent.mixOn(LIGHT_CARD, 0xFFD93025.toInt(), 0.12f),
+                    onDanger = 0xFFB91C1C.toInt(),
+                    tagCourse = Accent.mixOn(accent, 0xFF000000.toInt(), 0.36f),
+                    tagManual = 0xFF7C52DB.toInt(),
+                    tagExam = 0xFFB91C1C.toInt(),
+                    cardBase = LIGHT_CARD,
+                    rootBg = 0xFFF5F7F8.toInt(),
+                    // rgba(20,24,28,.10) 叠在卡面上
+                    edge = Accent.mixOn(LIGHT_CARD, 0xFF14181C.toInt(), 0.10f)
                 )
             }
         }

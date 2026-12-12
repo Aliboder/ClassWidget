@@ -1,5 +1,6 @@
 package com.aliboder.classwidget.widget2.model
 
+import com.aliboder.classwidget.core.model.Kind
 import com.aliboder.classwidget.core.model.Semester
 import com.aliboder.classwidget.core.model.Session
 import com.aliboder.classwidget.core.time.Countdown
@@ -11,168 +12,143 @@ import com.aliboder.classwidget.widget2.spec.WidgetMetrics
 /**
  * (sessions, now, metrics, style) → [WidgetState] 的**纯函数**（无 android.*）。
  *
- * 规则（2026-12-08 用户定稿）：
- *   · 已结束的课不显示（桌面组件只回答「接下来上什么」）；
- *   · 进行中 + 今天未开始的课 → 列出；
- *   · 今天没剩课 → 只有开了「未来课程」才往后接，否则进空态；
- *   · 行数严格由 metrics.rows 截断（放不下整卡就截断，绝不拉伸）。
- *
- * 之所以把 semester 作为可选第 5 参：周次只影响段头 meta，尺寸/行数完全由 metrics 决定。
+ * 口径（2026-12-12 用户定稿「时间线视图的等比例放缩」）：
+ *   · 组件只画**一个日期段** —— 今天，或今天没有剩余课程时接到下一天（开「未来课程」时）；
+ *   · 段内卡片 = 该天「还没结束」的课（更早的已经滚出视野，和把时间线向下滚是同一个观感）；
+ *   · 今天有剩余课程时必画「现在」标线，倒计时胶囊就挂在标线上（与小程序同一个位置）；
+ *   · 行数严格由 metrics.rows 截断，放不下就少画一张，绝不拉伸。
  */
 object WidgetBuilder {
+
+    /** 当前要画的日期段 */
+    data class Day(
+        val start: Long,
+        val cards: List<Session>,
+        val isToday: Boolean,
+        /** 今天本来有课、但都上完了（决定空态文案） */
+        val todayFinished: Boolean
+    )
+
+    /** 选段：今天还有课就是今天；否则（且开了「未来课程」）往后找第一个有课的日子。 */
+    fun pickDay(sessions: List<Session>, now: Long, followNext: Boolean): Day {
+        val todayStart = Dates.startOfDay(now)
+        val todayEnd = todayStart + Dates.DAY_MS
+        val today = sessions.filter { it.start >= todayStart && it.start < todayEnd }.sortedBy { it.start }
+        val remaining = today.filter { it.end > now }
+        if (remaining.isNotEmpty()) return Day(todayStart, remaining, true, false)
+        if (followNext) {
+            var i = 1
+            while (i <= 60) {
+                val from = todayStart + i * Dates.DAY_MS
+                val to = from + Dates.DAY_MS
+                val day = sessions.filter { it.start >= from && it.start < to }.sortedBy { it.start }
+                if (day.isNotEmpty()) return Day(from, day, false, today.isNotEmpty())
+                i++
+            }
+        }
+        return Day(todayStart, emptyList(), true, today.isNotEmpty())
+    }
 
     fun build(
         sessions: List<Session>,
         now: Long,
         metrics: WidgetMetrics.Metrics,
         style: Style,
-        semester: Semester = Semester()
+        semester: Semester = Semester(),
+        day: Day = pickDay(sessions, now, style.upcoming)
     ): WidgetState {
-        val todayStart = Dates.startOfDay(now)
-        val todayEnd = todayStart + Dates.DAY_MS
-        val today = sessions.filter { it.start >= todayStart && it.start < todayEnd }.sortedBy { it.start }
-        val todayCount = today.size
-
-        val live = today.firstOrNull { it.isLive(now) }
-        val next = sessions.filter { it.start > now }.minByOrNull { it.start }
-        val nextTomorrow = next?.takeIf { it.start >= todayEnd }
-        val countdown = countdownOf(live, next, now, todayEnd)
-        val week = semester.weekOf(now)
-
-        val todayUpcoming = today.filter { it.end > now }
-        val picked = ArrayList<WidgetState.Row>(metrics.rows)
-        if (todayUpcoming.isNotEmpty()) {
-            todayUpcoming.forEach { picked.add(rowOf(it, now, "")) }
-            if (style.upcoming) fillNextDays(picked, sessions, now, todayStart, todayEnd, metrics.rows)
-        } else if (style.upcoming) {
-            fillNextDays(picked, sessions, now, todayStart, todayEnd, metrics.rows)
+        val rows = day.cards.take(metrics.rows).map { rowOf(it, now) }
+        val emptyText = when {
+            sessions.isEmpty() -> "还没有导入课表，点开 App 导入"
+            rows.isNotEmpty() -> ""
+            day.todayFinished -> "今天的课上完了"
+            else -> "今天没有课"
         }
-        val rows = picked.take(metrics.rows)
-
-        val emptyTitle: String
-        val emptySub: String
-        when {
-            sessions.isEmpty() -> {
-                emptyTitle = "还没有导入课表"
-                emptySub = "点开 App → 输入配对码，或选择 .ics 文件"
-            }
-            todayCount == 0 -> {
-                emptyTitle = "今天没有课"
-                emptySub = next?.let { "下一节 " + whenDayLabel(it.start, todayStart) + " " + hhmm(it.start) + " " + it.title }
-                    ?: "本学期没有更多课了"
-            }
-            else -> {
-                emptyTitle = "今天的课上完了"
-                emptySub = nextTomorrow?.let { "下一节 " + whenDayLabel(it.start, todayStart) + " " + hhmm(it.start) + " " + it.title }
-                    ?: ""
-            }
-        }
+        val nowLine = if (day.isToday && rows.isNotEmpty()) nowLineOf(day.cards, now) else null
 
         return WidgetState(
-            dateText = Dates.format(now, "M月d日"),
-            weekdayText = Dates.format(now, "EEE"),
-            metaText = if (countdown == null) footerText(week, todayCount) else "",
-            countdown = countdown,
+            dateText = Dates.format(day.start, "M月d日"),
+            weekdayText = Dates.format(day.start, "EEE"),
+            weekText = weekTextOf(semester, day.start),
+            isToday = day.isToday,
+            now = nowLine,
             rows = rows,
-            emptyTitle = if (rows.isEmpty()) emptyTitle else "",
-            emptySub = if (rows.isEmpty()) emptySub else "",
+            emptyText = emptyText,
             metrics = metrics
         )
     }
 
-    /** 倒计时只在「进行中」或「今天还有下一节」时显示；文案由闹钟按时重算。 */
-    private fun countdownOf(
-        live: Session?,
-        next: Session?,
-        now: Long,
-        todayEnd: Long
-    ): WidgetState.Countdown? {
+    /**
+     * 现在标线：倒计时口径与小程序一致
+     *   ① 有进行中 → 取最先结束的那节：「距下课 X」/「即将下课」
+     *   ② 否则取最近未开始的一节：「距下节课 X」/「即将上课」
+     *   ③ 都没有 → 只显示「现在 HH:MM」
+     */
+    private fun nowLineOf(cards: List<Session>, now: Long): WidgetState.NowLine {
+        val live = cards.filter { it.isLive(now) }.minByOrNull { it.end }
+        val hint: String
+        var ending = false
         if (live != null) {
-            val left = live.end - now
-            if (left > 0) return WidgetState.Countdown("距下课 " + Countdown.text(left / 60000L), true)
-        }
-        if (next != null && next.start < todayEnd) {
-            val left = next.start - now
-            if (left > 0) return WidgetState.Countdown("距上课 " + Countdown.text(left / 60000L), false)
-        }
-        return null
-    }
-
-    private fun fillNextDays(
-        out: MutableList<WidgetState.Row>,
-        sessions: List<Session>,
-        now: Long,
-        todayStart: Long,
-        todayEnd: Long,
-        capacity: Int
-    ) {
-        var day = todayEnd
-        var guard = 0
-        while (out.size < capacity && guard < 60) {
-            val from = day
-            val to = day + Dates.DAY_MS
-            sessions.filter { it.start >= from && it.start < to }.sortedBy { it.start }.forEach { s ->
-                if (out.size < capacity) out.add(rowOf(s, now, whenDayLabel(from, todayStart)))
+            val left = (live.end - now) / 60000L
+            hint = if (left < 1) "即将下课" else "距下课 " + Countdown.text(left)
+            ending = true
+        } else {
+            val next = cards.filter { it.start > now }.minByOrNull { it.start }
+            hint = when {
+                next == null -> ""
+                (next.start - now) / 60000L < 1 -> "即将上课"
+                else -> "距下节课 " + Countdown.text((next.start - now) / 60000L)
             }
-            day = to
-            guard++
         }
+        return WidgetState.NowLine(hint = hint, ending = ending, timeText = "现在 " + Dates.format(now, "HH:mm"))
     }
 
-    private fun rowOf(s: Session, now: Long, dayPrefix: String): WidgetState.Row {
-        val place = when {
-            dayPrefix.isEmpty() -> s.place
-            s.place.isEmpty() -> dayPrefix
-            else -> dayPrefix + " · " + s.place
-        }
+    private fun rowOf(s: Session, now: Long): WidgetState.Row {
+        val live = s.isLive(now)
+        val past = s.isOver(now)
+        val livePct = if (live && s.end > s.start) {
+            (((now - s.start) * 100.0) / (s.end - s.start)).toInt().coerceIn(0, 100)
+        } else -1
         return WidgetState.Row(
             id = s.id,
-            startText = if (s.allDay) "全天" else hhmm(s.start),
-            endText = if (s.allDay || s.end <= s.start) "" else hhmm(s.end),
+            startText = if (s.allDay) "全天" else Dates.format(s.start, "HH:mm"),
+            endText = if (s.allDay || s.end <= s.start) "" else Dates.format(s.end, "HH:mm"),
             title = s.title,
-            place = place,
+            place = s.place,
             teacher = s.teacher,
             kind = s.kind,
+            exam = s.kind == Kind.EXAM,
+            past = past,
+            barColor = colorOf(s),
+            progressPct = livePct,
             statusLabel = when {
-                s.isLive(now) -> "进行"
-                s.isOver(now) -> "结束"
+                live -> "进行"
+                past -> "结束"
                 else -> ""
             },
-            barColor = colorOf(s),
-            live = s.isLive(now),
-            dim = s.isOver(now)
+            sourceLabel = s.kind.label
         )
     }
 
-    /** 小程序下发的 #RRGGBB 优先；缺省回落课名哈希（与旧实现同口径）。 */
+    /** 小程序下发的 #RRGGBB 优先；缺省回落课名哈希（与小程序同一套 18 色）。 */
     private fun colorOf(s: Session): Int {
         val raw = s.color.ifEmpty { s.seed() }
         return parseHex(raw) ?: CourseColors.colorOfName(raw)
     }
 
     private fun parseHex(raw: String): Int? {
-        val s = raw.trim()
-        if (s.length != 7 || !s.startsWith("#")) return null
+        val text = raw.trim()
+        if (text.length != 7 || !text.startsWith("#")) return null
         return try {
-            val v = Integer.parseInt(s.substring(1), 16)
+            val v = Integer.parseInt(text.substring(1), 16)
             0xFF000000.toInt() or v
         } catch (e: NumberFormatException) {
             null
         }
     }
 
-    private fun footerText(week: Int, todayCount: Int): String =
-        if (week > 0) "第 " + week + " 周 · 今天 " + todayCount + " 节" else "今天 " + todayCount + " 节"
-
-    private fun whenDayLabel(millis: Long, todayStart: Long): String {
-        val diff = ((Dates.startOfDay(millis) - todayStart) / Dates.DAY_MS).toInt()
-        return when (diff) {
-            0 -> "今天"
-            1 -> "明天"
-            2 -> "后天"
-            else -> if (diff > 2) diff.toString() + " 天后" else Dates.format(millis, "M月d日")
-        }
+    private fun weekTextOf(semester: Semester, dayStart: Long): String {
+        val week = semester.weekOf(dayStart)
+        return if (week > 0) "第" + week + "周" else ""
     }
-
-    private fun hhmm(millis: Long): String = Dates.format(millis, "HH:mm")
 }

@@ -19,16 +19,17 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * 状态不变量：
- *   · 已结束的课绝不出现（桌面只回答「接下来上什么」）；
+ * 状态不变量（对齐小程序时间线的**一个日期段**）：
+ *   · 已结束的课不出现（等于把时间线往下滚过它们）；
+ *   · 段头 = 那一天的日期 / 周几 / 第 N 周，今天高亮；
+ *   · 「现在」标线只在今天出现，倒计时胶囊挂在标线上（不是段头）；
  *   · 行数严格按 metrics 截断；
- *   · 课程色：十六进制优先，否则 CourseColors（18 色）；
- *   · 空态 / 段头文案与旧实现一致。
+ *   · 课程色：十六进制优先，否则 CourseColors（18 色）。
  */
 class WidgetBuilderTest {
 
-    private fun metrics(width: Int = 340, height: Int = 344): WidgetMetrics.Metrics =
-        WidgetMetrics.compute(width, height, WidgetTokens, 1f, SizeOverrides())
+    private fun metrics(width: Int = 340, height: Int = 344, showNow: Boolean = true): WidgetMetrics.Metrics =
+        WidgetMetrics.compute(width, height, WidgetTokens, 1f, SizeOverrides(), showNow)
 
     private fun build(
         now: Long,
@@ -47,37 +48,35 @@ class WidgetBuilderTest {
         val now = TestFixtures.at(0, 11, 0)
         val state = build(now, listOf(past, live, future))
 
-        val byId = listOf(past, live, future).associateBy { it.id }
         assertTrue(state.rows.isNotEmpty())
-        state.rows.forEach { row ->
-            val session = byId.getValue(row.id)
-            assertTrue("已结束的「" + session.title + "」不应出现（end=" + session.end + " now=" + now + "）", session.end > now)
-        }
+        assertFalse("已结束的课不应出现", state.rows.any { it.title == "早课" })
         assertTrue(state.rows.any { it.title == "进行中" })
         assertTrue(state.rows.any { it.title == "晚课" })
-        assertFalse(state.rows.any { it.title == "早课" })
     }
 
     @Test
-    fun `进行中给距下课倒计时`() {
+    fun `进行中给距下课胶囊与进度`() {
         val live = TestFixtures.session("体育", 10, 0, 12, 0)
         val state = build(TestFixtures.at(0, 11, 0), listOf(live))
-        val countdown = state.countdown
-        assertNotNull(countdown)
-        assertTrue(countdown!!.text.startsWith("距下课"))
-        assertTrue(countdown.ongoing)
+        val now = state.now
+        assertNotNull(now)
+        assertTrue(now!!.hint.startsWith("距下课"))
+        assertTrue(now.ending)
+        assertEquals("现在 11:00", now.timeText)
         assertEquals("进行", state.rows[0].statusLabel)
+        assertTrue(state.rows[0].progressPct in 1..99)
     }
 
     @Test
-    fun `今天还有下一节给距上课倒计时`() {
+    fun `今天还有下一节给距下节课胶囊`() {
         val next = TestFixtures.session("数据结构", 14, 0, 15, 40)
         val state = build(TestFixtures.at(0, 11, 0), listOf(next))
-        val countdown = state.countdown
-        assertNotNull(countdown)
-        assertTrue(countdown!!.text.startsWith("距上课"))
-        assertFalse(countdown.ongoing)
+        val now = state.now
+        assertNotNull(now)
+        assertTrue(now!!.hint.startsWith("距下节课"))
+        assertFalse(now.ending)
         assertEquals("", state.rows[0].statusLabel)
+        assertEquals(-1, state.rows[0].progressPct)
     }
 
     @Test
@@ -85,13 +84,14 @@ class WidgetBuilderTest {
         val tomorrow = TestFixtures.session("运输组织学", 8, 30, 10, 5, dayOffset = 1)
         val state = build(TestFixtures.at(0, 11, 0), listOf(tomorrow))
         assertTrue(state.isEmpty())
-        assertNull(state.countdown)
-        assertEquals("今天没有课", state.emptyTitle)
-        assertTrue(state.emptySub.contains("明天"))
+        assertNull(state.now)
+        assertEquals("今天没有课", state.emptyText)
+        assertEquals("12月8日", state.dateText)
+        assertTrue(state.isToday)
     }
 
     @Test
-    fun `开启未来课程后今天没课也能列出明天`() {
+    fun `开启未来课程后段头换成那一天`() {
         val tomorrow = TestFixtures.session("运输组织学", 8, 30, 10, 5, dayOffset = 1)
         val state = build(
             TestFixtures.at(0, 11, 0),
@@ -99,15 +99,18 @@ class WidgetBuilderTest {
             style = Style(upcoming = true)
         )
         assertEquals(1, state.rows.size)
-        assertTrue(state.rows[0].place.contains("明天"))
-        assertTrue(state.rows[0].place.contains("教1-408"))
+        assertEquals("运输组织学", state.rows[0].title)
+        assertEquals("12月9日", state.dateText)
+        assertFalse(state.isToday)
+        assertNull("不是今天就不画现在标线", state.now)
     }
 
     @Test
     fun `完全没数据时提示去导入`() {
         val state = build(TestFixtures.at(0, 11, 0), emptyList())
         assertTrue(state.isEmpty())
-        assertEquals("还没有导入课表", state.emptyTitle)
+        assertTrue(state.emptyText.contains("还没有导入"))
+        assertNull(state.now)
     }
 
     @Test
@@ -140,15 +143,16 @@ class WidgetBuilderTest {
     }
 
     @Test
-    fun `考试身份原样进入状态由渲染层换成危险色`() {
+    fun `考试带考试身份与来源标`() {
         val exam = TestFixtures.session("高等数学", 14, 0, 16, 0, kind = Kind.EXAM)
         val state = build(TestFixtures.at(0, 13, 0), listOf(exam))
         assertEquals(Kind.EXAM, state.rows[0].kind)
-        assertEquals("考试", state.rows[0].kind.label)
+        assertTrue(state.rows[0].exam)
+        assertEquals("考试", state.rows[0].sourceLabel)
     }
 
     @Test
-    fun `倒计时缺席时段头显示周次与今日节数`() {
+    fun `段头显示第几周今天课上完进空态`() {
         val done = TestFixtures.session("早课", 8, 0, 9, 0)
         val state = build(
             TestFixtures.at(0, 12, 0),
@@ -156,9 +160,9 @@ class WidgetBuilderTest {
             semester = Semester("2026-12-01", 20)
         )
         assertTrue(state.isEmpty())
-        assertNull(state.countdown)
-        assertEquals("今天的课上完了", state.emptyTitle)
-        assertTrue(state.metaText.startsWith("第 2 周"))
-        assertTrue(state.metaText.contains("今天 1 节"))
+        assertNull(state.now)
+        assertEquals("今天的课上完了", state.emptyText)
+        assertEquals("第2周", state.weekText)
+        assertEquals("周二", state.weekdayText)
     }
 }

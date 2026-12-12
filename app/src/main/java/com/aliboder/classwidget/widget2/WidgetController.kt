@@ -21,11 +21,11 @@ import com.aliboder.classwidget.widget2.spec.WidgetMetrics
 import com.aliboder.classwidget.widget2.spec.WidgetTokens
 
 /**
- * 编排层：桌面 options → metrics → state → render → updateAppWidget。
+ * 编排层：桌面 options → 选日期段 → metrics → state → render → updateAppWidget。
  *
  * 它只做「取数 / 拼装 / 下发」，不含任何布局判断：
  *   · 尺寸口径在 [WidgetMetrics]；
- *   · 显示什么在 [WidgetBuilder]；
+ *   · 显示哪一天、显示什么在 [WidgetBuilder]；
  *   · 怎么画在 [WidgetRenderer]。
  * 预览页（StyleEditorActivity）也走同一套方法，保证「所见即桌面所得」。
  */
@@ -36,7 +36,7 @@ class WidgetController(context: Context) {
     private val styleStore = StyleStore(app)
     private val renderer = WidgetRenderer(app)
 
-    /** 重画一组实例：一个实例一份 metrics（高度不同 → 张数/紧凑档不同）。 */
+    /** 重画一组实例：一个实例一份 metrics（高度不同 → 张数不同）。 */
     fun update(manager: AppWidgetManager, ids: IntArray) {
         if (ids.isEmpty()) return
         val timetable = timetableStore.load()
@@ -45,18 +45,20 @@ class WidgetController(context: Context) {
         val semester = Semester(timetable.semesterStart, timetable.weeks)
         val now = System.currentTimeMillis()
         val textScale = textScaleOf(app)
+        val day = WidgetBuilder.pickDay(timetable.sessions, now, style.upcoming)
+        val showNow = day.isToday && day.cards.isNotEmpty()
 
         for (id in ids) {
             val requested = requestedSize(manager.getAppWidgetOptions(id))
-            val metrics = metricsFor(requested.widthDp, requested.heightDp, style, textScale)
+            val metrics = metricsFor(requested.widthDp, requested.heightDp, style, textScale, showNow)
             styleStore.recordSize(metrics.widthDp, metrics.heightDp)
-            val state = WidgetBuilder.build(timetable.sessions, now, metrics, style, semester)
+            val state = WidgetBuilder.build(timetable.sessions, now, metrics, style, semester, day)
             manager.updateAppWidget(id, renderer.render(state, style, colors))
             Log.d(
                 TAG,
                 "id=" + id + " size=" + metrics.widthDp + "x" + metrics.heightDp +
                     " rows=" + metrics.rows + " cardH=" + metrics.cardHeightDp +
-                    " s=" + metrics.scale + " compact=" + metrics.compact
+                    " s=" + metrics.scale + " now=" + showNow
             )
         }
     }
@@ -70,13 +72,15 @@ class WidgetController(context: Context) {
         now: Long,
         textScale: Float
     ): WidgetState {
-        val metrics = metricsFor(widthDp, heightDp, style, textScale)
+        val day = WidgetBuilder.pickDay(timetable.sessions, now, style.upcoming)
+        val metrics = metricsFor(widthDp, heightDp, style, textScale, day.isToday && day.cards.isNotEmpty())
         return WidgetBuilder.build(
             timetable.sessions,
             now,
             metrics,
             style,
-            Semester(timetable.semesterStart, timetable.weeks)
+            Semester(timetable.semesterStart, timetable.weeks),
+            day
         )
     }
 
@@ -91,7 +95,8 @@ class WidgetController(context: Context) {
         widthDp: Int,
         heightDp: Int,
         style: Style,
-        textScale: Float
+        textScale: Float,
+        showNow: Boolean
     ): WidgetMetrics.Metrics = WidgetMetrics.compute(
         widthDp = widthDp,
         heightDp = heightDp,
@@ -101,7 +106,8 @@ class WidgetController(context: Context) {
             widthDp = style.sizeOverrideW,
             heightDp = style.sizeOverrideH,
             fonts = fontPercents(style)
-        )
+        ),
+        showNow = showNow
     )
 
     /** 统一模式：五项都取 fontPercent；精细模式：各自独立。 */
@@ -114,7 +120,7 @@ class WidgetController(context: Context) {
         }
 
     /**
-     * 桌面 options → 渲染基准尺寸（先不看手动校准：校准由 [WidgetMetrics] 统一应用）。
+     * 桌面 options → 渲染基准尺寸（手动校准由 [WidgetMetrics] 统一应用）。
      * 宽度取 min/max 的较大值（MIN 常被桌面少报）；高度优先 MAX（MIN 是「所有朝向下最小」）。
      */
     private fun requestedSize(opts: Bundle?): RequestedSize {

@@ -1,9 +1,14 @@
 package com.aliboder.classwidget.design
 
-import android.graphics.Color
-
-/** 强调色 8 色（与小程序 theme/accent.js 的 PRESETS 同序同值）。 */
+/**
+ * 强调色 8 色（与小程序 theme/accent.js 的 PRESETS 同序同值）。
+ *
+ * ⚠️ 这里**不许 import android.graphics.Color**：调色板的预混要能在 JVM 单测里跑
+ *    （单元测试里的 android.* 是桩，一调就抛 "Stub!"），所以通道运算全部手写位运算。
+ */
 object Accent {
+
+    private const val WHITE = 0xFFFFFFFF.toInt()
 
     /** 小程序 palette.onColorOf 的等价实现：按 WCAG 相对亮度在白/黑里挑对比度高的一档 */
     fun pickOn(color: Int): Int {
@@ -23,7 +28,8 @@ object Accent {
     fun mixOn(base: Int, color: Int, a: Float): Int {
         val k = a.coerceIn(0f, 1f)
         fun ch(b: Int, c: Int): Int = Math.round(b + (c - b) * k)
-        return Color.rgb(
+        return argb(
+            255,
             ch((base shr 16) and 0xFF, (color shr 16) and 0xFF),
             ch((base shr 8) and 0xFF, (color shr 8) and 0xFF),
             ch(base and 0xFF, color and 0xFF)
@@ -44,11 +50,11 @@ object Accent {
     fun color(index: Int): Int = PRESETS[index.coerceIn(0, PRESETS.lastIndex)]
 
     /** 深色主题下把强调色提亮（与小程序「深色 primary 抬到亮档」同思路） */
-    fun forDark(base: Int, dark: Boolean): Int = if (!dark) base else blend(base, Color.WHITE, 0.34f)
+    fun forDark(base: Int, dark: Boolean): Int = if (!dark) base else blend(base, WHITE, 0.34f)
 
     /** 压在强调色上的前景色：白或近黑，按对比度挑 */
     fun onAccent(accent: Int): Int =
-        if (luminance(accent) > 0.62f) 0xFF04241C.toInt() else Color.WHITE
+        if (luminance(accent) > 0.62f) 0xFF04241C.toInt() else WHITE
 
     fun alpha(color: Int, alpha: Float): Int {
         val a = (alpha.coerceIn(0f, 1f) * 255).toInt()
@@ -56,12 +62,19 @@ object Accent {
     }
 
     private fun blend(a: Int, b: Int, t: Float): Int {
-        val r = ((Color.red(a) * (1 - t) + Color.red(b) * t)).toInt()
-        val g = ((Color.green(a) * (1 - t) + Color.green(b) * t)).toInt()
-        val bl = ((Color.blue(a) * (1 - t) + Color.blue(b) * t)).toInt()
-        return Color.argb(255, r, g, bl)
+        val r = ((red(a) * (1 - t) + red(b) * t)).toInt()
+        val g = ((green(a) * (1 - t) + green(b) * t)).toInt()
+        val bl = ((blue(a) * (1 - t) + blue(b) * t)).toInt()
+        return argb(255, r, g, bl)
     }
 
     private fun luminance(c: Int): Float =
-        (0.299f * Color.red(c) + 0.587f * Color.green(c) + 0.114f * Color.blue(c)) / 255f
+        (0.299f * red(c) + 0.587f * green(c) + 0.114f * blue(c)) / 255f
+
+    private fun red(c: Int): Int = (c shr 16) and 0xFF
+    private fun green(c: Int): Int = (c shr 8) and 0xFF
+    private fun blue(c: Int): Int = c and 0xFF
+
+    private fun argb(a: Int, r: Int, g: Int, b: Int): Int =
+        (a shl 24) or (r shl 16) or (g shl 8) or b
 }

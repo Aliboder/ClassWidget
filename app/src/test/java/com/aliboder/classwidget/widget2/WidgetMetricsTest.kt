@@ -10,8 +10,8 @@ import org.junit.Test
 
 /**
  * 尺寸不变量（锁死历史踩过的坑）：
- *   ① 任意宽度下卡片比例恒定（分档缩放会漂 → 必须连续 s=宽/375）；
- *   ② 行数预算不越界（剩余高度只放整卡，绝不拉伸/压扁）；
+ *   ① s = 宽/375 连续变化，卡高按 112.9rpx 等比（卡宽高比恒为 343 / 56.45）；
+ *   ② 行数预算不越界（整卡 floor，绝不拉伸），且必须把段头 / 现在标线 / 段前留白算进去；
  *   ③ 系统字体放大后行数只能变少或不变；
  *   ④ 手动校准宽度是缩放基准；
  *   ⑤ 行数预算不能混入防裁余量（否则临界高度少算一张）。
@@ -22,7 +22,8 @@ class WidgetMetricsTest {
         width: Int,
         height: Int = 600,
         textScale: Float = 1f,
-        fontPercent: Int = 100
+        fontPercent: Int = 100,
+        showNow: Boolean = true
     ): WidgetMetrics.Metrics = WidgetMetrics.compute(
         widthDp = width,
         heightDp = height,
@@ -30,24 +31,32 @@ class WidgetMetricsTest {
         textScale = textScale,
         overrides = SizeOverrides(
             fonts = FontPercents(fontPercent, fontPercent, fontPercent, fontPercent, fontPercent)
-        )
+        ),
+        showNow = showNow
     )
 
     @Test
-    fun `任意宽度下卡片比例恒定且 s=宽除以375`() {
+    fun `任意宽度下卡宽高比恒定且 s=宽除以375`() {
         val base = metrics(375)
-        val baseRatio = base.cardWidthDp / base.cardHeightDp
+        assertEquals("375dp 宽时 s 必须正好是 1", 1f, base.scale, 1e-5f)
+        assertEquals(WidgetTokens.CARD_H, base.cardHeightDp, 1e-4f)
+        // 小程序：页边距 32rpx×2，卡宽 = 375 - 32 = 343dp；卡高 112.9rpx = 56.45dp
+        assertEquals(343f / 56.45f, base.cardWidthDp / base.cardHeightDp, 1e-3f)
+
         for (w in 200..640) {
             val m = metrics(w)
-            val ratio = m.cardWidthDp / m.cardHeightDp
-            val drift = Math.abs(ratio - baseRatio) / baseRatio
-            assertTrue("宽 " + w + "dp 比例漂移 " + drift + "（应 < 1%）", drift < 0.01)
             assertEquals("scale 必须等于 宽/375（宽 " + w + "）", w / 375f, m.scale, 1e-5f)
             assertEquals(
-                "卡高必须等于 53 × scale（宽 " + w + "）",
-                WidgetTokens.CARD_MIN_H * m.scale,
+                "卡高必须等于 56.45 × scale（宽 " + w + "）",
+                WidgetTokens.CARD_H * m.scale,
                 m.cardHeightDp,
                 1e-4f
+            )
+            assertEquals(
+                "卡宽高比必须与小程序一致（宽 " + w + "）",
+                343f / 56.45f,
+                m.cardWidthDp / m.cardHeightDp,
+                1e-3f
             )
         }
     }
@@ -58,13 +67,18 @@ class WidgetMetricsTest {
         val heights = intArrayOf(110, 140, 152, 190, 250, 344, 420, 560, 800)
         for (w in widths) {
             for (h in heights) {
-                val m = metrics(w, h)
-                val gaps = if (m.rows > 1) (m.rows - 1) * m.gapDp else 0f
-                val used = m.rows * m.cardHeightDp + gaps + m.headerHeightDp + 2f * m.padDp
-                assertTrue(
-                    "w=" + w + " h=" + h + " rows=" + m.rows + " used=" + used + " 超过高度",
-                    used <= h + 1e-2f
-                )
+                for (showNow in booleanArrayOf(true, false)) {
+                    val m = metrics(w, h, showNow = showNow)
+                    // 退化尺寸（超宽 + 超扁）连页头都放不下时只能给 0 张，此时不校验总高
+                    if (m.rows == 0) continue
+                    val gaps = if (m.rows > 1) (m.rows - 1) * m.gapDp else 0f
+                    val used = m.rows * m.cardHeightDp + gaps + m.headerHeightDp +
+                        m.cardsPadTopDp + m.nowHeightDp + 2f * m.padDp
+                    assertTrue(
+                        "w=" + w + " h=" + h + " now=" + showNow + " rows=" + m.rows + " used=" + used + " 超过高度",
+                        used <= h + 1e-2f
+                    )
+                }
             }
         }
     }
@@ -97,23 +111,23 @@ class WidgetMetricsTest {
         assertEquals(450, m.widthDp)
         assertEquals(320, m.heightDp)
         assertEquals(450 / 375f, m.scale, 1e-5f)
-        assertEquals(WidgetTokens.CARD_MIN_H * m.scale, m.cardHeightDp, 1e-4f)
+        assertEquals(WidgetTokens.CARD_H * m.scale, m.cardHeightDp, 1e-4f)
     }
 
     @Test
     fun `行数预算不混入防裁余量`() {
-        val tall = metrics(340, 800)
-        assertEquals(6, tall.rows)
-        val needed = 4f * tall.cardHeightDp + 3f * tall.gapDp + tall.headerHeightDp + 2f * tall.padDp
-        val exactHeight = Math.ceil(needed.toDouble()).toInt() + 1
-        val at = metrics(340, exactHeight)
-        assertEquals("刚好够 4 张时必须给 4 张", 4, at.rows)
-        val below = metrics(340, exactHeight - 2)
-        assertEquals("少 2dp 时必须只给 3 张（不能靠余量硬塞）", 3, below.rows)
+        for (n in 1..4) {
+            val m = metrics(340, 800)
+            val needed = 2f * m.padDp + m.headerHeightDp + m.cardsPadTopDp + m.nowHeightDp +
+                n * m.cardHeightDp + (n - 1) * m.gapDp
+            val exact = Math.ceil(needed.toDouble()).toInt() + 1
+            assertEquals("刚好够 " + n + " 张时必须给 " + n + " 张", n, metrics(340, exact).rows)
+            assertEquals("少 2dp 时必须只给 " + (n - 1) + " 张", n - 1, metrics(340, exact - 2).rows)
+        }
     }
 
     @Test
-    fun `默认宽度高度兜底与旧实现一致`() {
+    fun `默认宽度高度兜底`() {
         val m = WidgetMetrics.compute(0, 0, WidgetTokens, 1f, SizeOverrides())
         assertEquals(340, m.widthDp)
         assertEquals(190, m.heightDp)
