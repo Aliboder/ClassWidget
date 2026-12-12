@@ -196,13 +196,11 @@ class WidgetRenderer(private val context: Context) {
             }
         }
 
-        // 卡高：**只给下限，让卡自己长高**。
-        // ⚠️ 不能下发固定高度：SP 文字是在**桌面进程**里按桌面的配置渲染的，
-        //    一旦它的字体比我们这边（App 进程）测出来的高，固定高度就会把地点/教师那行切掉。
-        //    minHeight 保住「比例基准」，wrap_content 保证「无论多大字都装得下」。
-        // 下限只取「设计卡高 × s」（t=1 时的比例），不含字体缩放：
-        // 宿主把字渲染得更大时，卡片跟着内容长；字更小时也不会塌成一条。
-        rv.setInt(card, "setMinimumHeight", px(WidgetTokens.CARD_H * metrics.scale))
+        // 卡高：**完全交给内容**（XML 里是 wrap_content），这里一个高度都不下发。
+        // ⚠️ 三条都别再犯：
+        //   ① 不能下发固定高度 —— 桌面用宿主自己的字体渲染，字可能更高，会被裁；
+        //   ② 不能下发 setMinimumHeight（px）—— px 是按**谁**的密度算的都说不准，宿主密度不同就撑高；
+        //   ③ 设计卡高本来就是「内容 + 内边距」算出来的（92.9rpx + 20rpx），内容撑开就是它。
         rv.setViewLayoutMargin(card, EDGE_BOTTOM, dp(WidgetTokens.CARD_GAP), TypedValue.COMPLEX_UNIT_DIP)
 
         val exam = row.exam
@@ -238,10 +236,9 @@ class WidgetRenderer(private val context: Context) {
         rv.setViewLayoutMargin(SHEEN[i], EDGE_LEFT, dp(WidgetTokens.SHEEN_INSET), TypedValue.COMPLEX_UNIT_DIP)
         rv.setViewLayoutMargin(SHEEN[i], EDGE_RIGHT, dp(WidgetTokens.SHEEN_INSET), TypedValue.COMPLEX_UNIT_DIP)
 
-        // 左时间列：宽度跟「时间」字号一起长，否则大字号下胶囊会顶出色条
+        // 左时间列：宽度由胶囊自己撑（wrap_content），这里只给左距
         val timeFactor = fontFactor(style, style.fontTime, style.fontTime)
         val tagFactor = fontFactor(style, style.fontTag, style.fontTag)
-        rv.setViewLayoutWidth(TCOL[i], sized(WidgetTokens.TCOL_W, timeFactor), TypedValue.COMPLEX_UNIT_DIP)
         rv.setViewLayoutMargin(TCOL[i], EDGE_LEFT, dp(WidgetTokens.TCOL_LEFT), TypedValue.COMPLEX_UNIT_DIP)
 
         // 开始胶囊：课程色淡底（预混 30%）+ 正文色字

@@ -205,14 +205,14 @@
 
                     <LinearLayout
                         android:id="@+id/w_tcol1"
-                        android:layout_width="39dp"
+                        android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:gravity="center_horizontal"
                         android:orientation="vertical">
 
                         <FrameLayout
                             android:id="@+id/w_sbox1"
-                            android:layout_width="match_parent"
+                            android:layout_width="wrap_content"
                             android:layout_height="wrap_content">
 
                             <ImageView
@@ -254,7 +254,7 @@
 
                         <FrameLayout
                             android:id="@+id/w_ebox1"
-                            android:layout_width="match_parent"
+                            android:layout_width="wrap_content"
                             android:layout_height="wrap_content">
 
                             <ImageView
@@ -511,14 +511,14 @@
 
                     <LinearLayout
                         android:id="@+id/w_tcol2"
-                        android:layout_width="39dp"
+                        android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:gravity="center_horizontal"
                         android:orientation="vertical">
 
                         <FrameLayout
                             android:id="@+id/w_sbox2"
-                            android:layout_width="match_parent"
+                            android:layout_width="wrap_content"
                             android:layout_height="wrap_content">
 
                             <ImageView
@@ -560,7 +560,7 @@
 
                         <FrameLayout
                             android:id="@+id/w_ebox2"
-                            android:layout_width="match_parent"
+                            android:layout_width="wrap_content"
                             android:layout_height="wrap_content">
 
                             <ImageView
@@ -817,14 +817,14 @@
 
                     <LinearLayout
                         android:id="@+id/w_tcol3"
-                        android:layout_width="39dp"
+                        android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:gravity="center_horizontal"
                         android:orientation="vertical">
 
                         <FrameLayout
                             android:id="@+id/w_sbox3"
-                            android:layout_width="match_parent"
+                            android:layout_width="wrap_content"
                             android:layout_height="wrap_content">
 
                             <ImageView
@@ -866,7 +866,7 @@
 
                         <FrameLayout
                             android:id="@+id/w_ebox3"
-                            android:layout_width="match_parent"
+                            android:layout_width="wrap_content"
                             android:layout_height="wrap_content">
 
                             <ImageView
@@ -1123,14 +1123,14 @@
 
                     <LinearLayout
                         android:id="@+id/w_tcol4"
-                        android:layout_width="39dp"
+                        android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:gravity="center_horizontal"
                         android:orientation="vertical">
 
                         <FrameLayout
                             android:id="@+id/w_sbox4"
-                            android:layout_width="match_parent"
+                            android:layout_width="wrap_content"
                             android:layout_height="wrap_content">
 
                             <ImageView
@@ -1172,7 +1172,7 @@
 
                         <FrameLayout
                             android:id="@+id/w_ebox4"
-                            android:layout_width="match_parent"
+                            android:layout_width="wrap_content"
                             android:layout_height="wrap_content">
 
                             <ImageView
@@ -1429,14 +1429,14 @@
 
                     <LinearLayout
                         android:id="@+id/w_tcol5"
-                        android:layout_width="39dp"
+                        android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:gravity="center_horizontal"
                         android:orientation="vertical">
 
                         <FrameLayout
                             android:id="@+id/w_sbox5"
-                            android:layout_width="match_parent"
+                            android:layout_width="wrap_content"
                             android:layout_height="wrap_content">
 
                             <ImageView
@@ -1478,7 +1478,7 @@
 
                         <FrameLayout
                             android:id="@+id/w_ebox5"
-                            android:layout_width="match_parent"
+                            android:layout_width="wrap_content"
                             android:layout_height="wrap_content">
 
                             <ImageView
@@ -1735,14 +1735,14 @@
 
                     <LinearLayout
                         android:id="@+id/w_tcol6"
-                        android:layout_width="39dp"
+                        android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:gravity="center_horizontal"
                         android:orientation="vertical">
 
                         <FrameLayout
                             android:id="@+id/w_sbox6"
-                            android:layout_width="match_parent"
+                            android:layout_width="wrap_content"
                             android:layout_height="wrap_content">
 
                             <ImageView
@@ -1784,7 +1784,7 @@
 
                         <FrameLayout
                             android:id="@+id/w_ebox6"
-                            android:layout_width="match_parent"
+                            android:layout_width="wrap_content"
                             android:layout_height="wrap_content">
 
                             <ImageView
