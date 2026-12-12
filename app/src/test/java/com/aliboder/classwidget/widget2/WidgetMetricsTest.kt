@@ -72,7 +72,7 @@ class WidgetMetricsTest {
                     val m = metrics(w, h, showNow = showNow)
                     // 退化尺寸（超宽 + 超扁）连页头都放不下时只能给 0 张，此时不校验总高
                     if (m.rows == 0) continue
-                    val gaps = if (m.rows > 1) (m.rows - 1) * m.gapDp else 0f
+                    val gaps = m.rows * m.gapDp
                     val used = m.rows * m.cardHeightDp + gaps + m.headerHeightDp +
                         m.cardsPadTopDp + m.nowHeightDp + m.padTopDp + m.padBottomDp
                     assertTrue(
@@ -119,8 +119,9 @@ class WidgetMetricsTest {
     fun `行数预算不混入防裁余量`() {
         for (n in 1..4) {
             val m = metrics(340, 800)
+            // 每张卡都带底部间距（布局里 layout_marginBottom），所以是 n 份
             val needed = m.padTopDp + m.padBottomDp + m.headerHeightDp + m.cardsPadTopDp + m.nowHeightDp +
-                n * m.cardHeightDp + (n - 1) * m.gapDp
+                n * (m.cardHeightDp + m.gapDp)
             val exact = Math.ceil(needed.toDouble()).toInt() + 1
             assertEquals("刚好够 " + n + " 张时必须给 " + n + " 张", n, metrics(340, exact).rows)
             assertEquals("少 2dp 时必须只给 " + (n - 1) + " 张", n - 1, metrics(340, exact - 2).rows)

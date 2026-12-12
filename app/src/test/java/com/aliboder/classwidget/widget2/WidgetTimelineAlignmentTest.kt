@@ -35,7 +35,9 @@ class WidgetTimelineAlignmentTest {
         assertEquals("标签内边距 18rpx", 9f, WidgetTokens.TAG_PAD_H, 1e-4f)
         assertEquals("课名 --fs-headline 34rpx", 17f, WidgetTokens.CARD_TITLE, 1e-4f)
         assertEquals("地点 / 教师 --fs-label 26rpx", 13f, WidgetTokens.CARD_META, 1e-4f)
-        assertEquals("地点行最小高 36rpx", 18f, WidgetTokens.CARD_META_MIN_H, 1e-4f)
+        // ⚠️ 有意偏离设计：卡片改成「由内容撑高」之后，36rpx 的占位只会让每张卡变松，
+        //    按用户反馈收到 13sp 的实际行高（14dp）。改回 18 需同时改掉卡片 wrap_content。
+        assertEquals("地点行最小高（设计 36rpx，现按行高收到 14dp）", 14f, WidgetTokens.CARD_META_MIN_H, 1e-4f)
         assertEquals("段头日期 --fs-headline 34rpx", 17f, WidgetTokens.HEAD_DATE, 1e-4f)
         assertEquals("段头周几 --fs-body 30rpx", 15f, WidgetTokens.HEAD_WEEKDAY, 1e-4f)
         assertEquals("段头周次 25.5rpx", 12.75f, WidgetTokens.HEAD_WEEK, 1e-4f)

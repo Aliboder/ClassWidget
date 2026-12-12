@@ -91,8 +91,11 @@ object WidgetTokens {
     // ---------- 课程卡（.card / .cardx） ----------
     /** 设计卡高：内容 92.9rpx + 上下内边距 20rpx = 112.9rpx。 */
     val CARD_H = 56.45f
-    /** 上下内边距：10rpx。 */
-    val CARD_PAD_V = 5f
+    /**
+     * 上下内边距：设计值 10rpx = 5dp，但卡片现在由内容撑高，视觉上偏松 ——
+     * 用户反馈「单个事件的上下宽度收窄一点」，按 7rpx ≈ 3.5dp 收。
+     */
+    val CARD_PAD_V = 3.5f
     /** 右内边距：18rpx。 */
     val CARD_PAD_R = 9f
     /** 卡片圆角：--r-3 = 24rpx。 */
@@ -105,8 +108,11 @@ object WidgetTokens {
     val CARD_TITLE = 17f
     /** 地点 / 教师：--fs-label 26rpx。 */
     val CARD_META = 13f
-    /** 地点行最小高度：36rpx（无地点时也占位，卡高恒定）。 */
-    val CARD_META_MIN_H = 18f
+    /**
+     * 地点行最小高度：设计 36rpx = 18dp，是为了「无地点时也占位、卡高恒定」。
+     * 卡片改成内容撑高以后这个占位只会让卡变松，按 13sp 的实际行高收到 14dp。
+     */
+    val CARD_META_MIN_H = 14f
     /** 地点行元素间距：--sp-1 = 8rpx。 */
     val CARD_META_GAP = 4f
     /** 图标：26rpx。 */

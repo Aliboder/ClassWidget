@@ -63,8 +63,9 @@ object WidgetBuilder {
                 // 换天：段头只挂在当天第一张卡上，且段头自己吃掉「上一张卡的间距」
                 val header = if (firstDay) "" else dayLabelOf(current.start)
                 val firstCost = if (firstDay) 0f else metrics.dayHeaderHeightDp
-                if (used + firstCost + metrics.cardHeightDp > metrics.contentHeightDp + 0.01f) break
-                used += firstCost + metrics.cardHeightDp
+                // 每张卡都带底部间距，预算里一并算上（否则临界高度会多排一张）
+                if (used + firstCost + metrics.gapDp + metrics.cardHeightDp > metrics.contentHeightDp + 0.01f) break
+                used += firstCost + metrics.gapDp + metrics.cardHeightDp
                 rows.add(
                     rowOf(
                         s = cards[0],

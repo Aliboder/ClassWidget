@@ -128,8 +128,11 @@ object WidgetMetrics {
 
         val content = (safeH.toFloat() - padTop - padBottom - header - cardsTop - nowH).coerceAtLeast(0f)
         val dayHeader = tokens.HEAD_DATE * tokens.HEAD_LINE * scale * fontRatio + cardsTop
-        val rows = if (content < cardH) 0 else {
-            (((content + gap) / (cardH + gap)).toInt()).coerceIn(0, tokens.MAX_ROWS)
+        // ⚠️ 每张卡都带一个「底部间距」（布局里 layout_marginBottom = CARD_GAP），
+        //    所以一张卡实际占 cardH + gap。以前只算 (n-1) 个间距，临界情况下会多排一张、
+        //    最后一张被组件底边切掉半截（2026-12-12 手机实测）。
+        val rows = if (content < cardH + gap) 0 else {
+            ((content / (cardH + gap)).toInt()).coerceIn(0, tokens.MAX_ROWS)
         }
 
         return Metrics(
