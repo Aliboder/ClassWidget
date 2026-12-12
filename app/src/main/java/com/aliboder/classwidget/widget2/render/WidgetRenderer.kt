@@ -196,8 +196,11 @@ class WidgetRenderer(private val context: Context) {
             }
         }
 
-        // 卡高与卡片间距：高度只由 s 与系统字体缩放决定，绝不拉伸
-        rv.setViewLayoutHeight(card, metrics.cardRenderHeightDp, TypedValue.COMPLEX_UNIT_DIP)
+        // 卡高：**只给下限，让卡自己长高**。
+        // ⚠️ 不能下发固定高度：SP 文字是在**桌面进程**里按桌面的配置渲染的，
+        //    一旦它的字体比我们这边（App 进程）测出来的高，固定高度就会把地点/教师那行切掉。
+        //    minHeight 保住「比例基准」，wrap_content 保证「无论多大字都装得下」。
+        rv.setInt(card, "setMinimumHeight", px(metrics.cardRenderHeightDp))
         rv.setViewLayoutMargin(card, EDGE_BOTTOM, dp(WidgetTokens.CARD_GAP), TypedValue.COMPLEX_UNIT_DIP)
 
         val exam = row.exam

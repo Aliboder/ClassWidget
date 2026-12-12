@@ -32,9 +32,14 @@ object WidgetTokens {
     val MAX_FONT_PERCENT = 120
     val FONT_PERCENT_BASE = 100f
 
-    /** 系统字体缩放（scaledDensity / density）允许区间。 */
-    val MIN_TEXT_SCALE = 0.85f
-    val MAX_TEXT_SCALE = 1.6f
+    /**
+     * 系统字体缩放（scaledDensity / density）允许区间。
+     * ⚠️ 这个上下限**必须覆盖系统真实取值**：SP 文字是按系统缩放渲染的，盒子的换算若被
+     *    夹在更小的区间里，字就会比盒子高 —— 1.8 倍字体时卡片会被削掉一行（2026-12-12 实测）。
+     *    Android 14 起系统最大给到 2.0，这里按 2.0 兜底。
+     */
+    val MIN_TEXT_SCALE = 0.8f
+    val MAX_TEXT_SCALE = 2.0f
 
     val ALPHA_PERCENT_BASE = 100f
 
