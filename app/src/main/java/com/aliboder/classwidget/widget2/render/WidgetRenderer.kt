@@ -33,11 +33,21 @@ class WidgetRenderer(private val context: Context) {
         val metrics = state.metrics
         val density = context.resources.displayMetrics.density
 
+        /**
+         * 设计 dp → 下发 dp：先换算成像素、四舍五入，再换回 dp。
+         * ⚠️ 不这么做时尺寸会落在分数像素上（e.g. 56.45×1.07×2.75 = 166.1px），
+         *    桌面上再被裁切/合成一次就容易出现「边缘发虚 / 锯齿」。
+         */
+        fun snap(v: Float): Float = Math.round(v * density) / density
+
         /** 设计 dp → 下发 dp（只含等比缩放） */
-        fun dp(v: Float): Float = v * metrics.scale
+        fun dp(v: Float): Float = snap(v * metrics.scale)
 
         /** 设计 dp → 下发 dp（含系统字体缩放：装字的盒子） */
-        fun box(v: Float): Float = v * metrics.scale * metrics.textScale
+        fun box(v: Float): Float = snap(v * metrics.scale * metrics.textScale)
+
+        /** 装「某一类文字」的盒子：等比 + 系统字体缩放 + 该类字号百分比（打字大、盒子也要大） */
+        fun sized(v: Float, factor: Float): Float = snap(v * metrics.scale * metrics.textScale * factor)
 
         /** 下发 dp → 像素 */
         fun px(v: Float): Int = Math.round(v * density)
@@ -125,7 +135,7 @@ class WidgetRenderer(private val context: Context) {
         val radius = Drawables.radiusIndex(metrics.cardRadiusDp)
         for (i in 0 until WidgetTokens.MAX_ROWS) {
             bindRow(rv, i, state.rows.getOrNull(i), style, palette, metrics, radius,
-                dp = ::dp, box = ::box, px = ::px, sp = ::sp)
+                dp = ::dp, box = ::box, sized = ::sized, px = ::px, sp = ::sp)
         }
 
         // ---------------- 空态（一行居中灰字） ----------------
@@ -156,6 +166,7 @@ class WidgetRenderer(private val context: Context) {
         radius: Int,
         dp: (Float) -> Float,
         box: (Float) -> Float,
+        sized: (Float, Float) -> Float,
         px: (Float) -> Int,
         sp: (Float) -> Float
     ) {
@@ -222,18 +233,26 @@ class WidgetRenderer(private val context: Context) {
         rv.setViewLayoutMargin(SHEEN[i], EDGE_LEFT, dp(WidgetTokens.SHEEN_INSET), TypedValue.COMPLEX_UNIT_DIP)
         rv.setViewLayoutMargin(SHEEN[i], EDGE_RIGHT, dp(WidgetTokens.SHEEN_INSET), TypedValue.COMPLEX_UNIT_DIP)
 
-        // 左时间列
-        rv.setViewLayoutWidth(TCOL[i], dp(WidgetTokens.TCOL_W), TypedValue.COMPLEX_UNIT_DIP)
+        // 左时间列：宽度跟「时间」字号一起长，否则大字号下胶囊会顶出色条
+        val timeFactor = fontFactor(style, style.fontTime, style.fontTime)
+        val tagFactor = fontFactor(style, style.fontTag, style.fontTag)
+        rv.setViewLayoutWidth(TCOL[i], sized(WidgetTokens.TCOL_W, timeFactor), TypedValue.COMPLEX_UNIT_DIP)
         rv.setViewLayoutMargin(TCOL[i], EDGE_LEFT, dp(WidgetTokens.TCOL_LEFT), TypedValue.COMPLEX_UNIT_DIP)
 
         // 开始胶囊：课程色淡底（预混 30%）+ 正文色字
         val pillTint = Accent.mixOn(palette.cardBase, color, WidgetTokens.PILL_TINT_ALPHA)
+        val pillW = sized(WidgetTokens.TCOL_W, timeFactor)
+        val pillH = sized(WidgetTokens.PILL_H, timeFactor)
         rv.setImageViewResource(START_BG[i], Drawables.solidRound())
         rv.setInt(START_BG[i], "setColorFilter", pillTint)
+        // ⚠️ 必须显式给尺寸：FrameLayout 里「只有一个 match_parent 子节点」时，
+        //    wrap_content 的父容器不会回填尺寸，ImageView 会被量成 0 高（胶囊底就整块消失）。
+        rv.setViewLayoutWidth(START_BG[i], pillW, TypedValue.COMPLEX_UNIT_DIP)
+        rv.setViewLayoutHeight(START_BG[i], pillH, TypedValue.COMPLEX_UNIT_DIP)
         rv.setTextViewText(START[i], row.startText)
-        rv.setTextViewTextSize(START[i], TypedValue.COMPLEX_UNIT_SP, sp(WidgetTokens.PILL_TEXT * fontFactor(style, style.fontTime, style.fontTime)))
+        rv.setTextViewTextSize(START[i], TypedValue.COMPLEX_UNIT_SP, sp(WidgetTokens.PILL_TEXT * timeFactor))
         rv.setTextColor(START[i], if (exam) palette.onDanger else palette.text)
-        rv.setViewLayoutHeight(START[i], box(WidgetTokens.PILL_H), TypedValue.COMPLEX_UNIT_DIP)
+        rv.setViewLayoutHeight(START[i], sized(WidgetTokens.PILL_H, timeFactor), TypedValue.COMPLEX_UNIT_DIP)
         rv.setViewPadding(START[i], px(dp(WidgetTokens.PILL_PAD)), 0, px(dp(WidgetTokens.PILL_PAD)), 0)
 
         // 竖直虚线 + 结束胶囊（玻璃底，中性字）
@@ -248,10 +267,12 @@ class WidgetRenderer(private val context: Context) {
         rv.setViewVisibility(END_BOX[i], if (hasEnd) View.VISIBLE else View.GONE)
         if (hasEnd) {
             rv.setImageViewResource(END_BG[i], Drawables.tagGlass(palette.dark))
+            rv.setViewLayoutWidth(END_BG[i], pillW, TypedValue.COMPLEX_UNIT_DIP)
+            rv.setViewLayoutHeight(END_BG[i], pillH, TypedValue.COMPLEX_UNIT_DIP)
             rv.setTextViewText(END[i], row.endText)
-            rv.setTextViewTextSize(END[i], TypedValue.COMPLEX_UNIT_SP, sp(WidgetTokens.PILL_TEXT * fontFactor(style, style.fontTime, style.fontTime)))
+            rv.setTextViewTextSize(END[i], TypedValue.COMPLEX_UNIT_SP, sp(WidgetTokens.PILL_TEXT * timeFactor))
             rv.setTextColor(END[i], if (exam) palette.onDanger else palette.textVariant)
-            rv.setViewLayoutHeight(END[i], box(WidgetTokens.PILL_H), TypedValue.COMPLEX_UNIT_DIP)
+            rv.setViewLayoutHeight(END[i], sized(WidgetTokens.PILL_H, timeFactor), TypedValue.COMPLEX_UNIT_DIP)
             rv.setViewPadding(END[i], px(dp(WidgetTokens.PILL_PAD)), 0, px(dp(WidgetTokens.PILL_PAD)), 0)
         }
 
@@ -293,9 +314,9 @@ class WidgetRenderer(private val context: Context) {
             rv.setImageViewResource(KIND_RING[i], Drawables.ringFull())
             rv.setInt(KIND_RING[i], "setColorFilter", statusColor)
             rv.setTextViewText(KIND[i], row.statusLabel)
-            rv.setTextViewTextSize(KIND[i], TypedValue.COMPLEX_UNIT_SP, sp(WidgetTokens.TAG_TEXT * fontFactor(style, style.fontTag, style.fontTag)))
+            rv.setTextViewTextSize(KIND[i], TypedValue.COMPLEX_UNIT_SP, sp(WidgetTokens.TAG_TEXT * tagFactor))
             rv.setTextColor(KIND[i], if (live) palette.onPrimaryContainer else palette.textVariant)
-            rv.setViewLayoutHeight(KIND[i], box(WidgetTokens.TAG_H), TypedValue.COMPLEX_UNIT_DIP)
+            rv.setViewLayoutHeight(KIND[i], sized(WidgetTokens.TAG_H, tagFactor), TypedValue.COMPLEX_UNIT_DIP)
             rv.setViewPadding(KIND[i], px(dp(WidgetTokens.TAG_PAD_H)), 0, px(dp(WidgetTokens.TAG_PAD_H)), 0)
             rv.setViewLayoutMargin(KIND_BOX[i], EDGE_LEFT, dp(WidgetTokens.TITLE_TAG_GAP), TypedValue.COMPLEX_UNIT_DIP)
         }
@@ -312,9 +333,9 @@ class WidgetRenderer(private val context: Context) {
             rv.setImageViewResource(SRC_RING[i], Drawables.ringFull())
             rv.setInt(SRC_RING[i], "setColorFilter", sourceColor)
             rv.setTextViewText(SRC[i], row.sourceLabel)
-            rv.setTextViewTextSize(SRC[i], TypedValue.COMPLEX_UNIT_SP, sp(WidgetTokens.TAG_TEXT * fontFactor(style, style.fontTag, style.fontTag)))
+            rv.setTextViewTextSize(SRC[i], TypedValue.COMPLEX_UNIT_SP, sp(WidgetTokens.TAG_TEXT * tagFactor))
             rv.setTextColor(SRC[i], sourceColor)
-            rv.setViewLayoutHeight(SRC[i], box(WidgetTokens.TAG_H), TypedValue.COMPLEX_UNIT_DIP)
+            rv.setViewLayoutHeight(SRC[i], sized(WidgetTokens.TAG_H, tagFactor), TypedValue.COMPLEX_UNIT_DIP)
             rv.setViewPadding(SRC[i], px(dp(WidgetTokens.TAG_PAD_H)), 0, px(dp(WidgetTokens.TAG_PAD_H)), 0)
             rv.setViewLayoutMargin(SRC_BOX[i], EDGE_LEFT, dp(WidgetTokens.TAG_GAP), TypedValue.COMPLEX_UNIT_DIP)
         }

@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- App 时间线课程卡（2026-12-08 重做）：与小程序 timeline 卡片同一套视觉
-     时间列(开始胶囊/虚线/结束胶囊) + 课程色条 + 内容(课名+来源标 / 地点·教师) -->
+<!-- App 时间线课程卡 —— 与小程序 timeline 的 .card 同一套结构：
+     左时间列（开始胶囊 / 竖直虚线 / 结束胶囊）+ 课程色条 + 内容区（课名 + 状态标 + 来源标 / 地点·教师）。
+     尺寸照小程序 rpx÷2：卡内距 5/9/5、时间列 39dp（左距 7dp）、色条 6dp、胶囊 17dp、标签 19dp。 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/sc_root"
     android:layout_width="match_parent"
@@ -9,63 +10,75 @@
     android:background="@drawable/card_session_tl"
     android:gravity="center_vertical"
     android:orientation="horizontal"
-    android:paddingLeft="8dp"
-    android:paddingTop="8dp"
-    android:paddingRight="10dp"
-    android:paddingBottom="8dp">
+    android:paddingTop="5dp"
+    android:paddingBottom="5dp">
 
     <LinearLayout
-        android:layout_width="56dp"
+        android:id="@+id/sc_tcol"
+        android:layout_width="39dp"
         android:layout_height="wrap_content"
+        android:layout_marginStart="7dp"
         android:gravity="center_horizontal"
         android:orientation="vertical">
 
         <TextView
             android:id="@+id/sc_start"
-            android:layout_width="54dp"
-            android:layout_height="22dp"
+            android:layout_width="match_parent"
+            android:layout_height="17dp"
             android:fontFeatureSettings="tnum"
             android:gravity="center"
             android:includeFontPadding="false"
             android:maxLines="1"
-            android:textSize="12sp"
+            android:paddingLeft="4dp"
+            android:paddingRight="4dp"
+            android:textSize="11sp"
             android:textStyle="bold" />
 
         <ImageView
             android:id="@+id/sc_dash"
-            android:layout_width="2dp"
-            android:layout_height="6dp"
+            android:layout_width="1.5dp"
+            android:layout_height="7dp"
+            android:layout_marginTop="2.5dp"
+            android:layout_marginBottom="2.5dp"
             android:contentDescription="@null"
-            android:src="@drawable/w_dash" />
+            android:src="@drawable/tl_dash" />
 
         <TextView
             android:id="@+id/sc_end"
-            android:layout_width="54dp"
-            android:layout_height="20dp"
-            android:background="@drawable/w_pill_neutral"
+            android:layout_width="match_parent"
+            android:layout_height="17dp"
+            android:background="@drawable/tl_pill_glass"
             android:fontFeatureSettings="tnum"
             android:gravity="center"
             android:includeFontPadding="false"
             android:maxLines="1"
-            android:textSize="10.5sp" />
+            android:paddingLeft="4dp"
+            android:paddingRight="4dp"
+            android:textColor="@color/cw_on_surface_variant"
+            android:textSize="11sp" />
     </LinearLayout>
 
     <ImageView
         android:id="@+id/sc_strip"
-        android:layout_width="4dp"
+        android:layout_width="6dp"
         android:layout_height="match_parent"
         android:layout_marginStart="4dp"
+        android:layout_marginTop="6dp"
+        android:layout_marginBottom="6dp"
         android:contentDescription="@null"
         android:src="@drawable/w_course_bar" />
 
     <LinearLayout
+        android:id="@+id/sc_bd"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginStart="8dp"
+        android:layout_marginStart="4dp"
         android:layout_weight="1"
-        android:orientation="vertical">
+        android:orientation="vertical"
+        android:paddingEnd="9dp">
 
         <LinearLayout
+            android:id="@+id/sc_hd"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:gravity="center_vertical"
@@ -77,45 +90,83 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:ellipsize="end"
+                android:includeFontPadding="false"
                 android:maxLines="1"
-                android:textSize="16sp"
+                android:textColor="@color/cw_on_surface"
+                android:textSize="17sp"
                 android:textStyle="bold" />
 
             <TextView
-                android:id="@+id/sc_tag"
+                android:id="@+id/sc_tag_st"
                 android:layout_width="wrap_content"
                 android:layout_height="19dp"
-                android:layout_marginStart="6dp"
-                android:background="@drawable/w_pill_light"
+                android:layout_marginStart="8dp"
                 android:gravity="center"
+                android:includeFontPadding="false"
+                android:maxLines="1"
                 android:paddingLeft="9dp"
                 android:paddingRight="9dp"
-                android:textSize="10sp"
-                android:textStyle="bold" />
+                android:textSize="11sp" />
+
+            <TextView
+                android:id="@+id/sc_tag_src"
+                android:layout_width="wrap_content"
+                android:layout_height="19dp"
+                android:layout_marginStart="4dp"
+                android:gravity="center"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:paddingLeft="9dp"
+                android:paddingRight="9dp"
+                android:textSize="11sp" />
         </LinearLayout>
 
         <LinearLayout
+            android:id="@+id/sc_meta"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="3dp"
+            android:layout_marginTop="5dp"
             android:gravity="center_vertical"
+            android:minHeight="18dp"
             android:orientation="horizontal">
 
             <ImageView
-                android:layout_width="12dp"
-                android:layout_height="12dp"
+                android:id="@+id/sc_pin"
+                android:layout_width="13dp"
+                android:layout_height="13dp"
                 android:contentDescription="@null"
                 android:src="@drawable/ic_pin_sm" />
 
             <TextView
-                android:id="@+id/sc_sub"
+                android:id="@+id/sc_place"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="3dp"
                 android:layout_weight="1"
                 android:ellipsize="end"
+                android:includeFontPadding="false"
                 android:maxLines="1"
-                android:textSize="11.5sp" />
+                android:textColor="@color/cw_on_surface_variant"
+                android:textSize="13sp" />
+
+            <ImageView
+                android:id="@+id/sc_person"
+                android:layout_width="13dp"
+                android:layout_height="13dp"
+                android:layout_marginStart="4dp"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_person_sm" />
+
+            <TextView
+                android:id="@+id/sc_teacher"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="3dp"
+                android:ellipsize="end"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:textColor="@color/cw_on_surface_variant"
+                android:textSize="13sp" />
         </LinearLayout>
     </LinearLayout>
 </LinearLayout>

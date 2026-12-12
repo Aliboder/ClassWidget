@@ -8,7 +8,14 @@ data class SizeOverrides(
     val widthDp: Int = 0,
     val heightDp: Int = 0,
     /** 五类文字各自的百分比（统一模式时由上层填成同一个值） */
-    val fonts: FontPercents = FontPercents()
+    val fonts: FontPercents = FontPercents(),
+    /**
+     * 实测出来的卡高（dp）；0 = 用设计值 112.9rpx。
+     * ⚠️ 为什么要有它：设计卡高是「按小程序比例」算的，但**字体的实际行高因机而异**（中文字体
+     * 上行/下行比 Roboto 大）。120% 字号 + 行高大的机型上，课名 + 地点两行会比卡高还高 ⇒ 下沿被裁。
+     * 所以由上层用 Paint 量出「两行字 + 内距」的真实高度，取大者。
+     */
+    val cardHeightDp: Float = 0f
 )
 
 /** 五类字号的百分比（85~120）。统一模式 = 五项同值；精细模式 = 各自独立。 */
@@ -110,7 +117,8 @@ object WidgetMetrics {
         val cardsTop = tokens.CARDS_PAD_TOP * scale
         val header = tokens.HEAD_DATE * tokens.HEAD_LINE * scale * fontRatio
         val nowH = if (showNow) (tokens.NOW_H + tokens.NOW_PAD_BOTTOM) * scale * fontRatio else 0f
-        val cardH = tokens.CARD_H * scale * fontRatio
+        val cardH = if (overrides.cardHeightDp > 0f) overrides.cardHeightDp
+        else tokens.CARD_H * scale * fontRatio
 
         val content = (safeH.toFloat() - pad * 2f - header - cardsTop - nowH).coerceAtLeast(0f)
         val dayHeader = tokens.HEAD_DATE * tokens.HEAD_LINE * scale * fontRatio + cardsTop

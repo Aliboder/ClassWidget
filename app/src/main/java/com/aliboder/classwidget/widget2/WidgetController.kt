@@ -97,18 +97,63 @@ class WidgetController(context: Context) {
         style: Style,
         textScale: Float,
         showNow: Boolean
-    ): WidgetMetrics.Metrics = WidgetMetrics.compute(
-        widthDp = widthDp,
-        heightDp = heightDp,
-        tokens = WidgetTokens,
-        textScale = textScale,
-        overrides = SizeOverrides(
-            widthDp = style.sizeOverrideW,
-            heightDp = style.sizeOverrideH,
-            fonts = fontPercents(style)
-        ),
-        showNow = showNow
-    )
+    ): WidgetMetrics.Metrics {
+        // 卡高不能只按比例算：字体的实际行高因机而异，120% 字号下「课名 + 地点」两行可能
+        // 比设计卡高还高，下沿就会被裁。这里用 Paint 量一遍真实行高，取大者。
+        val effWidth = if (style.sizeOverrideW > 0) style.sizeOverrideW else widthDp
+        val safeWidth = if (effWidth > 0) effWidth else WidgetTokens.DEFAULT_WIDTH_DP
+        val scale = (safeWidth.toFloat() / WidgetTokens.BASE_WIDTH_DP)
+            .coerceIn(WidgetTokens.MIN_SCALE, WidgetTokens.MAX_SCALE)
+        return WidgetMetrics.compute(
+            widthDp = widthDp,
+            heightDp = heightDp,
+            tokens = WidgetTokens,
+            textScale = textScale,
+            overrides = SizeOverrides(
+                widthDp = style.sizeOverrideW,
+                heightDp = style.sizeOverrideH,
+                fonts = fontPercents(style),
+                cardHeightDp = measuredCardHeight(scale, textScale, style)
+            ),
+            showNow = showNow
+        )
+    }
+
+    /**
+     * 实测卡高：上下内距 + 课名行 + 行距 + 地点/教师行，再与设计卡高取大者。
+     * 纯测量，不改变比例；只在「字真的放不下」时才把卡撑高。
+     */
+    private fun measuredCardHeight(scale: Float, textScale: Float, style: Style): Float {
+        val dm = app.resources.displayMetrics
+        // 用默认字体量：与布局里没写 fontFamily 的 TextView 一致
+        val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+        fun lineHeightDp(sp: Float): Float {
+            paint.textSize = sp * dm.scaledDensity
+            val fm = paint.fontMetrics
+            return (fm.descent - fm.ascent) / dm.density
+        }
+        val fp = fontPercents(style)
+        fun factor(percent: Int): Float =
+            percent.coerceIn(WidgetTokens.MIN_FONT_PERCENT, WidgetTokens.MAX_FONT_PERCENT).toFloat() /
+                WidgetTokens.FONT_PERCENT_BASE
+        // 内容列：课名行（与标签取高者）+ 行距 + 地点行
+        val titleLine = lineHeightDp(WidgetTokens.CARD_TITLE * scale * factor(fp.course))
+        val tagBox = WidgetTokens.TAG_H * scale * textScale * factor(fp.tag)
+        val metaLine = maxOf(
+            lineHeightDp(WidgetTokens.CARD_META * scale * factor(fp.place)),
+            lineHeightDp(WidgetTokens.CARD_META * scale * factor(fp.teacher)),
+            WidgetTokens.CARD_META_MIN_H * scale * textScale
+        )
+        val contentCol = maxOf(titleLine, tagBox) +
+            WidgetTokens.CARD_CONTENT_GAP * scale * textScale + metaLine
+        // 时间列：两个胶囊 + 虚线（胶囊高度同样跟字号放大）
+        val pillH = WidgetTokens.PILL_H * scale * textScale * factor(fp.time)
+        val timeCol = pillH * 2f +
+            (WidgetTokens.DASH_H + WidgetTokens.DASH_MARGIN * 2f) * scale * textScale
+        val inner = maxOf(contentCol, timeCol)
+        val content = WidgetTokens.CARD_PAD_V * scale * textScale * 2f + inner
+        return maxOf(WidgetTokens.CARD_H * scale * textScale, content + 0.5f)
+    }
 
     /** 统一模式：五项都取 fontPercent；精细模式：各自独立。 */
     private fun fontPercents(style: Style): FontPercents =

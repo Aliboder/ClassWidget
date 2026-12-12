@@ -16,6 +16,7 @@
     <color name="cw_on_primary">#FF04241C</color>
     <color name="cw_primary_tint">#1A2ED3A6</color>
     <color name="cw_primary_container">#FF0E2A24</color>
+    <color name="cw_on_primary_container">#FF9FE8D1</color>
 
     <color name="cw_danger">#FFF87171</color>
     <color name="cw_danger_container">#FF2C1214</color>

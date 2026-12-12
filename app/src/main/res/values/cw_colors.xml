@@ -20,6 +20,7 @@
     <color name="cw_on_primary">#FFFFFFFF</color>
     <color name="cw_primary_tint">#1417A884</color>
     <color name="cw_primary_container">#FFE7F6F1</color>
+    <color name="cw_on_primary_container">#FF0A6B52</color>
 
     <!-- 功能色（考试 / 错误 / 日程） -->
     <color name="cw_danger">#FFB91C1C</color>

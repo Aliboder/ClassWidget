@@ -1,27 +1,55 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- 日期段头（小程序 .sec-hd）：12月8日 | 周二 ……… 第2周 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    android:gravity="center_vertical"
     android:orientation="horizontal"
-    android:paddingLeft="4dp"
     android:paddingTop="10dp"
-    android:paddingRight="4dp"
     android:paddingBottom="8dp">
 
     <TextView
-        android:id="@+id/dh_title"
-        android:layout_width="0dp"
+        android:id="@+id/dh_date"
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_weight="1"
-        android:fontFamily="sans-serif-medium"
-        android:textColor="@color/cw_on_surface_variant"
-        android:textSize="11sp"
+        android:includeFontPadding="false"
+        android:maxLines="1"
+        android:textColor="@color/cw_on_surface"
+        android:textSize="17sp"
         android:textStyle="bold" />
 
     <TextView
-        android:id="@+id/dh_count"
+        android:id="@+id/dh_sep"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:textColor="@color/cw_on_surface_tertiary"
-        android:textSize="11sp" />
+        android:layout_marginStart="4dp"
+        android:includeFontPadding="false"
+        android:text="|"
+        android:textColor="@color/cw_on_surface_variant"
+        android:textSize="13sp" />
+
+    <TextView
+        android:id="@+id/dh_weekday"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="4dp"
+        android:includeFontPadding="false"
+        android:maxLines="1"
+        android:textColor="@color/cw_on_surface_variant"
+        android:textSize="15sp" />
+
+    <View
+        android:layout_width="0dp"
+        android:layout_height="1dp"
+        android:layout_weight="1" />
+
+    <TextView
+        android:id="@+id/dh_week"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginEnd="4dp"
+        android:includeFontPadding="false"
+        android:maxLines="1"
+        android:textColor="@color/cw_on_surface_variant"
+        android:textSize="12.75sp" />
 </LinearLayout>
