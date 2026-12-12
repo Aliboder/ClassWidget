@@ -133,11 +133,18 @@ object WidgetTokens {
     val PILL_H = 17f
     /** 胶囊左右内边距：8rpx。 */
     val PILL_PAD = 4f
+    /** 胶囊上下内边距：2rpx（原 2dp，为给「胶囊离卡边」腾地方收到 1dp）。 */
+    val PILL_PAD_V = 1f
     /** 胶囊文字：--fs-caption 22rpx。 */
     val PILL_TEXT = 11f
-    /** 竖直虚线：3rpx 宽 × 14rpx 长。 */
+    /** 连接线：3rpx 宽 × 8rpx 长，**一段**（原来是两段，看着像断开的两个点）。 */
     val DASH_W = 1.5f
-    val DASH_H = 7f
+    val DASH_H = 4f
+    /**
+     * 时间列上下内缩：胶囊不再顶到卡片内边。
+     * 卡片高度 = max(文字列, 时间列) + 上下内距，时间列天生更高 ⇒ 不加这个胶囊就会贴着卡边。
+     */
+    val TCOL_INSET = 3f
     /** 虚线与上下胶囊：5rpx。 */
     val DASH_MARGIN = 2.5f
     /** 开始胶囊的课程色淡底比例（palette.fadeOf(col, 0.30)）。 */

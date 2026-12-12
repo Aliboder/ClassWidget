@@ -37,7 +37,7 @@
         <ImageView
             android:id="@+id/sc_dash"
             android:layout_width="1.5dp"
-            android:layout_height="7dp"
+            android:layout_height="4dp"
             android:layout_marginTop="2.5dp"
             android:layout_marginBottom="2.5dp"
             android:contentDescription="@null"

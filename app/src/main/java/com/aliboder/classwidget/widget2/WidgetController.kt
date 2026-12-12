@@ -141,7 +141,7 @@ class WidgetController(context: Context) {
                 WidgetTokens.FONT_PERCENT_BASE
         // 内容列：课名行（与标签取高者）+ 行距 + 地点行
         // 标签是 wrap_content + 2dp 上下内距（不再固定 19dp；与渲染器里的 PILL_PAD_V 一致）
-        val tagPad = 2f * 2f * scale * textScale
+        val tagPad = WidgetTokens.PILL_PAD_V * 2f * scale * textScale
         val titleLine = lineHeightDp(WidgetTokens.CARD_TITLE * scale * factor(fp.course))
         val tagBox = lineHeightDp(WidgetTokens.TAG_TEXT * scale * factor(fp.tag)) + tagPad
         val metaLine = maxOf(
@@ -153,8 +153,10 @@ class WidgetController(context: Context) {
             WidgetTokens.CARD_CONTENT_GAP * scale * textScale + metaLine
         // 时间列：两个胶囊（文字撑高 + 2dp 上下内距）+ 虚线
         val pillLine = lineHeightDp(WidgetTokens.PILL_TEXT * scale * factor(fp.time)) + tagPad
+        // 时间列 = 上内缩 + 胶囊 + 连接线 + 胶囊 + 下内缩（内缩保证胶囊不贴卡边）
         val timeCol = pillLine * 2f +
-            (WidgetTokens.DASH_H + WidgetTokens.DASH_MARGIN * 2f) * scale * textScale
+            (WidgetTokens.DASH_H + WidgetTokens.DASH_MARGIN * 2f) * scale * textScale +
+            WidgetTokens.TCOL_INSET * 2f * scale * textScale
         val inner = maxOf(contentCol, timeCol)
         return WidgetTokens.CARD_PAD_V * scale * textScale * 2f + inner + 0.5f
     }

@@ -27,7 +27,10 @@ class WidgetTimelineAlignmentTest {
         assertEquals("卡片圆角 --r-3 = 24rpx", 12f, WidgetTokens.CARD_RADIUS, 1e-4f)
         assertEquals("时间列左距 14rpx", 7f, WidgetTokens.TCOL_LEFT, 1e-4f)
         assertEquals("时间列宽 78rpx", 39f, WidgetTokens.TCOL_W, 1e-4f)
+        // 胶囊现在是「文字撑高 + 上下 1dp 内距」，PILL_H 只作为设计基准保留
         assertEquals("时间胶囊高 34rpx", 17f, WidgetTokens.PILL_H, 1e-4f)
+        // 连接线由两段改成一段，长度 7dp → 4dp
+        assertEquals("连接线长（设计 14rpx，单段后 4dp）", 4f, WidgetTokens.DASH_H, 1e-4f)
         assertEquals("胶囊文字 --fs-caption 22rpx", 11f, WidgetTokens.PILL_TEXT, 1e-4f)
         assertEquals("课程色条宽 12rpx", 6f, WidgetTokens.STRIP_W, 1e-4f)
         assertEquals("色条上下内缩 12rpx", 6f, WidgetTokens.STRIP_INSET, 1e-4f)

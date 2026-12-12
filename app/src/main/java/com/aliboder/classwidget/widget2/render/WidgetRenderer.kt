@@ -259,7 +259,16 @@ class WidgetRenderer(private val context: Context) {
         rv.setTextViewTextSize(START[i], TypedValue.COMPLEX_UNIT_SP, sp(WidgetTokens.PILL_TEXT * timeFactor))
         rv.setTextColor(START[i], if (exam) palette.onDanger else palette.text)
         // ⚠️ 不设固定高度：胶囊由文字撑开（宿主字更大时不会把字切头切脚）
-        rv.setViewPadding(START[i], px(dp(WidgetTokens.PILL_PAD)), px(dp(2f)), px(dp(WidgetTokens.PILL_PAD)), px(dp(2f)))
+        rv.setViewPadding(
+            START[i],
+            px(dp(WidgetTokens.PILL_PAD)), px(dp(WidgetTokens.PILL_PAD_V * metrics.textScale)),
+            px(dp(WidgetTokens.PILL_PAD)), px(dp(WidgetTokens.PILL_PAD_V * metrics.textScale))
+        )
+        // 胶囊离卡片内边至少 TCOL_INSET（dp 单位，宿主自己换算密度）
+        rv.setViewLayoutMargin(
+            START_BOX[i], EDGE_TOP,
+            dp(WidgetTokens.TCOL_INSET * metrics.textScale), TypedValue.COMPLEX_UNIT_DIP
+        )
 
         // 竖直虚线 + 结束胶囊（玻璃底，中性字）
         val hasEnd = row.endText.isNotEmpty()
@@ -277,7 +286,15 @@ class WidgetRenderer(private val context: Context) {
             rv.setTextViewText(END[i], row.endText)
             rv.setTextViewTextSize(END[i], TypedValue.COMPLEX_UNIT_SP, sp(WidgetTokens.PILL_TEXT * timeFactor))
             rv.setTextColor(END[i], if (exam) palette.onDanger else palette.textVariant)
-            rv.setViewPadding(END[i], px(dp(WidgetTokens.PILL_PAD)), px(dp(2f)), px(dp(WidgetTokens.PILL_PAD)), px(dp(2f)))
+            rv.setViewPadding(
+                END[i],
+                px(dp(WidgetTokens.PILL_PAD)), px(dp(WidgetTokens.PILL_PAD_V * metrics.textScale)),
+                px(dp(WidgetTokens.PILL_PAD)), px(dp(WidgetTokens.PILL_PAD_V * metrics.textScale))
+            )
+            rv.setViewLayoutMargin(
+                END_BOX[i], EDGE_BOTTOM,
+                dp(WidgetTokens.TCOL_INSET * metrics.textScale), TypedValue.COMPLEX_UNIT_DIP
+            )
         }
 
         // 课程色条（已结束褪到 35%）
@@ -405,6 +422,7 @@ class WidgetRenderer(private val context: Context) {
         val CARD_BG = intArrayOf(R.id.w_cardbg1, R.id.w_cardbg2, R.id.w_cardbg3, R.id.w_cardbg4, R.id.w_cardbg5, R.id.w_cardbg6)
         val FILL = intArrayOf(R.id.w_fill1, R.id.w_fill2, R.id.w_fill3, R.id.w_fill4, R.id.w_fill5, R.id.w_fill6)
         val TCOL = intArrayOf(R.id.w_tcol1, R.id.w_tcol2, R.id.w_tcol3, R.id.w_tcol4, R.id.w_tcol5, R.id.w_tcol6)
+        val START_BOX = intArrayOf(R.id.w_sbox1, R.id.w_sbox2, R.id.w_sbox3, R.id.w_sbox4, R.id.w_sbox5, R.id.w_sbox6)
         val START_BG = intArrayOf(R.id.w_sbg1, R.id.w_sbg2, R.id.w_sbg3, R.id.w_sbg4, R.id.w_sbg5, R.id.w_sbg6)
         val START = intArrayOf(R.id.w_start1, R.id.w_start2, R.id.w_start3, R.id.w_start4, R.id.w_start5, R.id.w_start6)
         val DASH = intArrayOf(R.id.w_dash1, R.id.w_dash2, R.id.w_dash3, R.id.w_dash4, R.id.w_dash5, R.id.w_dash6)
