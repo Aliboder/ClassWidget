@@ -221,13 +221,22 @@
                                 android:layout_height="match_parent"
                                 android:scaleType="fitXY" />
 
+                        <ImageView
+                            android:id="@+id/w_stub_a1"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:alpha="0"
+                            android:scaleType="fitXY" />
+
                             <TextView
                                 android:id="@+id/w_start1"
                                 android:layout_gravity="center"
                                 android:layout_width="wrap_content"
-                                android:layout_height="17dp"
+                                android:layout_height="wrap_content"
                                 android:gravity="center"
                                 android:includeFontPadding="false"
+                                android:paddingTop="2dp"
+                                android:paddingBottom="2dp"
                                 android:maxLines="1"
                                 android:paddingLeft="4dp"
                                 android:paddingRight="4dp"
@@ -254,13 +263,22 @@
                                 android:layout_height="match_parent"
                                 android:scaleType="fitXY" />
 
+                        <ImageView
+                            android:id="@+id/w_stub_b1"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:alpha="0"
+                            android:scaleType="fitXY" />
+
                             <TextView
                                 android:id="@+id/w_end1"
                                 android:layout_gravity="center"
                                 android:layout_width="wrap_content"
-                                android:layout_height="17dp"
+                                android:layout_height="wrap_content"
                                 android:gravity="center"
                                 android:includeFontPadding="false"
+                                android:paddingTop="2dp"
+                                android:paddingBottom="2dp"
                                 android:maxLines="1"
                                 android:paddingLeft="4dp"
                                 android:paddingRight="4dp"
@@ -319,9 +337,11 @@
                                 <TextView
                                     android:id="@+id/w_kind1"
                                     android:layout_width="wrap_content"
-                                    android:layout_height="19dp"
+                                    android:layout_height="wrap_content"
                                     android:gravity="center"
                                     android:includeFontPadding="false"
+                                android:paddingTop="2dp"
+                                android:paddingBottom="2dp"
                                     android:maxLines="1"
                                     android:paddingLeft="9dp"
                                     android:paddingRight="9dp"
@@ -349,9 +369,11 @@
                                 <TextView
                                     android:id="@+id/w_src1"
                                     android:layout_width="wrap_content"
-                                    android:layout_height="19dp"
+                                    android:layout_height="wrap_content"
                                     android:gravity="center"
                                     android:includeFontPadding="false"
+                                android:paddingTop="2dp"
+                                android:paddingBottom="2dp"
                                     android:maxLines="1"
                                     android:paddingLeft="9dp"
                                     android:paddingRight="9dp"
@@ -505,13 +527,22 @@
                                 android:layout_height="match_parent"
                                 android:scaleType="fitXY" />
 
+                        <ImageView
+                            android:id="@+id/w_stub_a2"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:alpha="0"
+                            android:scaleType="fitXY" />
+
                             <TextView
                                 android:id="@+id/w_start2"
                                 android:layout_gravity="center"
                                 android:layout_width="wrap_content"
-                                android:layout_height="17dp"
+                                android:layout_height="wrap_content"
                                 android:gravity="center"
                                 android:includeFontPadding="false"
+                                android:paddingTop="2dp"
+                                android:paddingBottom="2dp"
                                 android:maxLines="1"
                                 android:paddingLeft="4dp"
                                 android:paddingRight="4dp"
@@ -538,13 +569,22 @@
                                 android:layout_height="match_parent"
                                 android:scaleType="fitXY" />
 
+                        <ImageView
+                            android:id="@+id/w_stub_b2"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:alpha="0"
+                            android:scaleType="fitXY" />
+
                             <TextView
                                 android:id="@+id/w_end2"
                                 android:layout_gravity="center"
                                 android:layout_width="wrap_content"
-                                android:layout_height="17dp"
+                                android:layout_height="wrap_content"
                                 android:gravity="center"
                                 android:includeFontPadding="false"
+                                android:paddingTop="2dp"
+                                android:paddingBottom="2dp"
                                 android:maxLines="1"
                                 android:paddingLeft="4dp"
                                 android:paddingRight="4dp"
@@ -603,9 +643,11 @@
                                 <TextView
                                     android:id="@+id/w_kind2"
                                     android:layout_width="wrap_content"
-                                    android:layout_height="19dp"
+                                    android:layout_height="wrap_content"
                                     android:gravity="center"
                                     android:includeFontPadding="false"
+                                android:paddingTop="2dp"
+                                android:paddingBottom="2dp"
                                     android:maxLines="1"
                                     android:paddingLeft="9dp"
                                     android:paddingRight="9dp"
@@ -633,9 +675,11 @@
                                 <TextView
                                     android:id="@+id/w_src2"
                                     android:layout_width="wrap_content"
-                                    android:layout_height="19dp"
+                                    android:layout_height="wrap_content"
                                     android:gravity="center"
                                     android:includeFontPadding="false"
+                                android:paddingTop="2dp"
+                                android:paddingBottom="2dp"
                                     android:maxLines="1"
                                     android:paddingLeft="9dp"
                                     android:paddingRight="9dp"
@@ -789,13 +833,22 @@
                                 android:layout_height="match_parent"
                                 android:scaleType="fitXY" />
 
+                        <ImageView
+                            android:id="@+id/w_stub_a3"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:alpha="0"
+                            android:scaleType="fitXY" />
+
                             <TextView
                                 android:id="@+id/w_start3"
                                 android:layout_gravity="center"
                                 android:layout_width="wrap_content"
-                                android:layout_height="17dp"
+                                android:layout_height="wrap_content"
                                 android:gravity="center"
                                 android:includeFontPadding="false"
+                                android:paddingTop="2dp"
+                                android:paddingBottom="2dp"
                                 android:maxLines="1"
                                 android:paddingLeft="4dp"
                                 android:paddingRight="4dp"
@@ -822,13 +875,22 @@
                                 android:layout_height="match_parent"
                                 android:scaleType="fitXY" />
 
+                        <ImageView
+                            android:id="@+id/w_stub_b3"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:alpha="0"
+                            android:scaleType="fitXY" />
+
                             <TextView
                                 android:id="@+id/w_end3"
                                 android:layout_gravity="center"
                                 android:layout_width="wrap_content"
-                                android:layout_height="17dp"
+                                android:layout_height="wrap_content"
                                 android:gravity="center"
                                 android:includeFontPadding="false"
+                                android:paddingTop="2dp"
+                                android:paddingBottom="2dp"
                                 android:maxLines="1"
                                 android:paddingLeft="4dp"
                                 android:paddingRight="4dp"
@@ -887,9 +949,11 @@
                                 <TextView
                                     android:id="@+id/w_kind3"
                                     android:layout_width="wrap_content"
-                                    android:layout_height="19dp"
+                                    android:layout_height="wrap_content"
                                     android:gravity="center"
                                     android:includeFontPadding="false"
+                                android:paddingTop="2dp"
+                                android:paddingBottom="2dp"
                                     android:maxLines="1"
                                     android:paddingLeft="9dp"
                                     android:paddingRight="9dp"
@@ -917,9 +981,11 @@
                                 <TextView
                                     android:id="@+id/w_src3"
                                     android:layout_width="wrap_content"
-                                    android:layout_height="19dp"
+                                    android:layout_height="wrap_content"
                                     android:gravity="center"
                                     android:includeFontPadding="false"
+                                android:paddingTop="2dp"
+                                android:paddingBottom="2dp"
                                     android:maxLines="1"
                                     android:paddingLeft="9dp"
                                     android:paddingRight="9dp"
@@ -1073,13 +1139,22 @@
                                 android:layout_height="match_parent"
                                 android:scaleType="fitXY" />
 
+                        <ImageView
+                            android:id="@+id/w_stub_a4"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:alpha="0"
+                            android:scaleType="fitXY" />
+
                             <TextView
                                 android:id="@+id/w_start4"
                                 android:layout_gravity="center"
                                 android:layout_width="wrap_content"
-                                android:layout_height="17dp"
+                                android:layout_height="wrap_content"
                                 android:gravity="center"
                                 android:includeFontPadding="false"
+                                android:paddingTop="2dp"
+                                android:paddingBottom="2dp"
                                 android:maxLines="1"
                                 android:paddingLeft="4dp"
                                 android:paddingRight="4dp"
@@ -1106,13 +1181,22 @@
                                 android:layout_height="match_parent"
                                 android:scaleType="fitXY" />
 
+                        <ImageView
+                            android:id="@+id/w_stub_b4"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:alpha="0"
+                            android:scaleType="fitXY" />
+
                             <TextView
                                 android:id="@+id/w_end4"
                                 android:layout_gravity="center"
                                 android:layout_width="wrap_content"
-                                android:layout_height="17dp"
+                                android:layout_height="wrap_content"
                                 android:gravity="center"
                                 android:includeFontPadding="false"
+                                android:paddingTop="2dp"
+                                android:paddingBottom="2dp"
                                 android:maxLines="1"
                                 android:paddingLeft="4dp"
                                 android:paddingRight="4dp"
@@ -1171,9 +1255,11 @@
                                 <TextView
                                     android:id="@+id/w_kind4"
                                     android:layout_width="wrap_content"
-                                    android:layout_height="19dp"
+                                    android:layout_height="wrap_content"
                                     android:gravity="center"
                                     android:includeFontPadding="false"
+                                android:paddingTop="2dp"
+                                android:paddingBottom="2dp"
                                     android:maxLines="1"
                                     android:paddingLeft="9dp"
                                     android:paddingRight="9dp"
@@ -1201,9 +1287,11 @@
                                 <TextView
                                     android:id="@+id/w_src4"
                                     android:layout_width="wrap_content"
-                                    android:layout_height="19dp"
+                                    android:layout_height="wrap_content"
                                     android:gravity="center"
                                     android:includeFontPadding="false"
+                                android:paddingTop="2dp"
+                                android:paddingBottom="2dp"
                                     android:maxLines="1"
                                     android:paddingLeft="9dp"
                                     android:paddingRight="9dp"
@@ -1357,13 +1445,22 @@
                                 android:layout_height="match_parent"
                                 android:scaleType="fitXY" />
 
+                        <ImageView
+                            android:id="@+id/w_stub_a5"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:alpha="0"
+                            android:scaleType="fitXY" />
+
                             <TextView
                                 android:id="@+id/w_start5"
                                 android:layout_gravity="center"
                                 android:layout_width="wrap_content"
-                                android:layout_height="17dp"
+                                android:layout_height="wrap_content"
                                 android:gravity="center"
                                 android:includeFontPadding="false"
+                                android:paddingTop="2dp"
+                                android:paddingBottom="2dp"
                                 android:maxLines="1"
                                 android:paddingLeft="4dp"
                                 android:paddingRight="4dp"
@@ -1390,13 +1487,22 @@
                                 android:layout_height="match_parent"
                                 android:scaleType="fitXY" />
 
+                        <ImageView
+                            android:id="@+id/w_stub_b5"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:alpha="0"
+                            android:scaleType="fitXY" />
+
                             <TextView
                                 android:id="@+id/w_end5"
                                 android:layout_gravity="center"
                                 android:layout_width="wrap_content"
-                                android:layout_height="17dp"
+                                android:layout_height="wrap_content"
                                 android:gravity="center"
                                 android:includeFontPadding="false"
+                                android:paddingTop="2dp"
+                                android:paddingBottom="2dp"
                                 android:maxLines="1"
                                 android:paddingLeft="4dp"
                                 android:paddingRight="4dp"
@@ -1455,9 +1561,11 @@
                                 <TextView
                                     android:id="@+id/w_kind5"
                                     android:layout_width="wrap_content"
-                                    android:layout_height="19dp"
+                                    android:layout_height="wrap_content"
                                     android:gravity="center"
                                     android:includeFontPadding="false"
+                                android:paddingTop="2dp"
+                                android:paddingBottom="2dp"
                                     android:maxLines="1"
                                     android:paddingLeft="9dp"
                                     android:paddingRight="9dp"
@@ -1485,9 +1593,11 @@
                                 <TextView
                                     android:id="@+id/w_src5"
                                     android:layout_width="wrap_content"
-                                    android:layout_height="19dp"
+                                    android:layout_height="wrap_content"
                                     android:gravity="center"
                                     android:includeFontPadding="false"
+                                android:paddingTop="2dp"
+                                android:paddingBottom="2dp"
                                     android:maxLines="1"
                                     android:paddingLeft="9dp"
                                     android:paddingRight="9dp"
@@ -1641,13 +1751,22 @@
                                 android:layout_height="match_parent"
                                 android:scaleType="fitXY" />
 
+                        <ImageView
+                            android:id="@+id/w_stub_a6"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:alpha="0"
+                            android:scaleType="fitXY" />
+
                             <TextView
                                 android:id="@+id/w_start6"
                                 android:layout_gravity="center"
                                 android:layout_width="wrap_content"
-                                android:layout_height="17dp"
+                                android:layout_height="wrap_content"
                                 android:gravity="center"
                                 android:includeFontPadding="false"
+                                android:paddingTop="2dp"
+                                android:paddingBottom="2dp"
                                 android:maxLines="1"
                                 android:paddingLeft="4dp"
                                 android:paddingRight="4dp"
@@ -1674,13 +1793,22 @@
                                 android:layout_height="match_parent"
                                 android:scaleType="fitXY" />
 
+                        <ImageView
+                            android:id="@+id/w_stub_b6"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:alpha="0"
+                            android:scaleType="fitXY" />
+
                             <TextView
                                 android:id="@+id/w_end6"
                                 android:layout_gravity="center"
                                 android:layout_width="wrap_content"
-                                android:layout_height="17dp"
+                                android:layout_height="wrap_content"
                                 android:gravity="center"
                                 android:includeFontPadding="false"
+                                android:paddingTop="2dp"
+                                android:paddingBottom="2dp"
                                 android:maxLines="1"
                                 android:paddingLeft="4dp"
                                 android:paddingRight="4dp"
@@ -1739,9 +1867,11 @@
                                 <TextView
                                     android:id="@+id/w_kind6"
                                     android:layout_width="wrap_content"
-                                    android:layout_height="19dp"
+                                    android:layout_height="wrap_content"
                                     android:gravity="center"
                                     android:includeFontPadding="false"
+                                android:paddingTop="2dp"
+                                android:paddingBottom="2dp"
                                     android:maxLines="1"
                                     android:paddingLeft="9dp"
                                     android:paddingRight="9dp"
@@ -1769,9 +1899,11 @@
                                 <TextView
                                     android:id="@+id/w_src6"
                                     android:layout_width="wrap_content"
-                                    android:layout_height="19dp"
+                                    android:layout_height="wrap_content"
                                     android:gravity="center"
                                     android:includeFontPadding="false"
+                                android:paddingTop="2dp"
+                                android:paddingBottom="2dp"
                                     android:maxLines="1"
                                     android:paddingLeft="9dp"
                                     android:paddingRight="9dp"

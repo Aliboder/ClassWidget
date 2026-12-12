@@ -200,7 +200,9 @@ class WidgetRenderer(private val context: Context) {
         // ⚠️ 不能下发固定高度：SP 文字是在**桌面进程**里按桌面的配置渲染的，
         //    一旦它的字体比我们这边（App 进程）测出来的高，固定高度就会把地点/教师那行切掉。
         //    minHeight 保住「比例基准」，wrap_content 保证「无论多大字都装得下」。
-        rv.setInt(card, "setMinimumHeight", px(metrics.cardRenderHeightDp))
+        // 下限只取「设计卡高 × s」（t=1 时的比例），不含字体缩放：
+        // 宿主把字渲染得更大时，卡片跟着内容长；字更小时也不会塌成一条。
+        rv.setInt(card, "setMinimumHeight", px(WidgetTokens.CARD_H * metrics.scale))
         rv.setViewLayoutMargin(card, EDGE_BOTTOM, dp(WidgetTokens.CARD_GAP), TypedValue.COMPLEX_UNIT_DIP)
 
         val exam = row.exam
@@ -250,13 +252,12 @@ class WidgetRenderer(private val context: Context) {
         rv.setInt(START_BG[i], "setColorFilter", pillTint)
         // ⚠️ 必须显式给尺寸：FrameLayout 里「只有一个 match_parent 子节点」时，
         //    wrap_content 的父容器不会回填尺寸，ImageView 会被量成 0 高（胶囊底就整块消失）。
-        rv.setViewLayoutWidth(START_BG[i], pillW, TypedValue.COMPLEX_UNIT_DIP)
-        rv.setViewLayoutHeight(START_BG[i], pillH, TypedValue.COMPLEX_UNIT_DIP)
+
         rv.setTextViewText(START[i], row.startText)
         rv.setTextViewTextSize(START[i], TypedValue.COMPLEX_UNIT_SP, sp(WidgetTokens.PILL_TEXT * timeFactor))
         rv.setTextColor(START[i], if (exam) palette.onDanger else palette.text)
-        rv.setViewLayoutHeight(START[i], sized(WidgetTokens.PILL_H, timeFactor), TypedValue.COMPLEX_UNIT_DIP)
-        rv.setViewPadding(START[i], px(dp(WidgetTokens.PILL_PAD)), 0, px(dp(WidgetTokens.PILL_PAD)), 0)
+        // ⚠️ 不设固定高度：胶囊由文字撑开（宿主字更大时不会把字切头切脚）
+        rv.setViewPadding(START[i], px(dp(WidgetTokens.PILL_PAD)), px(dp(2f)), px(dp(WidgetTokens.PILL_PAD)), px(dp(2f)))
 
         // 竖直虚线 + 结束胶囊（玻璃底，中性字）
         val hasEnd = row.endText.isNotEmpty()
@@ -270,13 +271,11 @@ class WidgetRenderer(private val context: Context) {
         rv.setViewVisibility(END_BOX[i], if (hasEnd) View.VISIBLE else View.GONE)
         if (hasEnd) {
             rv.setImageViewResource(END_BG[i], Drawables.tagGlass(palette.dark))
-            rv.setViewLayoutWidth(END_BG[i], pillW, TypedValue.COMPLEX_UNIT_DIP)
-            rv.setViewLayoutHeight(END_BG[i], pillH, TypedValue.COMPLEX_UNIT_DIP)
+
             rv.setTextViewText(END[i], row.endText)
             rv.setTextViewTextSize(END[i], TypedValue.COMPLEX_UNIT_SP, sp(WidgetTokens.PILL_TEXT * timeFactor))
             rv.setTextColor(END[i], if (exam) palette.onDanger else palette.textVariant)
-            rv.setViewLayoutHeight(END[i], sized(WidgetTokens.PILL_H, timeFactor), TypedValue.COMPLEX_UNIT_DIP)
-            rv.setViewPadding(END[i], px(dp(WidgetTokens.PILL_PAD)), 0, px(dp(WidgetTokens.PILL_PAD)), 0)
+            rv.setViewPadding(END[i], px(dp(WidgetTokens.PILL_PAD)), px(dp(2f)), px(dp(WidgetTokens.PILL_PAD)), px(dp(2f)))
         }
 
         // 课程色条（已结束褪到 35%）
@@ -319,8 +318,7 @@ class WidgetRenderer(private val context: Context) {
             rv.setTextViewText(KIND[i], row.statusLabel)
             rv.setTextViewTextSize(KIND[i], TypedValue.COMPLEX_UNIT_SP, sp(WidgetTokens.TAG_TEXT * tagFactor))
             rv.setTextColor(KIND[i], if (live) palette.onPrimaryContainer else palette.textVariant)
-            rv.setViewLayoutHeight(KIND[i], sized(WidgetTokens.TAG_H, tagFactor), TypedValue.COMPLEX_UNIT_DIP)
-            rv.setViewPadding(KIND[i], px(dp(WidgetTokens.TAG_PAD_H)), 0, px(dp(WidgetTokens.TAG_PAD_H)), 0)
+            rv.setViewPadding(KIND[i], px(dp(WidgetTokens.TAG_PAD_H)), px(dp(2f)), px(dp(WidgetTokens.TAG_PAD_H)), px(dp(2f)))
             rv.setViewLayoutMargin(KIND_BOX[i], EDGE_LEFT, dp(WidgetTokens.TITLE_TAG_GAP), TypedValue.COMPLEX_UNIT_DIP)
         }
 
@@ -338,8 +336,7 @@ class WidgetRenderer(private val context: Context) {
             rv.setTextViewText(SRC[i], row.sourceLabel)
             rv.setTextViewTextSize(SRC[i], TypedValue.COMPLEX_UNIT_SP, sp(WidgetTokens.TAG_TEXT * tagFactor))
             rv.setTextColor(SRC[i], sourceColor)
-            rv.setViewLayoutHeight(SRC[i], sized(WidgetTokens.TAG_H, tagFactor), TypedValue.COMPLEX_UNIT_DIP)
-            rv.setViewPadding(SRC[i], px(dp(WidgetTokens.TAG_PAD_H)), 0, px(dp(WidgetTokens.TAG_PAD_H)), 0)
+            rv.setViewPadding(SRC[i], px(dp(WidgetTokens.TAG_PAD_H)), px(dp(2f)), px(dp(WidgetTokens.TAG_PAD_H)), px(dp(2f)))
             rv.setViewLayoutMargin(SRC_BOX[i], EDGE_LEFT, dp(WidgetTokens.TAG_GAP), TypedValue.COMPLEX_UNIT_DIP)
         }
 
