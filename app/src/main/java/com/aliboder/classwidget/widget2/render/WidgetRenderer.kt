@@ -56,8 +56,9 @@ class WidgetRenderer(private val context: Context) {
         fun sp(v: Float): Float = v * metrics.scale
 
         // ---------------- 外框 + 页面底色 ----------------
-        rv.setImageViewResource(R.id.w_bg, Drawables.rootRound(context, style.rootRadiusDp()))
-        rv.setInt(R.id.w_bg, "setColorFilter", palette.rootBg)
+        // 2026-12-19 玻璃：外框走半透明渐变 + 1dp 亮边（不再 setColorFilter，否则 alpha 渐变会被 SRC_ATOP 染实）。
+        // 透明度滑杆仍只叠在整块外框玻璃上（setAlpha 与 drawable 自身的 alpha 相乘）。
+        rv.setImageViewResource(R.id.w_bg, Drawables.rootGlass(context, style.rootRadiusDp(), palette.dark))
         rv.setFloat(R.id.w_bg, "setAlpha", style.alpha.coerceIn(0, 100).toFloat() / WidgetTokens.ALPHA_PERCENT_BASE)
         // 上下留白与左右不同：小程序顶部只有 4dp、底部 4dp（左右 16dp）
         rv.setViewPadding(

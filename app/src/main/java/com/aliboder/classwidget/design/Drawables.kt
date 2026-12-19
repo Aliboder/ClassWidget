@@ -21,6 +21,16 @@ object Drawables {
         R.drawable.cw_glass_dark_r4, R.drawable.cw_glass_dark_r8, R.drawable.cw_glass_dark_r12,
         R.drawable.cw_glass_dark_r16, R.drawable.cw_glass_dark_r20, R.drawable.cw_glass_dark_r24
     )
+    /** 外框玻璃只做 Style.ROOT_RADIUS 的 4 档（16/20/24/32dp），带 1dp 亮边。 */
+    private val ROOT_GLASS_RADII = intArrayOf(16, 20, 24, 32)
+    private val ROOT_GLASS_LIGHT = intArrayOf(
+        R.drawable.cw_root_glass_light_r16, R.drawable.cw_root_glass_light_r20,
+        R.drawable.cw_root_glass_light_r24, R.drawable.cw_root_glass_light_r32
+    )
+    private val ROOT_GLASS_DARK = intArrayOf(
+        R.drawable.cw_root_glass_dark_r16, R.drawable.cw_root_glass_dark_r20,
+        R.drawable.cw_root_glass_dark_r24, R.drawable.cw_root_glass_dark_r32
+    )
     private val RING = intArrayOf(
         R.drawable.cw_ring_r4, R.drawable.cw_ring_r8, R.drawable.cw_ring_r12,
         R.drawable.cw_ring_r16, R.drawable.cw_ring_r20, R.drawable.cw_ring_r24
@@ -86,18 +96,31 @@ object Drawables {
 
     fun dot(): Int = R.drawable.shape_dot
 
-    /**
-     * 外框圆角：Android 12+ 用系统的 system_app_widget_background_radius（官方要求与启动器裁剪一致），
-     * 其余版本用用户选择的档位。
-     */
-    fun rootRound(context: android.content.Context, styleDp: Int): Int {
-        if (android.os.Build.VERSION.SDK_INT < 31) return round(styleDp)
+    /** 实际外框圆角：Android 12+ 跟系统的 system_app_widget_background_radius，其余用用户档位。 */
+    private fun actualRootDp(context: android.content.Context, styleDp: Int): Int {
+        if (android.os.Build.VERSION.SDK_INT < 31) return styleDp
         return try {
             val px = context.resources.getDimensionPixelSize(android.R.dimen.system_app_widget_background_radius)
-            val dp = Math.round(px / context.resources.displayMetrics.density)
-            round(dp)
+            Math.round(px / context.resources.displayMetrics.density)
         } catch (e: Exception) {
-            round(styleDp)
+            styleDp
         }
+    }
+
+    /** 旧实色外框（仍供回退/兼容调用）：圆角映射同上。 */
+    fun rootRound(context: android.content.Context, styleDp: Int): Int = round(actualRootDp(context, styleDp))
+
+    /**
+     * 2026-12-19：组件外框玻璃 —— 半透明三档渐变 + 1dp 亮边。
+     * 只做 ROOT_GLASS_RADII 的四档；系统实际圆角不在四档时取最近档（32 以上仍取 32）。
+     * 不使用 setColorFilter：玻璃渐变本身含 alpha，SRC_ATOP 会把它染成实色灰板。
+     */
+    fun rootGlass(context: android.content.Context, styleDp: Int, dark: Boolean): Int {
+        val actual = actualRootDp(context, styleDp)
+        var best = 0
+        for (i in ROOT_GLASS_RADII.indices) {
+            if (Math.abs(ROOT_GLASS_RADII[i] - actual) < Math.abs(ROOT_GLASS_RADII[best] - actual)) best = i
+        }
+        return (if (dark) ROOT_GLASS_DARK else ROOT_GLASS_LIGHT)[best]
     }
 }

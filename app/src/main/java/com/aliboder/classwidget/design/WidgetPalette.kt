@@ -4,7 +4,8 @@ package com.aliboder.classwidget.design
  * 桌面组件的配色（显式给出，不依赖资源限定符）。
  *
  * 为什么要它：RemoteViews 在桌面进程里 inflate，`values-night` 跟着系统走、不跟应用内选择；
- * 而且小程序那套是 **半透明玻璃 + 主题色**，组件里没有 alpha 混合通道，只能**预混成实色**再下发。
+ * 而且小程序那套是 **半透明玻璃 + 主题色**；`setColorFilter` 不能吃带 alpha 的源图，所以这里只存**预混成实色**的
+ * 文字/描边/胶囊色。真正的半透明玻璃渐变由 `res/drawable/cw_glass_*` 与 `cw_root_glass_*` 承载（不经 palette 调色）。
  *
  * 色值来源：小程序 `theme/source.js` + `theme/accent.js`（与时间线同一张角色表）。
  * ⚠️ 半透明角色（glass / container-glass / tag 描边）都是「叠在卡面上」的等效实色：

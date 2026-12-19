@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- 玻璃卡面 v2：半透明三档渐变（左上亮 → 右下冷），与 cw_root_glass_* 同源；无真实背景模糊（RemoteViews 限制） -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-    <gradient android:angle="135" android:startColor="#8C262C34" android:endColor="#8C181C22" />
+    <gradient android:angle="135" android:startColor="#A8282E39" android:centerColor="#941D242E" android:endColor="#8512161E" />
     <corners android:radius="12dp" />
 </shape>
