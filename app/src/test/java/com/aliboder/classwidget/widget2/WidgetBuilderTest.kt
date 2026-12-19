@@ -212,15 +212,15 @@ class WidgetBuilderTest {
     }
 
     @Test
-    fun `日程的现在标线文案对齐 timeline`() {
+    fun `主页面 nowRow 对日程也用统一下课文案`() {
         val liveManual = TestFixtures.session("自习", 10, 0, 12, 0, kind = Kind.SCHEDULE)
         val liveState = build(TestFixtures.at(0, 11, 0), listOf(liveManual))
-        assertTrue(liveState.now!!.hint.startsWith("距结束"))
+        assertTrue(liveState.now!!.hint.startsWith("距下课"))
         assertTrue(liveState.now!!.ending)
 
         val nextManual = TestFixtures.session("自习", 14, 0, 16, 0, kind = Kind.SCHEDULE)
         val nextState = build(TestFixtures.at(0, 11, 0), listOf(nextManual))
-        assertTrue(nextState.now!!.hint.startsWith("距下一项日程"))
+        assertTrue(nextState.now!!.hint.startsWith("距下节课"))
         assertFalse(nextState.now!!.ending)
 
         val nextCourse = TestFixtures.session("数据结构", 14, 0, 16, 0)

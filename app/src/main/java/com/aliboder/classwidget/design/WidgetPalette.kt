@@ -4,12 +4,11 @@ package com.aliboder.classwidget.design
  * 桌面组件的配色（显式给出，不依赖资源限定符）。
  *
  * 为什么要它：RemoteViews 在桌面进程里 inflate，`values-night` 跟着系统走、不跟应用内选择；
- * 而且小程序那套是 **半透明玻璃 + 主题色**；`setColorFilter` 不能吃带 alpha 的源图，所以这里只存**预混成实色**的
- * 文字/描边/胶囊色。半透明玻璃渐变由 `res/drawable/cw_glass_*`（小程序 regular 的两档）承载；外框是页面背景渐变 `cw_page_bg_*`。
+ * 对齐基准改为「课表组件 App 主页面」TimelineAdapter 的实色样式（res/values[-night]/cw_colors.xml）：
+ * 卡面是实色 surface / danger_container，普通卡 1dp card_ring，进行中 1dp primary，无玻璃渐变。
+ * `setColorFilter` 不能带 alpha，所以卡片描边等做「叠在卡面上」的等效实色；统一经 [Accent.mixOn] 预混。
  *
- * 色值来源：小程序 `theme/source.js` + `theme/accent.js`（与时间线同一张角色表）。
- * ⚠️ 半透明角色（glass / container-glass / tag 描边）都是「叠在卡面上」的等效实色：
- *    卡面等效底色 = [cardBase]，预混统一经 [Accent.mixOn] 完成。
+ * 色值来源：App `cw_colors.xml` 的 cw_* 角色表；强调色仍取 `Accent.PRESETS`（编辑器可切换）。
  */
 data class WidgetPalette(
     val dark: Boolean,
@@ -41,11 +40,11 @@ data class WidgetPalette(
         private const val DARK_TEXT = 0xFFE9EDF0.toInt()
         private const val DARK_VARIANT = 0xFFA8B2BC.toInt()
 
-        /** 浅色卡面等效底色（白玻璃叠在 #F5F7F8 上 ≈ 白） */
+        /** App 主页面时间线 card surface（cw_surface）：浅色纯白、深色 #14181C。 */
         private const val LIGHT_CARD = 0xFFFFFFFF.toInt()
 
-        /** 深色卡面等效底色（rgba(38,44,52,.55) 叠在 #0B0E11 上 ≈ #1A1F24） */
-        private const val DARK_CARD = 0xFF1A1F24.toInt()
+        /** 深色 surface（cw_surface #14181C），不是旧玻璃等效底色 */
+        private const val DARK_CARD = 0xFF14181C.toInt()
 
         fun of(dark: Boolean, accentIndex: Int = 0): WidgetPalette {
             val accent = Accent.forDark(Accent.color(accentIndex), dark)
@@ -59,10 +58,10 @@ data class WidgetPalette(
                     // accent.js：深色 on-primary-container = p200（≈ 主色提亮 60%）
                     onPrimaryContainer = Accent.mixOn(accent, 0xFFFFFFFF.toInt(), 0.60f),
                     nowPill = Accent.mixOn(DARK_CARD, accent, 0.22f),
-                    // 时间线的考试身份色是数据调色板固定 EXAM #B91C1C（浅深同值）；不是主题 danger 亮色
-                    danger = 0xFFB91C1C.toInt(),
-                    // rgba(255,138,128,.18) 叠在卡面上
-                    dangerCard = Accent.mixOn(DARK_CARD, 0xFFFF8A80.toInt(), 0.18f),
+                    // App 主页面：cw_danger；深色 #F87171。
+                    danger = 0xFFF87171.toInt(),
+                    // App 主页面：cw_danger_container 实色（深色 #2C1214）
+                    dangerCard = 0xFF2C1214.toInt(),
                     onDanger = 0xFFFECACA.toInt(),
                     // accent.js：深色 tag-course = p200
                     tagCourse = Accent.mixOn(accent, 0xFFFFFFFF.toInt(), 0.60f),
@@ -70,8 +69,8 @@ data class WidgetPalette(
                     tagExam = 0xFFF87171.toInt(),
                     cardBase = DARK_CARD,
                     rootBg = 0xFF0B0E11.toInt(),
-                    // 对齐时间线标准玻璃 g__edge：深色固定 #2B3138（不跟主题色）
-                    edge = 0xFF2B3138.toInt()
+                    // App 主页面：cw_card_ring（白色 10% 叠在 surface 上，预混成不透明）
+                    edge = Accent.mixOn(DARK_CARD, 0xFFFFFFFF.toInt(), 0.10f)
                 )
             } else {
                 WidgetPalette(
@@ -84,16 +83,16 @@ data class WidgetPalette(
                     onPrimaryContainer = Accent.mixOn(accent, 0xFF000000.toInt(), 0.36f),
                     nowPill = Accent.mixOn(LIGHT_CARD, accent, 0.16f),
                     danger = 0xFFB91C1C.toInt(),
-                    // rgba(217,48,37,.12) 叠在卡面上
-                    dangerCard = Accent.mixOn(LIGHT_CARD, 0xFFD93025.toInt(), 0.12f),
+                    // App 主页面：cw_danger_container 实色 #FEF2F2
+                    dangerCard = 0xFFFEF2F2.toInt(),
                     onDanger = 0xFFB91C1C.toInt(),
                     tagCourse = Accent.mixOn(accent, 0xFF000000.toInt(), 0.36f),
                     tagManual = 0xFF7C52DB.toInt(),
                     tagExam = 0xFFB91C1C.toInt(),
                     cardBase = LIGHT_CARD,
                     rootBg = 0xFFF5F7F8.toInt(),
-                    // 对齐时间线 g__edge：浅色 80% 白色亮边 + 20% 主题主色（预混成实色，环用 setColorFilter）
-                    edge = Accent.mixOn(LIGHT_CARD, accent, 0.20f)
+                    // App 主页面：cw_card_ring（#14181C 10% 叠在白色 surface 上，预混成不透明）
+                    edge = Accent.mixOn(LIGHT_CARD, 0xFF14181C.toInt(), 0.10f)
                 )
             }
         }

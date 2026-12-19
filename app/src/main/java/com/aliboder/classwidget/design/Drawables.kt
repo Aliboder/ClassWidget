@@ -5,32 +5,14 @@ import com.aliboder.classwidget.R
 /**
  * 圆角资源（RemoteViews 不能运行时改 shape 圆角，只能换预生成资源）。
  *
- * 小程序里所有圆角都是 rpx（随屏宽缩放），组件里只能**量化到台阶**再取资源：
- * 卡片 / 进度填充用 [radii] 六档（4~24dp），覆盖率最高的 s 区间（0.3~2.0）。
+ * 课表组件 App 主页面时间线用 12dp 卡片圆角；组件仍按等比缩放量化到台阶再取资源：
+ * 卡片实色面 / 1dp 环用 [radii] 六档（4~24dp），覆盖率最高的 s 区间（0.3~2.0）。
  */
 object Drawables {
 
-    /** 卡片圆角台阶（dp）——与 cw_glass/cw_ring/cw_solid/cw_fill_left 六套资源一一对应 */
+    /** 卡片圆角台阶（dp）——与 cw_ring/cw_solid 等六档资源一一对应 */
     val RADII = intArrayOf(4, 8, 12, 16, 20, 24)
 
-    private val GLASS_LIGHT = intArrayOf(
-        R.drawable.cw_glass_light_r4, R.drawable.cw_glass_light_r8, R.drawable.cw_glass_light_r12,
-        R.drawable.cw_glass_light_r16, R.drawable.cw_glass_light_r20, R.drawable.cw_glass_light_r24
-    )
-    private val GLASS_DARK = intArrayOf(
-        R.drawable.cw_glass_dark_r4, R.drawable.cw_glass_dark_r8, R.drawable.cw_glass_dark_r12,
-        R.drawable.cw_glass_dark_r16, R.drawable.cw_glass_dark_r20, R.drawable.cw_glass_dark_r24
-    )
-    /** 时间线页背景（不是玻璃）：对齐小程序 .home 的 glass-bg-a/b 垂直渐变；四档根圆角。 */
-    private val ROOT_BG_RADII = intArrayOf(16, 20, 24, 32)
-    private val ROOT_BG_LIGHT = intArrayOf(
-        R.drawable.cw_page_bg_light_r16, R.drawable.cw_page_bg_light_r20,
-        R.drawable.cw_page_bg_light_r24, R.drawable.cw_page_bg_light_r32
-    )
-    private val ROOT_BG_DARK = intArrayOf(
-        R.drawable.cw_page_bg_dark_r16, R.drawable.cw_page_bg_dark_r20,
-        R.drawable.cw_page_bg_dark_r24, R.drawable.cw_page_bg_dark_r32
-    )
     private val RING = intArrayOf(
         R.drawable.cw_ring_r4, R.drawable.cw_ring_r8, R.drawable.cw_ring_r12,
         R.drawable.cw_ring_r16, R.drawable.cw_ring_r20, R.drawable.cw_ring_r24
@@ -67,13 +49,10 @@ object Drawables {
         return best
     }
 
-    /** 玻璃卡面（160deg 渐变 + 圆角），浅/深各一套 */
-    fun glass(index: Int, dark: Boolean): Int = (if (dark) GLASS_DARK else GLASS_LIGHT)[index.coerceIn(0, RADII.lastIndex)]
-
-    /** 1px 描边环（透明中心，运行时着色）：玻璃细边 / 进行中描边共用 */
+    /** 1px 描边环（透明中心，运行时着色）：App 主页面卡片的 card_ring / 进行中 primary 共用 */
     fun ring(index: Int): Int = RING[index.coerceIn(0, RADII.lastIndex)]
 
-    /** 实心圆角块（考试卡面等着色） */
+    /** 实心圆角块：App 主页面普通/进行中 surface、考试 danger_container 卡面，以及标签/胶囊底 */
     fun solid(index: Int): Int = SOLID[index.coerceIn(0, RADII.lastIndex)]
 
     /** 只有左侧两个圆角的实心块（进行中进度填充） */
@@ -84,9 +63,6 @@ object Drawables {
 
     /** 胶囊 / 圆点 / 细线（999dp 圆角，任意尺寸都是胶囊） */
     fun solidRound(): Int = R.drawable.cw_solid_round
-
-    /** 标签玻璃底（与卡面同源） */
-    fun tagGlass(dark: Boolean): Int = if (dark) R.drawable.cw_tag_glass_dark else R.drawable.cw_tag_glass_light
 
     /** 起止时间之间的竖直虚线 */
     fun dash(dark: Boolean): Int = if (dark) R.drawable.cw_dash_dark else R.drawable.cw_dash_light
@@ -107,16 +83,4 @@ object Drawables {
     /** 旧实色外框（仍供回退/兼容调用）：圆角映射同上。 */
     fun rootRound(context: android.content.Context, styleDp: Int): Int = round(actualRootDp(context, styleDp))
 
-    /**
-     * 2026-12-19 对齐时间线：外框只做小程序 .home 的页面背景渐变（--c-glass-bg-a/b 180deg），
-     * 不是自创玻璃外框，无 stroke；只做 ROOT_BG_RADII 四档，系统实际圆角取最近档。
-     */
-    fun rootBackground(context: android.content.Context, styleDp: Int, dark: Boolean): Int {
-        val actual = actualRootDp(context, styleDp)
-        var best = 0
-        for (i in ROOT_BG_RADII.indices) {
-            if (Math.abs(ROOT_BG_RADII[i] - actual) < Math.abs(ROOT_BG_RADII[best] - actual)) best = i
-        }
-        return (if (dark) ROOT_BG_DARK else ROOT_BG_LIGHT)[best]
-    }
 }

@@ -4,7 +4,7 @@
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/cw_glass_light_r12">
+    android:background="@color/cw_sunken">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -97,7 +97,7 @@
             android:layout_width="match_parent"
             android:layout_height="56dp"
             android:layout_marginTop="8dp"
-            android:background="@drawable/cw_glass_light_r12"
+            android:background="@drawable/card_session_tl"
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
@@ -131,7 +131,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="17dp"
-                    android:background="@drawable/cw_tag_glass_light"
+                    android:background="@drawable/cw_solid_round"
                     android:gravity="center"
                     android:paddingStart="4dp"
                     android:paddingEnd="4dp"
@@ -181,7 +181,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="19dp"
                         android:layout_marginStart="4dp"
-                        android:background="@drawable/cw_tag_glass_light"
+                        android:background="@drawable/cw_solid_round"
                         android:gravity="center"
                         android:paddingStart="9dp"
                         android:paddingEnd="9dp"

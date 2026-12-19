@@ -56,9 +56,10 @@ class WidgetRenderer(private val context: Context) {
         fun sp(v: Float): Float = v * metrics.scale
 
         // ---------------- 外框 + 页面底色 ----------------
-        // 对齐小程序时间线：外框只画 .home 的页面背景渐变（glass-bg-a/b 180deg），不再自创玻璃外框/描边。
+        // 对齐课表组件 App 主页面 timeline：整页底色是 cw_sunken 实色（F5F7F8 / 0B0E11），不是玻璃渐变。
         // 透明度滑杆仍叠在整块外框背景上（setAlpha）。
-        rv.setImageViewResource(R.id.w_bg, Drawables.rootBackground(context, style.rootRadiusDp(), palette.dark))
+        rv.setImageViewResource(R.id.w_bg, Drawables.rootRound(context, style.rootRadiusDp()))
+        rv.setInt(R.id.w_bg, "setColorFilter", palette.rootBg)
         rv.setFloat(R.id.w_bg, "setAlpha", style.alpha.coerceIn(0, 100).toFloat() / WidgetTokens.ALPHA_PERCENT_BASE)
         // 上下留白与左右不同：小程序顶部只有 4dp、底部 4dp（左右 16dp）
         rv.setViewPadding(
@@ -213,33 +214,18 @@ class WidgetRenderer(private val context: Context) {
         val live = row.progressPct >= 0
         val color = if (exam) palette.danger else row.barColor
 
-        // 卡面：考试 = danger-container 淡红；其余 = 玻璃渐变（与 .cardx 同源）
-        if (exam) {
-            rv.setImageViewResource(CARD_BG[i], Drawables.solid(radius))
-            rv.setInt(CARD_BG[i], "setColorFilter", palette.dangerCard)
-        } else {
-            rv.setImageViewResource(CARD_BG[i], Drawables.glass(radius, palette.dark))
-        }
+        // 对齐 App 主页面 TimelineAdapter.CourseVH：
+        //   · 普通 / 进行中：实色 surface；考试：实色 danger-container；
+        //   · 只有进行中描边换 primary，普通与考试都用 card_ring；不再有玻璃渐变、进度填充或课程色高亮环。
+        rv.setImageViewResource(CARD_BG[i], Drawables.solid(radius))
+        rv.setInt(CARD_BG[i], "setColorFilter", if (exam) palette.dangerCard else palette.cardBase)
+        rv.setViewVisibility(FILL[i], View.GONE)
 
-        // 进行中（对齐 timeline）：
-        //   · 进度填充 = 课程色 rgba(col, 38%) 直接叠在玻璃底上（小程序 inline linear-gradient(to right, fillBg, transparent)）
-        //     —— 用原色 + 整层 alpha 的 ImageView，不预混成不透明色，才能透出底下的玻璃渐变；
-        //   · 2rpx（此处 1dp）外环 = 课程色 ev.color（--card-ring），不是主题主色。
-        if (live) {
-            rv.setViewVisibility(FILL[i], View.VISIBLE)
-            rv.setImageViewResource(FILL[i], Drawables.fillLeft(radius))
-            rv.setInt(FILL[i], "setColorFilter", color)
-            rv.setFloat(FILL[i], "setAlpha", WidgetTokens.FILL_ALPHA)
-            rv.setViewLayoutWidth(FILL[i], metrics.cardWidthDp * (row.progressPct / 100f), TypedValue.COMPLEX_UNIT_DIP)
-        } else {
-            rv.setViewVisibility(FILL[i], View.GONE)
-        }
-
-        // 环：普通态是 ui-glass 的 lab-edge（palette.edge）；进行中换成课程色（.card__ring 的 --card-ring: ev.color）。
+        // 1dp 环：进行中用主色，其余用 card_ring（palette.edge）。
         // ⚠️ 描边用的是「透明 solid + stroke」的 shape：只有 stroke 的 shape 一旦被 setColorFilter
         //    （SRC_ATOP），整块会被填成实心，把卡片内容全盖住（2026-12-12 实测踩过）。
         rv.setImageViewResource(RING[i], Drawables.ring(radius))
-        rv.setInt(RING[i], "setColorFilter", if (live) color else palette.edge)
+        rv.setInt(RING[i], "setColorFilter", if (live) palette.primary else palette.edge)
 
         // 2026-12-19 对齐时间线现行 ui-glass：标准玻璃已删除顶部 sheen，组件也不再画顶部高光条。
 
@@ -248,13 +234,12 @@ class WidgetRenderer(private val context: Context) {
         val tagFactor = fontFactor(style, style.fontTag, style.fontTag)
         rv.setViewLayoutMargin(TCOL[i], EDGE_LEFT, dp(WidgetTokens.TCOL_LEFT), TypedValue.COMPLEX_UNIT_DIP)
 
-        // 开始胶囊（对齐 .tm-pill--s）：课程色 rgba(col, 30%) 半透明底 + 正文色字，不加描边，也不铺玻璃渐变。
-        // ImageView 用原色 + setAlpha(0.30)，让卡面的玻璃渐变透过来（不是预混实色）。
+        // 开始胶囊：对齐 App 主页面 TimelineAdapter：实色 = surface 混课程色 30%（不透明），不是透明叠玻璃。
+        val pillTint = Accent.mixOn(palette.cardBase, color, WidgetTokens.PILL_TINT_ALPHA)
         val pillW = sized(WidgetTokens.TCOL_W, timeFactor)
         val pillH = sized(WidgetTokens.PILL_H, timeFactor)
         rv.setImageViewResource(START_BG[i], Drawables.solidRound())
-        rv.setInt(START_BG[i], "setColorFilter", color)
-        rv.setFloat(START_BG[i], "setAlpha", WidgetTokens.PILL_TINT_ALPHA)
+        rv.setInt(START_BG[i], "setColorFilter", pillTint)
         // ⚠️ 必须显式给尺寸：FrameLayout 里「只有一个 match_parent 子节点」时，
         //    wrap_content 的父容器不会回填尺寸，ImageView 会被量成 0 高（胶囊底就整块消失）。
 
@@ -284,7 +269,9 @@ class WidgetRenderer(private val context: Context) {
 
         rv.setViewVisibility(END_BOX[i], if (hasEnd) View.VISIBLE else View.GONE)
         if (hasEnd) {
-            rv.setImageViewResource(END_BG[i], Drawables.tagGlass(palette.dark))
+            // 结束胶囊：App 主页面 tl_pill_glass 实为 cw_sunken 实色，不是渐变玻璃
+            rv.setImageViewResource(END_BG[i], Drawables.solidRound())
+            rv.setInt(END_BG[i], "setColorFilter", palette.rootBg)
 
             rv.setTextViewText(END[i], row.endText)
             rv.setTextViewTextSize(END[i], TypedValue.COMPLEX_UNIT_SP, sp(WidgetTokens.PILL_TEXT * timeFactor))
@@ -334,7 +321,8 @@ class WidgetRenderer(private val context: Context) {
         rv.setViewVisibility(KIND_BOX[i], if (hasStatus) View.VISIBLE else View.GONE)
         if (hasStatus) {
             val statusColor = if (live) palette.primary else palette.textVariant
-            rv.setImageViewResource(KIND_BG[i], Drawables.tagGlass(palette.dark))
+            rv.setImageViewResource(KIND_BG[i], Drawables.solidRound())
+            rv.setInt(KIND_BG[i], "setColorFilter", palette.cardBase)
             rv.setImageViewResource(KIND_RING[i], Drawables.ringFull())
             rv.setInt(KIND_RING[i], "setColorFilter", statusColor)
             rv.setTextViewText(KIND[i], row.statusLabel)
@@ -352,7 +340,8 @@ class WidgetRenderer(private val context: Context) {
                 row.kind == Kind.SCHEDULE -> palette.tagManual
                 else -> palette.tagCourse
             }
-            rv.setImageViewResource(SRC_BG[i], Drawables.tagGlass(palette.dark))
+            rv.setImageViewResource(SRC_BG[i], Drawables.solidRound())
+            rv.setInt(SRC_BG[i], "setColorFilter", palette.cardBase)
             rv.setImageViewResource(SRC_RING[i], Drawables.ringFull())
             rv.setInt(SRC_RING[i], "setColorFilter", sourceColor)
             rv.setTextViewText(SRC[i], row.sourceLabel)
