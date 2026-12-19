@@ -56,9 +56,9 @@ class WidgetRenderer(private val context: Context) {
         fun sp(v: Float): Float = v * metrics.scale
 
         // ---------------- 外框 + 页面底色 ----------------
-        // 2026-12-19 玻璃：外框走半透明渐变 + 1dp 亮边（不再 setColorFilter，否则 alpha 渐变会被 SRC_ATOP 染实）。
-        // 透明度滑杆仍只叠在整块外框玻璃上（setAlpha 与 drawable 自身的 alpha 相乘）。
-        rv.setImageViewResource(R.id.w_bg, Drawables.rootGlass(context, style.rootRadiusDp(), palette.dark))
+        // 对齐小程序时间线：外框只画 .home 的页面背景渐变（glass-bg-a/b 180deg），不再自创玻璃外框/描边。
+        // 透明度滑杆仍叠在整块外框背景上（setAlpha）。
+        rv.setImageViewResource(R.id.w_bg, Drawables.rootBackground(context, style.rootRadiusDp(), palette.dark))
         rv.setFloat(R.id.w_bg, "setAlpha", style.alpha.coerceIn(0, 100).toFloat() / WidgetTokens.ALPHA_PERCENT_BASE)
         // 上下留白与左右不同：小程序顶部只有 4dp、底部 4dp（左右 16dp）
         rv.setViewPadding(
@@ -237,10 +237,7 @@ class WidgetRenderer(private val context: Context) {
         rv.setImageViewResource(RING[i], Drawables.ring(radius))
         rv.setInt(RING[i], "setColorFilter", if (live) palette.primary else palette.edge)
 
-        // 顶部高光条（.sheen）
-        rv.setImageViewResource(SHEEN[i], Drawables.sheen(palette.dark))
-        rv.setViewLayoutMargin(SHEEN[i], EDGE_LEFT, dp(WidgetTokens.SHEEN_INSET), TypedValue.COMPLEX_UNIT_DIP)
-        rv.setViewLayoutMargin(SHEEN[i], EDGE_RIGHT, dp(WidgetTokens.SHEEN_INSET), TypedValue.COMPLEX_UNIT_DIP)
+        // 2026-12-19 对齐时间线现行 ui-glass：标准玻璃已删除顶部 sheen，组件也不再画顶部高光条。
 
         // 左时间列：宽度由胶囊自己撑（wrap_content），这里只给左距
         val timeFactor = fontFactor(style, style.fontTime, style.fontTime)
@@ -447,6 +444,5 @@ class WidgetRenderer(private val context: Context) {
         val PERSON = intArrayOf(R.id.w_person1, R.id.w_person2, R.id.w_person3, R.id.w_person4, R.id.w_person5, R.id.w_person6)
         val TEACHER = intArrayOf(R.id.w_teacher1, R.id.w_teacher2, R.id.w_teacher3, R.id.w_teacher4, R.id.w_teacher5, R.id.w_teacher6)
         val RING = intArrayOf(R.id.w_ring1, R.id.w_ring2, R.id.w_ring3, R.id.w_ring4, R.id.w_ring5, R.id.w_ring6)
-        val SHEEN = intArrayOf(R.id.w_sheen1, R.id.w_sheen2, R.id.w_sheen3, R.id.w_sheen4, R.id.w_sheen5, R.id.w_sheen6)
     }
 }

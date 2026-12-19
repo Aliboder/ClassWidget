@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 对齐小程序时间线页背景：.home 的 linear-gradient(180deg, -c-glass-bg-a, c-glass-bg-b)。不是 glass 外框、无描边。 -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <gradient android:angle="270" android:startColor="#FCFDFF" android:endColor="#E2E9F3" />
+    <corners android:radius="32dp" />
+</shape>

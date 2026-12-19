@@ -5,7 +5,7 @@ package com.aliboder.classwidget.design
  *
  * 为什么要它：RemoteViews 在桌面进程里 inflate，`values-night` 跟着系统走、不跟应用内选择；
  * 而且小程序那套是 **半透明玻璃 + 主题色**；`setColorFilter` 不能吃带 alpha 的源图，所以这里只存**预混成实色**的
- * 文字/描边/胶囊色。真正的半透明玻璃渐变由 `res/drawable/cw_glass_*` 与 `cw_root_glass_*` 承载（不经 palette 调色）。
+ * 文字/描边/胶囊色。半透明玻璃渐变由 `res/drawable/cw_glass_*`（小程序 regular 的两档）承载；外框是页面背景渐变 `cw_page_bg_*`。
  *
  * 色值来源：小程序 `theme/source.js` + `theme/accent.js`（与时间线同一张角色表）。
  * ⚠️ 半透明角色（glass / container-glass / tag 描边）都是「叠在卡面上」的等效实色：
@@ -69,7 +69,8 @@ data class WidgetPalette(
                     tagExam = 0xFFF87171.toInt(),
                     cardBase = DARK_CARD,
                     rootBg = 0xFF0B0E11.toInt(),
-                    edge = Accent.mixOn(DARK_CARD, 0xFFFFFFFF.toInt(), 0.10f)
+                    // 对齐时间线标准玻璃 g__edge：深色固定 #2B3138（不跟主题色）
+                    edge = 0xFF2B3138.toInt()
                 )
             } else {
                 WidgetPalette(
@@ -90,8 +91,8 @@ data class WidgetPalette(
                     tagExam = 0xFFB91C1C.toInt(),
                     cardBase = LIGHT_CARD,
                     rootBg = 0xFFF5F7F8.toInt(),
-                    // rgba(20,24,28,.10) 叠在卡面上
-                    edge = Accent.mixOn(LIGHT_CARD, 0xFF14181C.toInt(), 0.10f)
+                    // 对齐时间线 g__edge：浅色 80% 白色亮边 + 20% 主题主色（预混成实色，环用 setColorFilter）
+                    edge = Accent.mixOn(LIGHT_CARD, accent, 0.20f)
                 )
             }
         }

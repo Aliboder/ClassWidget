@@ -173,8 +173,6 @@ object WidgetTokens {
     val TAG_TEXT = 11f
 
     // ---------- 卡面装饰 ----------
-    /** 顶部高光条左右内缩：20rpx。 */
-    val SHEEN_INSET = 10f
     /** 玻璃细边 / 进行中描边宽度：1px → 1dp。 */
     val EDGE_W = 1f
     /** 已结束卡片：色条 35% / 时间胶囊 55%（.card--past）。 */

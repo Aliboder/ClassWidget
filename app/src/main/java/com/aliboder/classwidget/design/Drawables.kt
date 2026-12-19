@@ -21,15 +21,15 @@ object Drawables {
         R.drawable.cw_glass_dark_r4, R.drawable.cw_glass_dark_r8, R.drawable.cw_glass_dark_r12,
         R.drawable.cw_glass_dark_r16, R.drawable.cw_glass_dark_r20, R.drawable.cw_glass_dark_r24
     )
-    /** 外框玻璃只做 Style.ROOT_RADIUS 的 4 档（16/20/24/32dp），带 1dp 亮边。 */
-    private val ROOT_GLASS_RADII = intArrayOf(16, 20, 24, 32)
-    private val ROOT_GLASS_LIGHT = intArrayOf(
-        R.drawable.cw_root_glass_light_r16, R.drawable.cw_root_glass_light_r20,
-        R.drawable.cw_root_glass_light_r24, R.drawable.cw_root_glass_light_r32
+    /** 时间线页背景（不是玻璃）：对齐小程序 .home 的 glass-bg-a/b 垂直渐变；四档根圆角。 */
+    private val ROOT_BG_RADII = intArrayOf(16, 20, 24, 32)
+    private val ROOT_BG_LIGHT = intArrayOf(
+        R.drawable.cw_page_bg_light_r16, R.drawable.cw_page_bg_light_r20,
+        R.drawable.cw_page_bg_light_r24, R.drawable.cw_page_bg_light_r32
     )
-    private val ROOT_GLASS_DARK = intArrayOf(
-        R.drawable.cw_root_glass_dark_r16, R.drawable.cw_root_glass_dark_r20,
-        R.drawable.cw_root_glass_dark_r24, R.drawable.cw_root_glass_dark_r32
+    private val ROOT_BG_DARK = intArrayOf(
+        R.drawable.cw_page_bg_dark_r16, R.drawable.cw_page_bg_dark_r20,
+        R.drawable.cw_page_bg_dark_r24, R.drawable.cw_page_bg_dark_r32
     )
     private val RING = intArrayOf(
         R.drawable.cw_ring_r4, R.drawable.cw_ring_r8, R.drawable.cw_ring_r12,
@@ -85,9 +85,6 @@ object Drawables {
     /** 胶囊 / 圆点 / 细线（999dp 圆角，任意尺寸都是胶囊） */
     fun solidRound(): Int = R.drawable.cw_solid_round
 
-    /** 卡片顶部高光条 */
-    fun sheen(dark: Boolean): Int = if (dark) R.drawable.cw_sheen_dark else R.drawable.cw_sheen_light
-
     /** 标签玻璃底（与卡面同源） */
     fun tagGlass(dark: Boolean): Int = if (dark) R.drawable.cw_tag_glass_dark else R.drawable.cw_tag_glass_light
 
@@ -111,16 +108,15 @@ object Drawables {
     fun rootRound(context: android.content.Context, styleDp: Int): Int = round(actualRootDp(context, styleDp))
 
     /**
-     * 2026-12-19：组件外框玻璃 —— 半透明三档渐变 + 1dp 亮边。
-     * 只做 ROOT_GLASS_RADII 的四档；系统实际圆角不在四档时取最近档（32 以上仍取 32）。
-     * 不使用 setColorFilter：玻璃渐变本身含 alpha，SRC_ATOP 会把它染成实色灰板。
+     * 2026-12-19 对齐时间线：外框只做小程序 .home 的页面背景渐变（--c-glass-bg-a/b 180deg），
+     * 不是自创玻璃外框，无 stroke；只做 ROOT_BG_RADII 四档，系统实际圆角取最近档。
      */
-    fun rootGlass(context: android.content.Context, styleDp: Int, dark: Boolean): Int {
+    fun rootBackground(context: android.content.Context, styleDp: Int, dark: Boolean): Int {
         val actual = actualRootDp(context, styleDp)
         var best = 0
-        for (i in ROOT_GLASS_RADII.indices) {
-            if (Math.abs(ROOT_GLASS_RADII[i] - actual) < Math.abs(ROOT_GLASS_RADII[best] - actual)) best = i
+        for (i in ROOT_BG_RADII.indices) {
+            if (Math.abs(ROOT_BG_RADII[i] - actual) < Math.abs(ROOT_BG_RADII[best] - actual)) best = i
         }
-        return (if (dark) ROOT_GLASS_DARK else ROOT_GLASS_LIGHT)[best]
+        return (if (dark) ROOT_BG_DARK else ROOT_BG_LIGHT)[best]
     }
 }

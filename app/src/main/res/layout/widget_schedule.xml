@@ -436,12 +436,6 @@
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
                     android:scaleType="fitXY" />
-
-                <ImageView
-                    android:id="@+id/w_sheen1"
-                    android:layout_width="match_parent"
-                    android:layout_height="1dp"
-                    android:scaleType="fitXY" />
             </FrameLayout>
         </LinearLayout>
 
@@ -739,12 +733,6 @@
                     android:id="@+id/w_ring2"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:scaleType="fitXY" />
-
-                <ImageView
-                    android:id="@+id/w_sheen2"
-                    android:layout_width="match_parent"
-                    android:layout_height="1dp"
                     android:scaleType="fitXY" />
             </FrameLayout>
         </LinearLayout>
@@ -1044,12 +1032,6 @@
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
                     android:scaleType="fitXY" />
-
-                <ImageView
-                    android:id="@+id/w_sheen3"
-                    android:layout_width="match_parent"
-                    android:layout_height="1dp"
-                    android:scaleType="fitXY" />
             </FrameLayout>
         </LinearLayout>
 
@@ -1347,12 +1329,6 @@
                     android:id="@+id/w_ring4"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:scaleType="fitXY" />
-
-                <ImageView
-                    android:id="@+id/w_sheen4"
-                    android:layout_width="match_parent"
-                    android:layout_height="1dp"
                     android:scaleType="fitXY" />
             </FrameLayout>
         </LinearLayout>
@@ -1652,12 +1628,6 @@
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
                     android:scaleType="fitXY" />
-
-                <ImageView
-                    android:id="@+id/w_sheen5"
-                    android:layout_width="match_parent"
-                    android:layout_height="1dp"
-                    android:scaleType="fitXY" />
             </FrameLayout>
         </LinearLayout>
 
@@ -1955,12 +1925,6 @@
                     android:id="@+id/w_ring6"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:scaleType="fitXY" />
-
-                <ImageView
-                    android:id="@+id/w_sheen6"
-                    android:layout_width="match_parent"
-                    android:layout_height="1dp"
                     android:scaleType="fitXY" />
             </FrameLayout>
         </LinearLayout>
