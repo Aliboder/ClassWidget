@@ -221,21 +221,25 @@ class WidgetRenderer(private val context: Context) {
             rv.setImageViewResource(CARD_BG[i], Drawables.glass(radius, palette.dark))
         }
 
-        // 进行中：左侧进度填充（宽度 = 卡宽 × pct）+ 主色描边
+        // 进行中（对齐 timeline）：
+        //   · 进度填充 = 课程色 rgba(col, 38%) 直接叠在玻璃底上（小程序 inline linear-gradient(to right, fillBg, transparent)）
+        //     —— 用原色 + 整层 alpha 的 ImageView，不预混成不透明色，才能透出底下的玻璃渐变；
+        //   · 2rpx（此处 1dp）外环 = 课程色 ev.color（--card-ring），不是主题主色。
         if (live) {
             rv.setViewVisibility(FILL[i], View.VISIBLE)
             rv.setImageViewResource(FILL[i], Drawables.fillLeft(radius))
-            rv.setInt(FILL[i], "setColorFilter", Accent.mixOn(palette.cardBase, color, WidgetTokens.FILL_ALPHA))
+            rv.setInt(FILL[i], "setColorFilter", color)
+            rv.setFloat(FILL[i], "setAlpha", WidgetTokens.FILL_ALPHA)
             rv.setViewLayoutWidth(FILL[i], metrics.cardWidthDp * (row.progressPct / 100f), TypedValue.COMPLEX_UNIT_DIP)
         } else {
             rv.setViewVisibility(FILL[i], View.GONE)
         }
 
-        // 1px 玻璃细边；进行中换成主色（.card__ring）
+        // 环：普通态是 ui-glass 的 lab-edge（palette.edge）；进行中换成课程色（.card__ring 的 --card-ring: ev.color）。
         // ⚠️ 描边用的是「透明 solid + stroke」的 shape：只有 stroke 的 shape 一旦被 setColorFilter
         //    （SRC_ATOP），整块会被填成实心，把卡片内容全盖住（2026-12-12 实测踩过）。
         rv.setImageViewResource(RING[i], Drawables.ring(radius))
-        rv.setInt(RING[i], "setColorFilter", if (live) palette.primary else palette.edge)
+        rv.setInt(RING[i], "setColorFilter", if (live) color else palette.edge)
 
         // 2026-12-19 对齐时间线现行 ui-glass：标准玻璃已删除顶部 sheen，组件也不再画顶部高光条。
 
@@ -244,12 +248,13 @@ class WidgetRenderer(private val context: Context) {
         val tagFactor = fontFactor(style, style.fontTag, style.fontTag)
         rv.setViewLayoutMargin(TCOL[i], EDGE_LEFT, dp(WidgetTokens.TCOL_LEFT), TypedValue.COMPLEX_UNIT_DIP)
 
-        // 开始胶囊：课程色淡底（预混 30%）+ 正文色字
-        val pillTint = Accent.mixOn(palette.cardBase, color, WidgetTokens.PILL_TINT_ALPHA)
+        // 开始胶囊（对齐 .tm-pill--s）：课程色 rgba(col, 30%) 半透明底 + 正文色字，不加描边，也不铺玻璃渐变。
+        // ImageView 用原色 + setAlpha(0.30)，让卡面的玻璃渐变透过来（不是预混实色）。
         val pillW = sized(WidgetTokens.TCOL_W, timeFactor)
         val pillH = sized(WidgetTokens.PILL_H, timeFactor)
         rv.setImageViewResource(START_BG[i], Drawables.solidRound())
-        rv.setInt(START_BG[i], "setColorFilter", pillTint)
+        rv.setInt(START_BG[i], "setColorFilter", color)
+        rv.setFloat(START_BG[i], "setAlpha", WidgetTokens.PILL_TINT_ALPHA)
         // ⚠️ 必须显式给尺寸：FrameLayout 里「只有一个 match_parent 子节点」时，
         //    wrap_content 的父容器不会回填尺寸，ImageView 会被量成 0 高（胶囊底就整块消失）。
 

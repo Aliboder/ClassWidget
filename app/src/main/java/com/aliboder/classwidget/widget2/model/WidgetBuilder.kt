@@ -135,16 +135,20 @@ object WidgetBuilder {
         val live = cards.filter { it.isLive(now) }.minByOrNull { it.end }
         val hint: String
         var ending = false
+        // 文案与小程序 timeline countdownOf 完全一致：日程不说「下课/下节课」；
+        // 即将开始时也说「即将开始」，不是「即将上课」。
         if (live != null) {
             val left = (live.end - now) / 60000L
-            hint = if (left < 1) "即将下课" else "距下课 " + Countdown.text(left)
+            val word = if (live.kind == Kind.SCHEDULE) "结束" else "下课"
+            hint = if (left < 1) "即将" + word else "距" + word + " " + Countdown.text(left)
             ending = true
         } else {
             val next = cards.filter { it.start > now }.minByOrNull { it.start }
+            val manual = next != null && next.kind == Kind.SCHEDULE
             hint = when {
                 next == null -> ""
-                (next.start - now) / 60000L < 1 -> "即将上课"
-                else -> "距下节课 " + Countdown.text((next.start - now) / 60000L)
+                (next.start - now) / 60000L < 1 -> if (manual) "即将开始" else "即将上课"
+                else -> "距" + (if (manual) "下一项日程" else "下节课") + " " + Countdown.text((next.start - now) / 60000L)
             }
         }
         return WidgetState.NowLine(hint = hint, ending = ending, timeText = "现在 " + Dates.format(now, "HH:mm"))

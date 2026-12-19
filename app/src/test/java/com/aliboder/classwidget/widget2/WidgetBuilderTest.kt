@@ -210,4 +210,21 @@ class WidgetBuilderTest {
         assertEquals("第2周", state.weekText)
         assertEquals("周二", state.weekdayText)
     }
+
+    @Test
+    fun `日程的现在标线文案对齐 timeline`() {
+        val liveManual = TestFixtures.session("自习", 10, 0, 12, 0, kind = Kind.SCHEDULE)
+        val liveState = build(TestFixtures.at(0, 11, 0), listOf(liveManual))
+        assertTrue(liveState.now!!.hint.startsWith("距结束"))
+        assertTrue(liveState.now!!.ending)
+
+        val nextManual = TestFixtures.session("自习", 14, 0, 16, 0, kind = Kind.SCHEDULE)
+        val nextState = build(TestFixtures.at(0, 11, 0), listOf(nextManual))
+        assertTrue(nextState.now!!.hint.startsWith("距下一项日程"))
+        assertFalse(nextState.now!!.ending)
+
+        val nextCourse = TestFixtures.session("数据结构", 14, 0, 16, 0)
+        val courseState = build(TestFixtures.at(0, 11, 0), listOf(nextCourse))
+        assertTrue(courseState.now!!.hint.startsWith("距下节课"))
+    }
 }

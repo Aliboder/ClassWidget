@@ -59,7 +59,8 @@ data class WidgetPalette(
                     // accent.js：深色 on-primary-container = p200（≈ 主色提亮 60%）
                     onPrimaryContainer = Accent.mixOn(accent, 0xFFFFFFFF.toInt(), 0.60f),
                     nowPill = Accent.mixOn(DARK_CARD, accent, 0.22f),
-                    danger = 0xFFF87171.toInt(),
+                    // 时间线的考试身份色是数据调色板固定 EXAM #B91C1C（浅深同值）；不是主题 danger 亮色
+                    danger = 0xFFB91C1C.toInt(),
                     // rgba(255,138,128,.18) 叠在卡面上
                     dangerCard = Accent.mixOn(DARK_CARD, 0xFFFF8A80.toInt(), 0.18f),
                     onDanger = 0xFFFECACA.toInt(),

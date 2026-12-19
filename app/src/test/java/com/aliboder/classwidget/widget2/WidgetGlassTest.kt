@@ -105,4 +105,37 @@ class WidgetGlassTest {
         assertEquals(0xFF2B3138.toInt(), dark.edge)
         assertEquals("edge 仍必须不透明（setColorFilter 限制）", 0xFF, (light.edge ushr 24) and 0xFF)
     }
+
+    @Test
+    fun `进行中高亮对齐时间线：fill 用课程色 38 透明、ring 用课程色而非主题主色`() {
+        val r = renderer()
+        assertTrue("进度填充应直接用课程色", r.contains("rv.setInt(FILL[i], \"setColorFilter\", color)"))
+        assertTrue("进度填充应 setAlpha(0.38) 透出玻璃", r.contains("rv.setFloat(FILL[i], \"setAlpha\", WidgetTokens.FILL_ALPHA)"))
+        assertFalse("不可再预混成不透明 cardBase 色", r.contains("Accent.mixOn(palette.cardBase, color, WidgetTokens.FILL_ALPHA)"))
+        assertTrue("进行中环应为课程色", r.contains("rv.setInt(RING[i], \"setColorFilter\", if (live) color else palette.edge)"))
+        assertFalse("进行中环不可用 primary", r.contains("if (live) palette.primary else palette.edge"))
+    }
+
+    @Test
+    fun `开始胶囊对齐时间线：原色加 30 透明而非玻璃或预混实色`() {
+        val r = renderer()
+        assertTrue(r.contains("rv.setInt(START_BG[i], \"setColorFilter\", color)"))
+        assertTrue(r.contains("rv.setFloat(START_BG[i], \"setAlpha\", WidgetTokens.PILL_TINT_ALPHA)"))
+        assertFalse(r.contains("val pillTint = Accent.mixOn(palette.cardBase, color, WidgetTokens.PILL_TINT_ALPHA)"))
+    }
+
+    @Test
+    fun `考试身份色对齐 timeline 的固定 EXAM #B91C1C（深浅相同）`() {
+        assertEquals(0xFFB91C1C.toInt(), WidgetPalette.of(false, 0).danger)
+        assertEquals(0xFFB91C1C.toInt(), WidgetPalette.of(true, 0).danger)
+    }
+
+    @Test
+    fun `nowHint 已设置粗体与时间线 600 和 700 字重一致`() {
+        val layout = File(mainDir(), "res/layout/widget_schedule.xml").readText(Charsets.UTF_8)
+        val i = layout.indexOf("android:id=\"@+id/w_nowhint\"")
+        assertTrue(i > 0)
+        val block = layout.substring(i, Math.min(layout.length, i + 700))
+        assertTrue("w_nowhint 应 android:textStyle=\"bold\"（对齐 600/700）", block.contains("android:textStyle=\"bold\""))
+    }
 }
