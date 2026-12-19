@@ -38,6 +38,15 @@ object Dates {
         }
     }
 
+    /** 取某天所在周的周一（本地零点）。用于没有 X-CW-SEMESTER-START 的旧文件兜底；只有同一周的课才对齐。 */
+    fun mondayOf(millis: Long): Long {
+        val c = Calendar.getInstance()
+        c.timeInMillis = startOfDay(millis)
+        val sinceMonday = (c.get(Calendar.DAY_OF_WEEK) + 5) % 7
+        c.add(Calendar.DAY_OF_MONTH, -sinceMonday)
+        return c.timeInMillis
+    }
+
     fun format(millis: Long, pattern: String): String =
         SimpleDateFormat(pattern, Locale.CHINA).format(Date(millis))
 

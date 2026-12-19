@@ -16,31 +16,51 @@ object IcsReader {
     private const val MAX_EVENTS = 5000
     private const val DAY_MS = 24L * 3600L * 1000L
 
-    fun read(text: String): List<Session> =
-        read(ByteArrayInputStream(text.toByteArray(Charsets.UTF_8)))
+    /** 解析结果：事件 + VCALENDAR 级 X-CW-SEMESTER-START（小程序导出的开学日；缺失为空串）。 */
+    data class Parsed(val sessions: List<Session>, val semesterStart: String = "")
 
-    fun read(stream: InputStream): List<Session> {
+    /** 兼容调用方：只要事件。需要学期起点请用 parse。 */
+    fun read(text: String): List<Session> = parse(text).sessions
+
+    fun read(stream: InputStream): List<Session> = parse(stream).sessions
+
+    fun parse(text: String): Parsed = parse(ByteArrayInputStream(text.toByteArray(Charsets.UTF_8)))
+
+    /**
+     * 2026-12-19 修复：小程序的 X-CW-SEMESTER-START 写在 VCALENDAR 顶层（在 BEGIN:VEVENT 之外），
+     * 旧解析只在 VEVENT 内部找它 → 永远读不到，保存时退回「最早一节课的日期」从而周次错位。
+     * 现在顶层属性在 block==null 时收集；旧版放在 VEVENT 里的写法也兼容（顶层优先）。
+     * 不再写全局可变对象 IcsMeta（避免切换课表时把上一次的起点串到下一次）。
+     */
+    fun parse(stream: InputStream): Parsed {
         val lines = IcsUnfold.unfold(stream)
         val out = ArrayList<Session>()
         var block: MutableList<String>? = null
         var seq = 0
+        val meta = Meta()
         for (line in lines) {
             val up = line.uppercase(Locale.US)
             when {
                 up == "BEGIN:VEVENT" -> block = ArrayList()
                 up == "END:VEVENT" -> {
-                    block?.let { parseVEvent(it, out, seq) }
+                    block?.let { parseVEvent(it, out, seq, meta) }
                     seq++
                     block = null
                 }
                 block != null -> block.add(line)
+                IcsUnfold.nameOf(line) == "X-CW-SEMESTER-START" -> {
+                    val v = IcsUnfold.valueOf(line).trim()
+                    if (v.isNotEmpty()) meta.semesterStart = v
+                }
             }
             if (out.size >= MAX_EVENTS) break
         }
-        return out.sortedBy { it.start }
+        return Parsed(out.sortedBy { it.start }, meta.semesterStart)
     }
 
-    private fun parseVEvent(props: List<String>, out: MutableList<Session>, seq: Int) {
+    private class Meta { var semesterStart: String = "" }
+
+    private fun parseVEvent(props: List<String>, out: MutableList<Session>, seq: Int, meta: Meta) {
         var title: String? = null
         var place = ""
         var desc = ""
@@ -56,7 +76,6 @@ object IcsReader {
         var status: String? = null
         var hasOverride = false
         var colorHex = ""
-        var semesterStart = ""
         val exdates = ArrayList<String>()
 
         var depth = 0
@@ -82,7 +101,8 @@ object IcsReader {
                 "RECURRENCE-ID" -> hasOverride = true
                 "STATUS" -> status = value.trim()
                 "CATEGORIES" -> kind = Kind.ofIcs(IcsUnfold.unescape(value))
-                "X-CW-SEMESTER-START" -> { semesterStart = value.trim(); IcsMeta.semesterStart = semesterStart }
+                // 兼容旧写法：顶层没有时，才用 VEVENT 内的副本
+                "X-CW-SEMESTER-START" -> if (meta.semesterStart.isEmpty()) meta.semesterStart = value.trim()
                 // 小程序写入的课程色（自定义属性，第三方日历会忽略）
                 "X-CW-COLOR" -> colorHex = value.trim()
             }

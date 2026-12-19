@@ -13,7 +13,7 @@
 
 一个日期段，布局结构沿用原来的段头 / 现在标线 / 课程卡；**视觉样式唯一基准是课表组件 App 主页面时间线（`TimelineAdapter` + `cw_colors`）**：
 
-- **段头**：`12月8日 | 周二 ……… 第12周`，今天那行走主色
+- **段头**：`12月8日 | 周二 ……… 第12周`，今天那行走主色。周次 = `(本地零点(日期) − 本地零点(semesterStart)) / 7 天 + 1`；`semesterStart` **取 ICS 顶层的 `X-CW-SEMESTER-START`**（VCALENDAR 级，不是 VEVENT 内）。旧文件缺该属性时才退回最早一节课所在周的周一。
 - **现在标线**：`● ────── [距下节课 38 分钟] 现在 7:51`（进行中时换成「距下课」）
 - **课程卡（实色时间线，7.37）**：纯白 / 深色 `surface` 卡面 + 1dp `card_ring`；开始胶囊 = 课程色 30% 与 surface 的实色混色、结束胶囊 = `cw_sunken` 实色；课名 + 状态标/来源标（`surface` 实色底 + 身份色描边）+ 地点·教师
 - **进行中**：整卡保持 `surface` 实底，**只换成 1dp 主色描边**；不画进度填充、不画课程色环、没有玻璃渐变 / sheen / 模糊等额外高亮
@@ -35,7 +35,7 @@
 需要 JDK 17 与 Android SDK（compileSdk 36）。
 
 ```sh
-./gradlew testDebugUnitTest      # 83 条单测
+./gradlew testDebugUnitTest      # 90 条单测
 ./gradlew assembleDebug          # app/build/outputs/apk/debug/app-debug.apk
 ./gradlew assembleRelease        # R8 后约 250 KB
 ```

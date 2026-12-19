@@ -57,12 +57,15 @@ class TimetableStore(context: Context) {
     }
 
     fun save(t: Timetable) {
-        // 学期开始日：ICS 里没写就用「最早一节课」兜底（历史跨度按它算）
+        // 学期开始日：优先用 ICS 的 X-CW-SEMESTER-START（IcsReader.parse 返回，导入时传入）；
+        // 没有才退回「最早一节课所在周的周一」兜底。不再读全局 IcsMeta（会串上一次的起点）；
+        // 也不能直接用最早一节课的日期（若首课不是周一，整学期周次会偏 1 周）。
         val fixed = if (t.semesterStart.isNotEmpty()) t else {
-            val start = com.aliboder.classwidget.ics.IcsMeta.semesterStart.ifEmpty {
-                t.sessions.minOfOrNull { it.start }?.let { com.aliboder.classwidget.core.time.Dates.dayIso(
-                    com.aliboder.classwidget.core.time.Dates.startOfDay(it)) } ?: ""
-            }
+            val start = t.sessions.minOfOrNull { it.start }?.let {
+                com.aliboder.classwidget.core.time.Dates.dayIso(
+                    com.aliboder.classwidget.core.time.Dates.mondayOf(it)
+                )
+            } ?: ""
             t.copy(semesterStart = start)
         }
         saveInternal(fixed)

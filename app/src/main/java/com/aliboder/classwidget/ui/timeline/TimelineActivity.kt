@@ -25,7 +25,6 @@ import com.aliboder.classwidget.sync.UpdateChecker
 import com.aliboder.classwidget.sync.UpdateInstaller
 import com.aliboder.classwidget.ui.common.AppDialog
 import com.aliboder.classwidget.ui.pair.PairCodeDialog
-import java.util.Calendar
 
 /**
  * 首页：Hero + 按天分组的课程时间线。
@@ -236,17 +235,18 @@ class TimelineActivity : Activity() {
     }
 
     private fun saveIcsOnBg(ics: String, name: String, source: String) {
-        val sessions = try {
-            IcsReader.read(ics)
+        val parsed = try {
+            IcsReader.parse(ics)
         } catch (e: Exception) {
             ui { toast("解析失败：" + (e.message ?: "未知错误")) }
             return
         }
+        val sessions = parsed.sessions
         if (sessions.isEmpty()) {
             ui { toast("没解析到课表，确认这是导出的 .ics 文件") }
             return
         }
-        store.save(timetableOf(sessions, name, source))
+        store.save(timetableOf(sessions, name, source, parsed.semesterStart))
         ui {
             toast("已导入 " + sessions.size + " 条日程")
             render()
@@ -259,13 +259,9 @@ class TimelineActivity : Activity() {
      * 只有旧文件没有这个属性时，才从第一节课倒推周一兜底。
      * ⛔ 以前一律倒推 → 学期开始日永远等于「第一节课那一周」，过去天数就少算（App 70 vs 小程序 99）。
      */
-    private fun timetableOf(sessions: List<Session>, name: String, source: String): Timetable {
+    private fun timetableOf(sessions: List<Session>, name: String, source: String, fromIcs: String): Timetable {
         val first = sessions.minOf { it.start }
-        val cal = Calendar.getInstance().apply { timeInMillis = first }
-        val dow = cal.get(Calendar.DAY_OF_WEEK)
-        cal.add(Calendar.DAY_OF_MONTH, -(if (dow == Calendar.SUNDAY) 6 else dow - 2))
-        val fromIcs = com.aliboder.classwidget.ics.IcsMeta.semesterStart
-        val semesterStart = if (fromIcs.isNotEmpty()) fromIcs else Dates.dayIso(Dates.startOfDay(cal.timeInMillis))
+        val semesterStart = if (fromIcs.isNotEmpty()) fromIcs else Dates.dayIso(Dates.mondayOf(first))
         return Timetable(
             name = name,
             semesterStart = semesterStart,
