@@ -8,6 +8,15 @@ import android.net.Uri
 import android.os.Bundle
 import android.view.View
 import android.widget.TextView
+import android.widget.ImageView
+import com.aliboder.classwidget.data.StyleStore
+import com.aliboder.classwidget.design.Accent
+import com.aliboder.classwidget.design.ThemeMode
+import com.aliboder.classwidget.design.WidgetPalette
+import com.aliboder.classwidget.ui.common.compactHeader
+import com.aliboder.classwidget.ui.common.glass
+import com.aliboder.classwidget.ui.common.pill
+import com.aliboder.classwidget.ui.common.styleScreen
 import android.widget.Toast
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -37,7 +46,9 @@ class TimelineActivity : Activity() {
     }
 
     private lateinit var store: TimetableStore
-    private lateinit var viewModel: TimelineViewModel
+    private var timetable = Timetable()
+    private var appliedAccent = -1
+    private val tick = Runnable { render() }
     private lateinit var adapter: TimelineAdapter
     private lateinit var list: RecyclerView
     private lateinit var emptyBox: View
@@ -56,10 +67,13 @@ class TimelineActivity : Activity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_timeline)
 
-        appliedMode = com.aliboder.classwidget.design.ThemeMode.mode(this)
+        appliedMode = ThemeMode.mode(this)
+        appliedAccent = StyleStore(this).load().accentIndex
+        val palette = WidgetPalette.of(ThemeMode.isDark(this), appliedAccent)
+        styleHome(palette)
+        showPast = savedInstanceState?.getBoolean("showPast") ?: false
         store = TimetableStore(this)
-        viewModel = TimelineViewModel(store)
-        adapter = TimelineAdapter { togglePast() }
+        adapter = TimelineAdapter(palette) { togglePast() }
 
         list = findViewById(R.id.tl_list)
         subtitle = findViewById(R.id.tl_sub)
@@ -71,7 +85,7 @@ class TimelineActivity : Activity() {
         list.layoutManager = LinearLayoutManager(this)
         list.adapter = adapter
 
-        findViewById<View>(R.id.tl_btn_refresh).setOnClickListener { refreshWidget() }
+        list.itemAnimator = null
         findViewById<View>(R.id.tl_btn_style).setOnClickListener { openStyleEditor() }
         findViewById<View>(R.id.tl_btn_more).setOnClickListener { openMenu() }
         emptyActions.setOnClickListener { openPair() }
@@ -80,16 +94,56 @@ class TimelineActivity : Activity() {
         handleViewIntent(intent)
     }
 
+    private fun styleHome(p: WidgetPalette) {
+        styleScreen(findViewById(R.id.tl_root), p)
+        findViewById<TextView>(R.id.tl_title).setTextColor(p.text)
+        findViewById<TextView>(R.id.tl_sub).setTextColor(p.textVariant)
+        findViewById<View>(R.id.tl_btn_style).glass(p, 22, Accent.alpha(p.primary, .22f))
+        findViewById<ImageView>(R.id.tl_tune).setColorFilter(p.onPrimaryContainer)
+        findViewById<TextView>(R.id.tl_style_label).setTextColor(p.onPrimaryContainer)
+        if (compactHeader) {
+            findViewById<TextView>(R.id.tl_style_label).visibility = View.GONE
+            findViewById<View>(R.id.tl_btn_style).contentDescription = "组件样式"
+        }
+        findViewById<ImageView>(R.id.tl_btn_more).apply {
+            glass(p, 22)
+            setColorFilter(p.text)
+        }
+        findViewById<View>(R.id.tl_welcome).glass(p, 24)
+        findViewById<ImageView>(R.id.tl_calendar).apply {
+            setColorFilter(p.primary)
+            background = pill(Accent.alpha(p.primary, .12f), radius = 24)
+        }
+        findViewById<TextView>(R.id.tl_empty_t).setTextColor(p.text)
+        findViewById<TextView>(R.id.tl_empty_s).setTextColor(p.textVariant)
+        findViewById<TextView>(R.id.tl_empty_pair).apply {
+            background = pill(p.primary)
+            setTextColor(Accent.pickOn(p.primary))
+        }
+        findViewById<TextView>(R.id.tl_empty_file).apply {
+            background = pill(Accent.alpha(p.primary, .1f))
+            setTextColor(p.onPrimaryContainer)
+        }
+    }
+
     override fun onResume() {
         super.onResume()
-        // 编辑页改了深浅色 → 主界面必须跟着重建，否则返回还是旧主题
-        if (appliedMode >= 0 && appliedMode != com.aliboder.classwidget.design.ThemeMode.mode(this)) {
-            appliedMode = com.aliboder.classwidget.design.ThemeMode.mode(this)
+        if (appliedMode != ThemeMode.mode(this) || appliedAccent != StyleStore(this).load().accentIndex) {
             recreate()
             return
         }
-        super.onResume()
+        timetable = store.load()
         render()
+    }
+
+    override fun onPause() {
+        list.removeCallbacks(tick)
+        super.onPause()
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        outState.putBoolean("showPast", showPast)
+        super.onSaveInstanceState(outState)
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -107,9 +161,19 @@ class TimelineActivity : Activity() {
     }
 
     private fun render() {
-        val state = TimelineViewModel.build(store.load(), System.currentTimeMillis(), showPast)
-        subtitle.text = state.subtitle
-        subtitle.visibility = if (state.subtitle.isEmpty()) View.GONE else View.VISIBLE
+        val now = System.currentTimeMillis()
+        val state = TimelineViewModel.build(timetable, now, showPast)
+        subtitle.text = listOf(Dates.format(now, "M月d日 EEE"), state.subtitle)
+            .filter { it.isNotEmpty() }.joinToString("  ·  ")
+        list.removeCallbacks(tick)
+        val boundary = timetable.sessions.minOfOrNull {
+            when {
+                it.start > now -> it.start
+                it.end > now -> it.end
+                else -> Long.MAX_VALUE
+            }
+        } ?: Long.MAX_VALUE
+        list.postDelayed(tick, minOf(60_000 - now % 60_000, boundary - now) + 50)
         adapter.submitList(state.rows)
 
         val empty = state.empty
@@ -249,8 +313,9 @@ class TimelineActivity : Activity() {
         store.save(timetableOf(sessions, name, source, parsed.semesterStart))
         ui {
             toast("已导入 " + sessions.size + " 条日程")
+            timetable = store.load()
             render()
-          ScheduleWidgetProvider.refreshAll(this)
+            ScheduleWidgetProvider.refreshAll(this)
         }
     }
 

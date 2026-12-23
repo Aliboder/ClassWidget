@@ -37,17 +37,22 @@ class TimelineViewModelTest {
     @Test
     fun `进行中的课给出倒计时与进度`() {
         val state = TimelineViewModel.build(timetable(), TestFixtures.at(0, 11, 0))
-        assertEquals("分钟到下课", state.hero.unit)
+        assertEquals("分钟后下课", state.hero.countdown)
         assertTrue(state.hero.progress in 0..100)
-        assertTrue(state.hero.nextLine.startsWith("进行中"))
+        assertEquals("体育", state.hero.title)
+        assertEquals("60", state.hero.minutes)
+        assertEquals("下场考试", state.hero.nextLabel)
+        assertTrue(state.hero.nextTitle.startsWith("考试课"))
         assertNull(state.empty)
     }
 
     @Test
     fun `未开始时显示距上课并给出下一节`() {
         val state = TimelineViewModel.build(timetable(), TestFixtures.at(0, 7, 0))
-        assertEquals("分钟到上课", state.hero.unit)
-        assertTrue(state.hero.nextLine.contains("数据结构"))
+        assertEquals("分钟后上课", state.hero.countdown)
+        assertEquals("数据结构", state.hero.title)
+        assertEquals("随后", state.hero.nextLabel)
+        assertTrue(state.hero.nextTitle.startsWith("体育"))
     }
 
     @Test
@@ -109,5 +114,33 @@ class TimelineViewModelTest {
         assertEquals("第 1 周", state.subtitle)
         val today = state.rows.filterIsInstance<TimelineUiState.Row.Day>().first { it.isToday }
         assertEquals("第1周", today.week)
+    }
+
+    @Test
+    fun `下课瞬间切到下一节且跨日时间带日期`() {
+        val gap = TimelineViewModel.build(timetable(), TestFixtures.at(0, 10, 5)).hero
+        assertEquals("体育", gap.title)
+        assertEquals("10", gap.minutes)
+        val exam = TimelineViewModel.build(timetable(), TestFixtures.at(0, 17, 39) + 1000).hero
+        assertEquals("<1", exam.minutes)
+        assertEquals("分钟后结束", exam.countdown)
+        assertEquals("明天 08:30", exam.nextTime)
+        val night = TimelineViewModel.build(timetable(), TestFixtures.at(0, 17, 40)).hero
+        assertEquals("", night.minutes)
+        assertTrue(night.nextTitle.startsWith("运输组织学"))
+        assertEquals("明天 08:30", night.nextTime)
+    }
+
+    @Test
+    fun `全天日程不挡课且重叠时主卡与标线同步`() {
+        val extra = listOf(TestFixtures.session("全天", 0, 0, 23, 59).copy(allDay = true),
+            TestFixtures.session("短课", 9, 0, 9, 30))
+        val state = TimelineViewModel.build(timetable().copy(sessions = extra + timetable().sessions), TestFixtures.at(0, 9, 15))
+        assertEquals("短课", state.hero.title)
+        assertEquals("15", state.hero.minutes)
+        assertEquals("距下课 15 分钟", state.rows.filterIsInstance<TimelineUiState.Row.Now>().single().hint)
+        val after = TimelineViewModel.build(timetable(), TestFixtures.at(2, 9, 0)).hero
+        assertEquals("今天没有课", after.title)
+        assertEquals("", after.nextTitle)
     }
 }

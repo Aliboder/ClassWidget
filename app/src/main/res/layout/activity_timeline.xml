@@ -1,146 +1,185 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 首页（时间线）：顶栏 + 列表；空态覆盖在列表之上。深浅色只靠 @color/cw_*。 -->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/tl_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/cw_sunken"
-    android:orientation="vertical">
-
+    android:orientation="vertical"
+    android:clipChildren="false">
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingLeft="20dp"
-        android:paddingTop="18dp"
-        android:paddingRight="14dp"
-        android:paddingBottom="10dp">
-
+        android:paddingHorizontal="16dp"
+        android:paddingTop="12dp"
+        android:paddingBottom="14dp"
+        android:gravity="center_vertical">
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:orientation="vertical">
-
+            android:orientation="vertical"
+            android:layout_weight="1">
             <TextView
                 android:id="@+id/tl_title"
-                android:layout_width="wrap_content"
+                android:autoSizeTextType="uniform"
+                android:autoSizeMinTextSize="17dp"
+                android:autoSizeMaxTextSize="25sp"
+                android:autoSizeStepGranularity="1dp"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:fontFamily="sans-serif-medium"
-                android:text="@string/tl_title"
+                android:includeFontPadding="false"
+                android:fontFeatureSettings="tnum"
+                android:textSize="25sp"
                 android:textColor="@color/cw_on_surface"
-                android:textSize="22sp"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:text="我的课表"
                 android:textStyle="bold" />
-
             <TextView
                 android:id="@+id/tl_sub"
+                android:autoSizeTextType="uniform"
+                android:autoSizeMinTextSize="11dp"
+                android:autoSizeMaxTextSize="13sp"
+                android:autoSizeStepGranularity="1dp"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:includeFontPadding="false"
+                android:fontFeatureSettings="tnum"
+                android:textSize="13sp"
+                android:textColor="@color/cw_on_surface"
+                android:ellipsize="end"
+                android:layout_marginTop="4dp"
+                android:maxLines="1" />
+        </LinearLayout>
+        <LinearLayout
+            android:id="@+id/tl_btn_style"
+            android:layout_width="wrap_content"
+            android:layout_height="44dp"
+            android:orientation="horizontal"
+            android:paddingHorizontal="13dp"
+            android:gravity="center"
+            android:foreground="?android:attr/selectableItemBackground"
+            android:clickable="true"
+            android:focusable="true">
+            <ImageView
+                android:id="@+id/tl_tune"
+                android:layout_width="19dp"
+                android:layout_height="19dp"
+                android:src="@drawable/ic_tune" />
+            <TextView
+                android:id="@+id/tl_style_label"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="3dp"
-                android:textColor="@color/cw_on_surface_variant"
-                android:textSize="11sp" />
+                android:includeFontPadding="false"
+                android:fontFeatureSettings="tnum"
+                android:textSize="14sp"
+                android:textColor="@color/cw_on_surface"
+                android:ellipsize="end"
+                android:layout_marginStart="5dp"
+                android:maxLines="1"
+                android:text="组件样式"
+                android:textStyle="bold" />
         </LinearLayout>
-
-        <ImageView
-            android:id="@+id/tl_btn_refresh"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
-            android:layout_marginStart="4dp"
-            android:background="@drawable/bg_icon_btn_tl"
-            android:contentDescription="@string/tl_refresh"
-            android:padding="10dp"
-            android:src="@drawable/ic_refresh" />
-
-        <ImageView
-            android:id="@+id/tl_btn_style"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
-            android:layout_marginStart="8dp"
-            android:background="@drawable/bg_icon_btn_tl"
-            android:contentDescription="@string/tl_style"
-            android:padding="10dp"
-            android:src="@drawable/ic_tune" />
-
         <ImageView
             android:id="@+id/tl_btn_more"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
-            android:layout_marginStart="8dp"
-            android:background="@drawable/bg_icon_btn_tl"
-            android:contentDescription="@string/tl_more"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:src="@drawable/ic_more"
             android:padding="10dp"
-            android:src="@drawable/ic_more" />
+            android:layout_marginStart="8dp"
+            android:contentDescription="更多操作"
+            android:foreground="?android:attr/selectableItemBackground"
+            android:clickable="true"
+            android:focusable="true" />
     </LinearLayout>
-
-    <FrameLayout
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/tl_list"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1">
-
-        <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/tl_list"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:clipToPadding="false"
-            android:paddingLeft="16dp"
-            android:paddingTop="4dp"
-            android:paddingRight="16dp"
-            android:paddingBottom="28dp"
-            android:scrollbars="none" />
-
-        <!-- 空态：未导入 / 今天没课 -->
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:paddingHorizontal="16dp"
+        android:paddingTop="3dp"
+        android:paddingBottom="32dp" />
+    <ScrollView
+        android:id="@+id/tl_empty"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:fillViewport="true"
+        android:visibility="gone">
         <LinearLayout
-            android:id="@+id/tl_empty"
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:gravity="center"
+            android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingLeft="40dp"
-            android:paddingRight="40dp"
-            android:visibility="gone">
-
-            <TextView
-                android:id="@+id/tl_empty_t"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:fontFamily="sans-serif-medium"
-                android:textColor="@color/cw_on_surface"
-                android:textSize="18sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/tl_empty_s"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:gravity="center"
-                android:lineSpacingExtra="4dp"
-                android:textColor="@color/cw_on_surface_variant"
-                android:textSize="12sp" />
-
-            <TextView
-                android:id="@+id/tl_empty_pair"
+            android:gravity="center"
+            android:paddingHorizontal="20dp"
+            android:paddingVertical="24dp">
+            <LinearLayout
+                android:id="@+id/tl_welcome"
                 android:layout_width="match_parent"
-                android:layout_height="48dp"
-                android:layout_marginTop="24dp"
-                android:background="@drawable/bg_btn_primary_tl"
-                android:gravity="center"
-                android:text="@string/tl_empty_pair"
-                android:textColor="@color/cw_on_primary"
-                android:textSize="13sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/tl_empty_file"
-                android:layout_width="match_parent"
-                android:layout_height="48dp"
-                android:layout_marginTop="10dp"
-                android:background="@drawable/bg_btn_ghost_tl"
-                android:gravity="center"
-                android:text="@string/tl_empty_file"
-                android:textColor="@color/cw_on_surface_variant"
-                android:textSize="13sp" />
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="24dp"
+                android:gravity="center_horizontal">
+                <ImageView
+                    android:id="@+id/tl_calendar"
+                    android:layout_width="76dp"
+                    android:layout_height="76dp"
+                    android:src="@drawable/ic_calendar_line"
+                    android:padding="18dp" />
+                <TextView
+                    android:id="@+id/tl_empty_t"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:includeFontPadding="false"
+                    android:fontFeatureSettings="tnum"
+                    android:textSize="22sp"
+                    android:textColor="@color/cw_on_surface"
+                    android:gravity="center"
+                    android:layout_marginTop="20dp"
+                    android:textStyle="bold" />
+                <TextView
+                    android:id="@+id/tl_empty_s"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:includeFontPadding="false"
+                    android:fontFeatureSettings="tnum"
+                    android:textSize="15sp"
+                    android:textColor="@color/cw_on_surface"
+                    android:gravity="center"
+                    android:lineSpacingExtra="4dp"
+                    android:layout_marginTop="10dp" />
+                <TextView
+                    android:id="@+id/tl_empty_pair"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:includeFontPadding="false"
+                    android:fontFeatureSettings="tnum"
+                    android:textSize="15sp"
+                    android:textColor="@color/cw_on_surface"
+                    android:gravity="center"
+                    android:layout_marginTop="26dp"
+                    android:foreground="?android:attr/selectableItemBackground"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:text="输入配对码"
+                    android:textStyle="bold" />
+                <TextView
+                    android:id="@+id/tl_empty_file"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:includeFontPadding="false"
+                    android:fontFeatureSettings="tnum"
+                    android:textSize="15sp"
+                    android:textColor="@color/cw_on_surface"
+                    android:gravity="center"
+                    android:layout_marginTop="10dp"
+                    android:foreground="?android:attr/selectableItemBackground"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:text="选择 .ics 文件"
+                    android:textStyle="bold" />
+            </LinearLayout>
         </LinearLayout>
-    </FrameLayout>
+    </ScrollView>
 </LinearLayout>

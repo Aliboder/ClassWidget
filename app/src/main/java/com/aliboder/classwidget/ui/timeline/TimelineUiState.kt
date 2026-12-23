@@ -15,16 +15,19 @@ data class TimelineUiState(
     val empty: Empty? = null
 ) {
     data class Hero(
-        val dateText: String = "",
-        val weekday: String = "",
-        val meta: String = "",
-        val num: String = "",
-        val unit: String = "",
-        val nextLine: String = "",
-        val progress: Int = -1
+        val label: String = "",
+        val title: String = "",
+        val detail: String = "",
+        val time: String = "",
+        val minutes: String = "",
+        val countdown: String = "",
+        val progress: Int = -1,
+        val nextLabel: String = "",
+        val nextTitle: String = "",
+        val nextTime: String = ""
     )
 
-    /** 列表里的四种行 */
+    /** 列表中的五类行 */
     sealed class Row {
         data class HeroRow(val hero: Hero) : Row()
 

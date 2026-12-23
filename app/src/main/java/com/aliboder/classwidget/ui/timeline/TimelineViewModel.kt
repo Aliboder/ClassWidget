@@ -43,11 +43,7 @@ class TimelineViewModel(private val store: TimetableStore) {
             val todayStart = Dates.startOfDay(now)
             val todayEnd = todayStart + Dates.DAY_MS
             val today = all.filter { it.start in todayStart until todayEnd }.sortedBy { it.start }
-            val live = today.firstOrNull { it.isLive(now) }
-            val next = all.filter { it.start > now }.minByOrNull { it.start }
-            val done = today.count { it.isOver(now) }
-
-            val hero = heroOf(today, live, next, now, done)
+            val hero = heroOf(today, all, now)
             val rows = ArrayList<TimelineUiState.Row>()
             rows.add(TimelineUiState.Row.HeroRow(hero))
             rows.addAll(rowsOf(all, now, todayStart, showPast, semester))
@@ -64,45 +60,62 @@ class TimelineViewModel(private val store: TimetableStore) {
             return if (week > 0) "第 " + week + " 周" else ""
         }
 
-        private fun heroOf(today: List<Session>, live: Session?, next: Session?, now: Long,
-                           done: Int): TimelineUiState.Hero {
-            val todayEnd = Dates.startOfDay(now) + Dates.DAY_MS
-            val meta = buildString {
-                if (today.isNotEmpty()) {
-                    append("共 "); append(today.size); append(" 节")
-                    if (done > 0) { append(" · 已上 "); append(done); append(" 节") }
-                } else {
-                    append("今天没有课")
+        // 全天事项只进列表，避免它遮住正在上课的科目。重叠时和「现在」线选同一项。
+        private fun current(sessions: List<Session>, now: Long): Session? =
+            sessions.filter { !it.allDay && it.isLive(now) }.minByOrNull { it.end }
+
+        private fun heroOf(today: List<Session>, all: List<Session>, now: Long): TimelineUiState.Hero {
+            val live = current(today, now)
+            val upcoming = all.asSequence().filter { !it.allDay && it.start > now }.sortedBy { it.start }.take(2).toList()
+            val focus = live ?: upcoming.firstOrNull { it.start < Dates.startOfDay(now) + Dates.DAY_MS }
+            val next = upcoming.getOrNull(if (live == null && focus != null) 1 else 0)
+            val label = when {
+                focus == null -> "今日安排"
+                live != null -> when (live.kind) {
+                    Kind.COURSE -> "正在上课"
+                    Kind.EXAM -> "正在考试"
+                    Kind.SCHEDULE -> "日程进行中"
                 }
+                else -> nextLabel(focus)
             }
-            val num: String
-            val unit: String
-            var progress = -1
-            if (live != null) {
-                num = ((live.end - now) / 60000L).toString()
-                unit = "分钟到下课"
-                progress = Countdown.percent(live, now)
-            } else if (next != null && next.start < todayEnd) {
-                num = ((next.start - now) / 60000L).toString()
-                unit = "分钟到上课"
-            } else {
-                num = "—"
-                unit = if (next != null) "下节在" + dayLabel(next.start, now) else "今天没有课"
+            val finished = today.any { !it.allDay && it.isOver(now) }
+            val title = focus?.title ?: when {
+                finished -> "今天的安排已结束"
+                today.isNotEmpty() -> "今天只有全天日程"
+                else -> "今天没有课"
             }
-            val nextLine = when {
-                live != null -> "进行中 · " + live.title + subOf(live.place, live.teacher)
-                next != null -> "下一节 " + Dates.format(next.start, "HH:mm") + " · " + next.title + subOf(next.place, "")
-                else -> ""
-            }
+            val detail = if (focus != null) {
+                listOf(focus.place, focus.teacher).filter { it.isNotBlank() }.joinToString("  ·  ")
+            } else if (today.isNotEmpty() && !finished) today.first().title else ""
+            val delta = if (live != null) live.end - now else (focus?.start ?: now) - now
             return TimelineUiState.Hero(
-                dateText = Dates.format(now, "M月d日"),
-                weekday = Dates.format(now, "EEE"),
-                meta = meta,
-                num = num,
-                unit = unit,
-                nextLine = nextLine,
-                progress = progress
+                label = label, title = title, detail = detail,
+                time = if (focus == null) "" else Dates.format(focus.start, "HH:mm") + " – " + Dates.format(focus.end, "HH:mm"),
+                minutes = if (focus == null) "" else if (delta < 60_000) "<1" else (delta / 60_000).toString(),
+                countdown = when {
+                    focus == null -> ""
+                    focus.kind != Kind.COURSE -> if (live != null) "分钟后结束" else "分钟后开始"
+                    live != null -> "分钟后下课"
+                    else -> "分钟后上课"
+                },
+                progress = live?.let { Countdown.percent(it, now) } ?: -1,
+                nextLabel = when {
+                    next == null -> ""
+                    focus != null && live == null -> "随后"
+                    else -> nextLabel(next)
+                },
+                nextTitle = next?.let { listOf(it.title, it.place).filter(String::isNotBlank).joinToString(" · ") }.orEmpty(),
+                nextTime = next?.let {
+                    val day = dayLabel(it.start, now)
+                    (if (day == "今天") "" else "$day ") + Dates.format(it.start, "HH:mm")
+                }.orEmpty()
             )
+        }
+
+        private fun nextLabel(s: Session) = when (s.kind) {
+            Kind.COURSE -> "下一节"
+            Kind.EXAM -> "下场考试"
+            Kind.SCHEDULE -> "下个日程"
         }
 
         private fun rowsOf(all: List<Session>, now: Long, todayStart: Long,
@@ -140,7 +153,7 @@ class TimelineViewModel(private val store: TimetableStore) {
                 val isToday = dayStart == todayStart
                 var nowInserted = false
                 for (s in day) {
-                    if (isToday && !nowInserted && s.end > now) {
+                    if (isToday && !nowInserted && !s.allDay && s.end > now) {
                         rows.add(nowRow(day, now))
                         nowInserted = true
                     }
@@ -173,20 +186,18 @@ class TimelineViewModel(private val store: TimetableStore) {
 
         /** 现在标线：倒计时口径与小程序 .now 一致 */
         private fun nowRow(today: List<Session>, now: Long): TimelineUiState.Row.Now {
-            val live = today.filter { it.isLive(now) }.minByOrNull { it.end }
-            var strong = false
-            val hint: String
-            if (live != null) {
-                val left = (live.end - now) / 60000L
-                hint = if (left < 1) "即将下课" else "距下课 " + Countdown.text(left)
-                strong = true
-            } else {
-                val next = today.filter { it.start > now }.minByOrNull { it.start }
-                hint = when {
-                    next == null -> ""
-                    (next.start - now) / 60000L < 1 -> "即将上课"
-                    else -> "距下节课 " + Countdown.text((next.start - now) / 60000L)
+            val live = current(today, now)
+            val event = live ?: today.firstOrNull { !it.allDay && it.start > now }
+            val strong = live != null
+            val hint = if (event == null) "" else {
+                val left = ((live?.end ?: event.start) - now) / 60_000L
+                val action = when {
+                    event.kind != Kind.COURSE -> if (strong) "结束" else "开始"
+                    strong -> "下课"
+                    left < 1 -> "上课"
+                    else -> "下节课"
                 }
+                if (left < 1) "即将$action" else "距$action " + Countdown.text(left)
             }
             return TimelineUiState.Row.Now(
                 hint = hint,
@@ -229,14 +240,6 @@ class TimelineViewModel(private val store: TimetableStore) {
                 2 -> "后天"
                 else -> Dates.format(millis, "M月d日")
             }
-        }
-
-        private fun subOf(place: String, teacher: String): String {
-            val parts = listOfNotNull(
-                place.takeIf { it.isNotEmpty() },
-                teacher.takeIf { it.isNotEmpty() }
-            )
-            return if (parts.isEmpty()) "" else " · " + parts.joinToString(" · ")
         }
     }
 }

@@ -1,12 +1,10 @@
 package com.aliboder.classwidget.ui.timeline
 
-import android.content.Context
-import android.graphics.drawable.GradientDrawable
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
-import android.widget.ProgressBar
+import android.graphics.Typeface
 import android.widget.TextView
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
@@ -15,12 +13,19 @@ import com.aliboder.classwidget.R
 import com.aliboder.classwidget.core.model.Kind
 import com.aliboder.classwidget.design.Accent
 import com.aliboder.classwidget.design.Colors
+import com.aliboder.classwidget.design.WidgetPalette
+import android.widget.LinearLayout
+import com.aliboder.classwidget.ui.common.compactHeader
+import com.aliboder.classwidget.ui.common.dp
+import com.aliboder.classwidget.ui.common.glass
+import com.aliboder.classwidget.ui.common.label
+import com.aliboder.classwidget.ui.common.pill
 
 /**
  * 时间线适配器：Hero / 日期段头 / 过去折叠 / 现在标线 / 课程卡 五种行。
  * 视觉口径与桌面组件、小程序时间线一致（DiffUtil 增量更新，不再全量重建视图）。
  */
-class TimelineAdapter(private val onTogglePast: () -> Unit = {}) :
+class TimelineAdapter(private val p: WidgetPalette, private val onTogglePast: () -> Unit = {}) :
     ListAdapter<TimelineUiState.Row, RecyclerView.ViewHolder>(DIFF) {
 
     override fun getItemViewType(position: Int): Int = when (getItem(position)) {
@@ -52,176 +57,127 @@ class TimelineAdapter(private val onTogglePast: () -> Unit = {}) :
         }
     }
 
-    class HeroVH(view: View) : RecyclerView.ViewHolder(view) {
-        private val date: TextView = view.findViewById(R.id.hero_date)
-        private val weekday: TextView = view.findViewById(R.id.hero_weekday)
-        private val meta: TextView = view.findViewById(R.id.hero_meta)
-        private val num: TextView = view.findViewById(R.id.hero_num)
-        private val unit: TextView = view.findViewById(R.id.hero_unit)
-        private val next: TextView = view.findViewById(R.id.hero_next)
-        private val bar: ProgressBar = view.findViewById(R.id.hero_bar)
-
-        fun bind(h: TimelineUiState.Hero) {
-            date.text = h.dateText
-            weekday.text = h.weekday
-            meta.text = h.meta
-            num.text = h.num
-            unit.text = h.unit
-            next.text = h.nextLine
-            next.visibility = if (h.nextLine.isEmpty()) View.GONE else View.VISIBLE
-            if (h.progress >= 0) {
-                bar.visibility = View.VISIBLE
-                bar.progress = h.progress
-            } else {
-                bar.visibility = View.GONE
+    private inner class HeroVH(v: View) : RecyclerView.ViewHolder(v) {
+        init {
+            if (v.context.compactHeader) {
+                val next = v.findViewById<TextView>(R.id.hero_next)
+                (next.parent as LinearLayout).removeView(next)
+                v.findViewById<LinearLayout>(R.id.hero_follow).addView(next,
+                    LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+                        .apply { topMargin = v.context.dp(8) })
             }
         }
-    }
 
-    /** 日期段头：12月8日 | 周二 ……… 第2周（今天整行走主色） */
-    class DayVH(view: View) : RecyclerView.ViewHolder(view) {
-        private val date: TextView = view.findViewById(R.id.dh_date)
-        private val sep: TextView = view.findViewById(R.id.dh_sep)
-        private val weekday: TextView = view.findViewById(R.id.dh_weekday)
-        private val week: TextView = view.findViewById(R.id.dh_week)
-
-        fun bind(row: TimelineUiState.Row.Day) {
-            val ctx = date.context
-            date.text = row.dateLabel
-            weekday.text = row.weekday
-            week.text = row.week
-            week.visibility = if (row.week.isEmpty()) View.GONE else View.VISIBLE
-            if (row.isToday) {
-                val primary = ctx.getColor(R.color.cw_primary)
-                date.setTextColor(primary)
-                sep.setTextColor(primary)
-                weekday.setTextColor(primary)
-                weekday.alpha = 0.75f
-                week.setTextColor(primary)
-            } else {
-                date.setTextColor(ctx.getColor(R.color.cw_on_surface))
-                sep.setTextColor(ctx.getColor(R.color.cw_on_surface_variant))
-                weekday.setTextColor(ctx.getColor(R.color.cw_on_surface_variant))
-                weekday.alpha = 1f
-                week.setTextColor(ctx.getColor(R.color.cw_on_surface_variant))
+        fun bind(hero: TimelineUiState.Hero) = with(itemView) {
+            glass(p, 22, Accent.alpha(p.primary, if (p.dark) .23f else .19f))
+            findViewById<TextView>(R.id.hero_label).label(hero.label, p.onPrimaryContainer)
+            findViewById<TextView>(R.id.hero_title).label(hero.title, p.text)
+            findViewById<TextView>(R.id.hero_detail).label(hero.detail, p.textVariant)
+            findViewById<TextView>(R.id.hero_time).label(hero.time, p.text)
+            findViewById<View>(R.id.hero_dial).visibility = if (hero.minutes.isEmpty()) View.GONE else View.VISIBLE
+            findViewById<CountdownRing>(R.id.hero_ring).update(hero.progress, p.primary)
+            findViewById<TextView>(R.id.hero_num).label(hero.minutes, p.onPrimaryContainer)
+            findViewById<TextView>(R.id.hero_unit).label(hero.countdown, p.onPrimaryContainer)
+            findViewById<View>(R.id.hero_follow).visibility = if (hero.nextTime.isEmpty()) View.GONE else View.VISIBLE
+            findViewById<View>(R.id.hero_rule).setBackgroundColor(Accent.alpha(p.onPrimaryContainer, .12f))
+            findViewById<TextView>(R.id.hero_next_label).apply {
+                label(hero.nextLabel, p.onPrimaryContainer)
+                background = context.pill(Accent.alpha(p.primary, .13f))
             }
+            findViewById<TextView>(R.id.hero_next_time).label(hero.nextTime, p.onPrimaryContainer)
+            findViewById<TextView>(R.id.hero_next).label(hero.nextTitle, p.text)
         }
     }
 
-    inner class PastVH(view: View) : RecyclerView.ViewHolder(view) {
-        private val label: TextView = view.findViewById(R.id.pt_label)
-        fun bind(row: TimelineUiState.Row.Past) {
-            label.text = if (row.expanded) row.label + "   ▴" else row.label + "   ▾"
-            label.setOnClickListener { onTogglePast() }
+    private inner class DayVH(v: View) : RecyclerView.ViewHolder(v) {
+        fun bind(day: TimelineUiState.Row.Day) = with(itemView) {
+            val secondary = if (day.isToday) p.primary else p.textVariant
+            findViewById<TextView>(R.id.day_date).label(day.dateLabel, if (day.isToday) p.primary else p.text)
+            findViewById<TextView>(R.id.day_weekday).label(day.weekday, secondary)
+            findViewById<TextView>(R.id.day_week).label(day.week, secondary)
+            findViewById<View>(R.id.day_sep).setBackgroundColor(Accent.alpha(secondary, .45f))
         }
     }
 
-    /** 现在标线：● ────── [距下课 23 分钟] 现在 8:12 */
-    class NowVH(view: View) : RecyclerView.ViewHolder(view) {
-        private val dot: View = view.findViewById(R.id.now_dot)
-        private val rail: View = view.findViewById(R.id.now_rail)
-        private val hint: TextView = view.findViewById(R.id.now_hint)
-        private val time: TextView = view.findViewById(R.id.now_t)
-
-        fun bind(row: TimelineUiState.Row.Now) {
-            val ctx = dot.context
-            val primary = ctx.getColor(R.color.cw_primary)
-            dot.background = rounded(ctx, primary, 999f)
-            rail.setBackgroundColor(primary)
-            hint.visibility = if (row.hint.isEmpty()) View.GONE else View.VISIBLE
-            hint.text = row.hint
-            hint.setBackgroundResource(R.drawable.tl_hint_pill)
-            hint.setTextColor(ctx.getColor(R.color.cw_on_primary_container))
-            hint.setTypeface(null, if (row.strong) android.graphics.Typeface.BOLD else android.graphics.Typeface.NORMAL)
-            time.text = row.timeText
-            time.setTextColor(primary)
+    private inner class PastVH(v: View) : RecyclerView.ViewHolder(v) {
+        fun bind(row: TimelineUiState.Row.Past) = with(itemView) {
+            findViewById<TextView>(R.id.past_label).label(row.label, p.textVariant)
+            val line = Accent.alpha(p.textVariant, .18f)
+            findViewById<View>(R.id.past_left).setBackgroundColor(line)
+            findViewById<View>(R.id.past_right).setBackgroundColor(line)
+            setOnClickListener { onTogglePast() }
         }
     }
 
-    class CourseVH(view: View) : RecyclerView.ViewHolder(view) {
-        private val root: View = view.findViewById(R.id.sc_root)
-        private val strip: ImageView = view.findViewById(R.id.sc_strip)
-        private val start: TextView = view.findViewById(R.id.sc_start)
-        private val end: TextView = view.findViewById(R.id.sc_end)
-        private val title: TextView = view.findViewById(R.id.sc_title)
-        private val tagStatus: TextView = view.findViewById(R.id.sc_tag_st)
-        private val tagSource: TextView = view.findViewById(R.id.sc_tag_src)
-        private val pin: ImageView = view.findViewById(R.id.sc_pin)
-        private val place: TextView = view.findViewById(R.id.sc_place)
-        private val person: ImageView = view.findViewById(R.id.sc_person)
-        private val teacher: TextView = view.findViewById(R.id.sc_teacher)
-
-        fun bind(row: TimelineUiState.Row.Course) {
-            val ctx = root.context
-            val text = ctx.getColor(R.color.cw_on_surface)
-            val variant = ctx.getColor(R.color.cw_on_surface_variant)
-            val danger = ctx.getColor(R.color.cw_danger)
-            val primary = ctx.getColor(R.color.cw_primary)
-            val surface = ctx.getColor(R.color.cw_surface)
-
-            // 卡面：进行中 = 主色描边；考试 = 淡危险底；其余 = 普通卡
-            root.background = when {
-                row.live -> rounded(ctx, surface, 12f, 1f, primary)
-                row.exam -> rounded(ctx, ctx.getColor(R.color.cw_danger_container), 12f, 1f, ctx.getColor(R.color.cw_card_ring))
-                else -> ctx.getDrawable(R.drawable.card_session_tl)
+    private inner class NowVH(v: View) : RecyclerView.ViewHolder(v) {
+        fun bind(row: TimelineUiState.Row.Now) = with(itemView) {
+            findViewById<View>(R.id.now_dot).background = context.pill(p.primary)
+            findViewById<View>(R.id.now_line).setBackgroundColor(p.primary)
+            findViewById<TextView>(R.id.now_hint).apply {
+                label(row.hint, p.onPrimaryContainer)
+                background = context.pill(Accent.alpha(p.nowPill, p.nowOpacity))
+                setTypeface(null, if (row.strong) Typeface.BOLD else Typeface.NORMAL)
             }
-            root.alpha = 1f
+            findViewById<TextView>(R.id.now_clock).label(row.timeText, p.primary)
+        }
+    }
 
-            val courseColor = Colors.resolve(ctx, row.seed, danger)
-            strip.setColorFilter(courseColor)
-            strip.alpha = if (row.past) 0.35f else 1f
+    private inner class CourseVH(v: View) : RecyclerView.ViewHolder(v) {
+        private val start = v.findViewById<TextView>(R.id.session_start)
+        private val end = v.findViewById<TextView>(R.id.session_end)
+        private val dash = v.findViewById<ImageView>(R.id.session_dash)
+        private val strip = v.findViewById<View>(R.id.session_strip)
+        private val title = v.findViewById<TextView>(R.id.session_title)
+        private val status = v.findViewById<TextView>(R.id.session_status)
+        private val source = v.findViewById<TextView>(R.id.session_source)
+        private val place = v.findViewById<TextView>(R.id.session_place)
+        private val teacher = v.findViewById<TextView>(R.id.session_teacher)
+        private val pin = v.findViewById<ImageView>(R.id.session_pin)
+        private val person = v.findViewById<ImageView>(R.id.session_person)
+        private val meta = v.findViewById<View>(R.id.session_meta)
 
-            // 开始胶囊：课程色 30% 淡底（同 .tm-pill--s）
-            val pale = Accent.mixOn(surface, courseColor, 0.30f)
-            start.background = rounded(ctx, pale, 999f)
-            start.setTextColor(if (row.exam) ctx.getColor(R.color.cw_on_danger_container) else text)
-            start.text = row.startText
-
-            // 结束胶囊：玻璃底 + 次要字色（同 .tm-pill--e）
-            end.visibility = if (row.endText.isEmpty()) View.GONE else View.VISIBLE
-            end.text = row.endText
-            end.setTextColor(if (row.exam) ctx.getColor(R.color.cw_on_danger_container) else variant)
-
-            title.text = row.title
-            title.setTextColor(
-                when {
-                    row.exam -> ctx.getColor(R.color.cw_on_danger_container)
-                    row.past -> variant
-                    else -> text
+        init {
+            if (v.context.compactHeader) {
+                title.maxLines = 2
+                // 大字下保留进行状态，避免两个标签把课名挤成一列。
+                for (label in listOf(source, status)) {
+                    label.setPaddingRelative(v.context.dp(5), v.context.dp(2), v.context.dp(5), v.context.dp(2))
                 }
-            )
-
-            // 状态标（进行 / 结束）
-            val hasStatus = row.statusLabel.isNotEmpty()
-            tagStatus.visibility = if (hasStatus) View.VISIBLE else View.GONE
-            if (hasStatus) {
-                val color = if (row.live) primary else variant
-                tagStatus.text = row.statusLabel
-                tagStatus.setTextColor(if (row.live) ctx.getColor(R.color.cw_on_primary_container) else variant)
-                tagStatus.background = rounded(ctx, ctx.getColor(R.color.cw_surface), 999f, 1f, color)
             }
+        }
 
-            // 来源标（课程 / 考试 / 日程）
-            val sourceColor = when (row.kind) {
-                Kind.EXAM -> danger
-                Kind.SCHEDULE -> ctx.getColor(R.color.cw_schedule)
-                else -> ctx.getColor(R.color.cw_on_primary_container)
-            }
-            tagSource.text = row.sourceLabel
-            tagSource.setTextColor(sourceColor)
-            tagSource.background = rounded(ctx, ctx.getColor(R.color.cw_surface), 999f, 1f, sourceColor)
+        private fun TextView.tag(text: String, ink: Int) {
+            label(text, ink)
+            background = context.pill(p.glass.first(), ink)
+        }
 
-            // 地点 / 教师
-            pin.visibility = if (row.place.isEmpty()) View.GONE else View.VISIBLE
-            place.visibility = if (row.place.isEmpty()) View.GONE else View.VISIBLE
+        fun bind(row: TimelineUiState.Row.Course) = with(itemView) {
+            val color = Colors.resolve(context, row.seed, WidgetPalette.EXAM)
+            glass(p, 12, if (row.exam) p.dangerGlass else 0, row.progress, color)
+            alpha = if (row.past) .62f else 1f
+            start.label(row.startText, p.text)
+            start.background = context.pill(Accent.alpha(color, .30f))
+            end.label(row.endText, p.text)
+            end.background = context.pill(p.glass.first())
+            dash.visibility = end.visibility
+            dash.setColorFilter(Accent.alpha(p.textVariant, .58f))
+            strip.background = context.pill(color)
+            title.label(row.title, if (row.exam) p.onDanger else p.text)
+            status.tag(row.statusLabel, if (row.live) p.onPrimaryContainer else p.textVariant)
+            source.tag(row.sourceLabel, when (row.kind) {
+                Kind.COURSE -> p.tagCourse
+                Kind.EXAM -> p.tagExam
+                Kind.SCHEDULE -> p.tagManual
+            })
+            meta.visibility = if (row.place.isBlank() && row.teacher.isBlank()) View.GONE else View.VISIBLE
             place.text = row.place
-            place.setTextColor(if (row.exam) ctx.getColor(R.color.cw_on_danger_container) else variant)
-            person.visibility = if (row.teacher.isEmpty()) View.GONE else View.VISIBLE
-            teacher.visibility = if (row.teacher.isEmpty()) View.GONE else View.VISIBLE
-            teacher.text = row.teacher
-            teacher.setTextColor(if (row.exam) ctx.getColor(R.color.cw_on_danger_container) else variant)
-            pin.setColorFilter(variant)
-            person.setColorFilter(variant)
+            val ink = if (row.exam) p.onDanger else p.textVariant
+            place.setTextColor(ink)
+            pin.visibility = if (row.place.isBlank()) View.GONE else View.VISIBLE
+            pin.setColorFilter(ink)
+            teacher.label(row.teacher, p.textVariant)
+            person.visibility = teacher.visibility
+            person.setColorFilter(p.textVariant)
         }
     }
 
@@ -245,17 +201,4 @@ class TimelineAdapter(private val onTogglePast: () -> Unit = {}) :
             override fun areContentsTheSame(a: TimelineUiState.Row, b: TimelineUiState.Row): Boolean = a == b
         }
     }
-}
-
-/** 运行时圆角背景（App 侧不是 RemoteViews，可以直接造 drawable） */
-internal fun rounded(
-    ctx: Context,
-    color: Int,
-    radiusDp: Float,
-    strokeDp: Float = 0f,
-    strokeColor: Int = 0
-): GradientDrawable = GradientDrawable().apply {
-    setColor(color)
-    cornerRadius = radiusDp * ctx.resources.displayMetrics.density
-    if (strokeDp > 0f) setStroke((strokeDp * ctx.resources.displayMetrics.density).toInt(), strokeColor)
 }
