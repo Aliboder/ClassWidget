@@ -26,7 +26,10 @@ import com.aliboder.classwidget.widget2.spec.WidgetTokens
  */
 class WidgetRenderer(private val context: Context) {
 
-    fun render(state: WidgetState, style: Style, palette: WidgetPalette): RemoteViews {
+    fun render(
+        state: WidgetState, style: Style, palette: WidgetPalette,
+        variants: Int = 1, preview: Boolean = false
+    ): RemoteViews {
         val rv = RemoteViews(context.packageName, R.layout.widget_schedule)
         val metrics = state.metrics
         val density = context.resources.displayMetrics.density
@@ -52,7 +55,7 @@ class WidgetRenderer(private val context: Context) {
 
         // ---------------- 外框 + 页面底色 ----------------
         // 透明度滑杆仍叠在整块外框背景上（setAlpha）。
-        val surface = TimelineSurface(metrics, palette, context.resources.displayMetrics)
+        val surface = TimelineSurface(metrics, palette, context.resources.displayMetrics, variants)
         val rootRadius = Drawables.actualRootDp(context, style.rootRadiusDp()).toFloat()
         rv.setImageViewBitmap(R.id.w_bg, surface.page(rootRadius))
         rv.setFloat(R.id.w_bg, "setAlpha", style.alpha.coerceIn(0, 100).toFloat() / WidgetTokens.ALPHA_PERCENT_BASE)
@@ -128,7 +131,7 @@ class WidgetRenderer(private val context: Context) {
             )
         }
 
-        bindClick(rv)
+        if (!preview) bindClick(rv)
         return rv
     }
 

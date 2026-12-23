@@ -24,12 +24,13 @@ import kotlin.math.sqrt
 internal class TimelineSurface(
     private val m: WidgetMetrics.Metrics,
     private val p: WidgetPalette,
-    dm: DisplayMetrics
+    dm: DisplayMetrics,
+    variants: Int
 ) {
     val inset = T.SHADOW_PAD * m.scale
     private val w = m.cardWidthDp + 2 * inset
     private val h = m.cardHeightDp + 2 * inset
-    private val budget = dm.widthPixels.toFloat() * dm.heightPixels * 0.75f
+    private val budget = dm.widthPixels.toFloat() * dm.heightPixels * 0.75f / variants
     private val cards = mutableMapOf<Face, Bitmap>()
     private data class Face(val exam: Boolean, val color: Int, val progress: Int)
 

@@ -313,7 +313,7 @@ class StyleEditorActivity : Activity() {
         val widthDp = state.metrics.widthDp
         val heightDp = state.metrics.heightDp
         // 预览与桌面走同一条链路：状态 + 调色板都来自 WidgetController
-        val rv = widgetController.render(state, draft.style, widgetController.palette(draft.style))
+        val rv = widgetController.renderPreview(state, draft.style, widgetController.palette(draft.style))
         val host = FrameLayout(this)
         val view = rv.apply(this, host)
 

@@ -2,9 +2,13 @@ package com.aliboder.classwidget.widget2
 
 import android.appwidget.AppWidgetManager
 import android.content.Context
+import android.content.res.Configuration
 import android.os.Bundle
+import android.util.SizeF
 import android.util.Log
 import android.widget.RemoteViews
+import kotlin.math.abs
+import kotlin.math.roundToInt
 import com.aliboder.classwidget.core.model.Semester
 import com.aliboder.classwidget.core.model.Timetable
 import com.aliboder.classwidget.data.Style
@@ -49,17 +53,26 @@ class WidgetController(context: Context) {
         val showNow = day.isToday && day.cards.isNotEmpty()
 
         for (id in ids) {
-            val requested = requestedSize(manager.getAppWidgetOptions(id))
-            val metrics = metricsFor(requested.widthDp, requested.heightDp, style, textScale, showNow)
-            styleStore.recordSize(metrics.widthDp, metrics.heightDp)
-            val state = WidgetBuilder.build(timetable.sessions, now, metrics, style, semester, day)
-            manager.updateAppWidget(id, renderer.render(state, style, colors))
-            Log.d(
-                TAG,
-                "id=" + id + " size=" + metrics.widthDp + "x" + metrics.heightDp +
-                    " rows=" + metrics.rows + " cardH=" + metrics.cardHeightDp +
-                    " s=" + metrics.scale + " now=" + showNow
-            )
+            val options = manager.getAppWidgetOptions(id)
+            val current = requestedSize(options)
+            val sizes = hostSizes(options)
+            // 同一个桌面可能同时给出竖屏、横屏等多组尺寸。每组独立排版，由启动器选用。
+            val variants = if (style.sizeOverrideW > 0 || style.sizeOverrideH > 0) emptyList() else sizes
+            fun layout(width: Int, height: Int): RemoteViews {
+                val m = metricsFor(width, height, style, textScale, showNow)
+                val state = WidgetBuilder.build(timetable.sessions, now, m, style, semester, day)
+                return renderer.render(state, style, colors, variants = variants.size.coerceAtLeast(1))
+            }
+
+            val closest = sizes.minByOrNull { abs(it.width - current.widthDp) + abs(it.height - current.heightDp) }
+            val width = closest?.width?.roundToInt() ?: current.widthDp
+            val height = closest?.height?.roundToInt() ?: current.heightDp
+            val views = if (variants.size > 1) {
+                RemoteViews(variants.associateWith { layout(it.width.roundToInt(), it.height.roundToInt()) })
+            } else layout(width, height)
+            manager.updateAppWidget(id, views)
+            styleStore.recordSize(width, height)
+            Log.d(TAG, "id=$id size=${width}x$height variants=$variants")
         }
     }
 
@@ -88,8 +101,8 @@ class WidgetController(context: Context) {
     fun palette(style: Style): WidgetPalette =
         WidgetPalette.of(ThemeMode.isDark(app, style.themeMode), style.accentIndex)
 
-    fun render(state: WidgetState, style: Style, palette: WidgetPalette): RemoteViews =
-        renderer.render(state, style, palette)
+    fun renderPreview(state: WidgetState, style: Style, palette: WidgetPalette): RemoteViews =
+        renderer.render(state, style, palette, preview = true)
 
     private fun metricsFor(
         widthDp: Int,
@@ -121,28 +134,27 @@ class WidgetController(context: Context) {
                 style.fontPercent, style.fontPercent)
         }
 
-    /**
-     * 桌面 options → 渲染基准尺寸（手动校准由 [WidgetMetrics] 统一应用）。
-     * 宽度取 min/max 的较大值（MIN 常被桌面少报）；高度优先 MAX（MIN 是「所有朝向下最小」）。
-     */
-    private fun requestedSize(opts: Bundle?): RequestedSize {
-        val minW = opts?.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0) ?: 0
-        val maxW = opts?.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, 0) ?: 0
-        val minH = opts?.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 0) ?: 0
-        val maxH = opts?.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0) ?: 0
+    @Suppress("DEPRECATION")
+    private fun hostSizes(opts: Bundle): List<SizeF> =
+        opts.getParcelableArrayList<SizeF>(AppWidgetManager.OPTION_APPWIDGET_SIZES)
+            .orEmpty().filter { it.width >= 1f && it.height >= 1f }.distinct().take(16)
 
-        val width = when {
-            maxW > 0 && minW > 0 -> Math.max(minW, maxW)
-            minW > 0 -> minW
-            maxW > 0 -> maxW
-            else -> WidgetTokens.DEFAULT_WIDTH_DP
+    /** 旧启动器只给范围，竖屏取窄而高的组合，横屏取宽而矮的组合。 */
+    private fun requestedSize(opts: Bundle): RequestedSize {
+        val landscape = app.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+        val minW = opts.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH)
+        val maxW = opts.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH)
+        val minH = opts.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT)
+        val maxH = opts.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT)
+        fun extent(min: Int, max: Int, useMax: Boolean, fallback: Int): Int = when {
+            min <= 0 && max <= 0 -> fallback
+            min <= 0 || max <= 0 || useMax -> maxOf(min, max)
+            else -> minOf(min, max)
         }
-        val height = when {
-            maxH > 0 && maxH >= minH -> maxH
-            minH > 0 -> minH
-            else -> WidgetTokens.DEFAULT_HEIGHT_DP
-        }
-        return RequestedSize(width, height)
+        return RequestedSize(
+            extent(minW, maxW, landscape, WidgetTokens.DEFAULT_WIDTH_DP),
+            extent(minH, maxH, !landscape, WidgetTokens.DEFAULT_HEIGHT_DP)
+        )
     }
 
     private data class RequestedSize(val widthDp: Int, val heightDp: Int)
