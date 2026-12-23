@@ -7,6 +7,7 @@ import com.aliboder.classwidget.core.model.Timetable
 import com.aliboder.classwidget.core.time.Countdown
 import com.aliboder.classwidget.core.time.Dates
 import com.aliboder.classwidget.data.TimetableStore
+import kotlin.math.roundToInt
 
 /**
  * 首页状态计算：读课表 → 算出「Hero + 按天分段的课程行」。
@@ -87,18 +88,18 @@ class TimelineViewModel(private val store: TimetableStore) {
             val detail = if (focus != null) {
                 listOf(focus.place, focus.teacher).filter { it.isNotBlank() }.joinToString("  ·  ")
             } else if (today.isNotEmpty() && !finished) today.first().title else ""
-            val delta = if (live != null) live.end - now else (focus?.start ?: now) - now
+            val remaining = (live?.end ?: focus?.start ?: now) / 60_000 - now / 60_000
             return TimelineUiState.Hero(
                 label = label, title = title, detail = detail,
                 time = if (focus == null) "" else Dates.format(focus.start, "HH:mm") + " – " + Dates.format(focus.end, "HH:mm"),
-                minutes = if (focus == null) "" else if (delta < 60_000) "<1" else (delta / 60_000).toString(),
+                minutes = if (focus == null) "" else if (remaining < 1) "<1" else remaining.toString(),
                 countdown = when {
                     focus == null -> ""
                     focus.kind != Kind.COURSE -> if (live != null) "分钟后结束" else "分钟后开始"
                     live != null -> "分钟后下课"
                     else -> "分钟后上课"
                 },
-                progress = live?.let { Countdown.percent(it, now) } ?: -1,
+                progress = live?.let { progressOf(it, now) } ?: -1,
                 nextLabel = when {
                     next == null -> ""
                     focus != null && live == null -> "随后"
@@ -190,8 +191,9 @@ class TimelineViewModel(private val store: TimetableStore) {
             val event = live ?: today.firstOrNull { !it.allDay && it.start > now }
             val strong = live != null
             val hint = if (event == null) "" else {
-                val left = ((live?.end ?: event.start) - now) / 60_000L
+                val left = (live?.end ?: event.start) / 60_000L - now / 60_000L
                 val action = when {
+                    !strong && event.kind == Kind.SCHEDULE && left > 0 -> "下一项日程"
                     event.kind != Kind.COURSE -> if (strong) "结束" else "开始"
                     strong -> "下课"
                     left < 1 -> "上课"
@@ -206,8 +208,15 @@ class TimelineViewModel(private val store: TimetableStore) {
             )
         }
 
+        private fun progressOf(s: Session, now: Long): Int {
+            val start = s.start / 60_000
+            val duration = s.end / 60_000 - start
+            if (!s.isLive(now) || duration <= 0) return -1
+            return ((now / 60_000 - start) * 100.0 / duration).roundToInt().coerceIn(0, 100)
+        }
+
         private fun courseRow(s: Session, now: Long): TimelineUiState.Row.Course {
-            val live = s.isLive(now)
+            val live = !s.allDay && s.isLive(now)
             val past = s.isOver(now)
             return TimelineUiState.Row.Course(
                 id = s.id,
@@ -227,7 +236,7 @@ class TimelineViewModel(private val store: TimetableStore) {
                 live = live,
                 exam = s.kind == Kind.EXAM,
                 past = past,
-                progress = if (live) Countdown.percent(s, now) else -1
+                progress = if (live) progressOf(s, now) else -1
             )
         }
 

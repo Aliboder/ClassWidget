@@ -122,7 +122,7 @@ class TimelineViewModelTest {
         assertEquals("体育", gap.title)
         assertEquals("10", gap.minutes)
         val exam = TimelineViewModel.build(timetable(), TestFixtures.at(0, 17, 39) + 1000).hero
-        assertEquals("<1", exam.minutes)
+        assertEquals("1", exam.minutes)
         assertEquals("分钟后结束", exam.countdown)
         assertEquals("明天 08:30", exam.nextTime)
         val night = TimelineViewModel.build(timetable(), TestFixtures.at(0, 17, 40)).hero
@@ -136,6 +136,9 @@ class TimelineViewModelTest {
         val extra = listOf(TestFixtures.session("全天", 0, 0, 23, 59).copy(allDay = true),
             TestFixtures.session("短课", 9, 0, 9, 30))
         val state = TimelineViewModel.build(timetable().copy(sessions = extra + timetable().sessions), TestFixtures.at(0, 9, 15))
+        val allDay = state.rows.filterIsInstance<TimelineUiState.Row.Course>().first { it.title == "全天" }
+        assertFalse(allDay.live)
+        assertEquals(-1, allDay.progress)
         assertEquals("短课", state.hero.title)
         assertEquals("15", state.hero.minutes)
         assertEquals("距下课 15 分钟", state.rows.filterIsInstance<TimelineUiState.Row.Now>().single().hint)
