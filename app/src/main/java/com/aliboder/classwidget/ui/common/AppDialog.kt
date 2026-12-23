@@ -10,6 +10,10 @@ import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.TextView
 import com.aliboder.classwidget.R
+import com.aliboder.classwidget.data.StyleStore
+import com.aliboder.classwidget.design.Accent
+import com.aliboder.classwidget.design.ThemeMode
+import com.aliboder.classwidget.design.WidgetPalette
 
 /** 自绘对话框（不用系统 AlertDialog：它的 Material 面板跟本应用风格割裂）。 */
 object AppDialog {
@@ -156,13 +160,13 @@ object AppDialog {
         }
     }
 
-    /** 数字输入（自定义提醒分钟数） */
+    /** 组件尺寸校准（dp） */
     @JvmStatic
-    fun promptNumber(activity: Activity, title: String, hint: String, onValue: (Int) -> Unit) {
+    fun promptNumber(activity: Activity, title: String, hint: String, palette: WidgetPalette, onValue: (Int) -> Unit) {
         val dlg = baseDialog(activity)
         val box = LinearLayout(activity).apply {
             orientation = LinearLayout.VERTICAL
-            background = sheetBg(activity)
+            background = activity.pill(palette.page[1], radius = 22)
             val pad = dp(activity, 20)
             setPadding(pad, pad, pad, dp(activity, 14))
         }
@@ -170,24 +174,25 @@ object AppDialog {
             text = title
             textSize = 17f
             setTypeface(typeface, android.graphics.Typeface.BOLD)
-            setTextColor(activity.getColor(R.color.cw_on_surface))
+            setTextColor(palette.text)
         })
         box.addView(TextView(activity).apply {
-            text = "请输入提前的分钟数（1~1440）"
+            text = "输入 1 到 1440 之间的整数，单位为 dp"
             textSize = 13f
-            setTextColor(activity.getColor(R.color.cw_on_surface_variant))
+            setTextColor(palette.textVariant)
             setPadding(0, dp(activity, 6), 0, dp(activity, 10))
         })
         val input = android.widget.EditText(activity).apply {
-            this.hint = hint
+            setText(hint)
+            setSelectAllOnFocus(true)
             inputType = android.text.InputType.TYPE_CLASS_NUMBER
             textSize = 16f
-            setTextColor(activity.getColor(R.color.cw_on_surface))
-            setHintTextColor(activity.getColor(R.color.cw_on_surface_variant))
+            setTextColor(palette.text)
+            setHintTextColor(palette.textVariant)
             setPadding(dp(activity, 12), dp(activity, 10), dp(activity, 12), dp(activity, 10))
             background = android.graphics.drawable.GradientDrawable().apply {
                 cornerRadius = dp(activity, 10).toFloat()
-                setColor(activity.getColor(R.color.cw_outline))
+                setColor(Accent.alpha(palette.textVariant, .15f))
             }
         }
         box.addView(input)
@@ -199,8 +204,8 @@ object AppDialog {
             text = "取消"
             textSize = 14f
             gravity = Gravity.CENTER
-            setTextColor(activity.getColor(R.color.cw_on_surface_variant))
-            setBackgroundResource(R.drawable.bg_btn_ghost_tl)
+            setTextColor(palette.textVariant)
+            background = activity.pill(Accent.alpha(palette.textVariant, .1f))
             layoutParams = LinearLayout.LayoutParams(0, dp(activity, 46), 1f)
             setOnClickListener { dlg.dismiss() }
         })
@@ -209,13 +214,16 @@ object AppDialog {
             text = "确定"
             textSize = 14f
             gravity = Gravity.CENTER
-            setTextColor(activity.getColor(R.color.cw_on_primary))
-            setBackgroundResource(R.drawable.bg_btn_primary_tl)
+            setTextColor(Accent.pickOn(palette.primary))
+            background = activity.pill(palette.primary)
             setTypeface(typeface, android.graphics.Typeface.BOLD)
             layoutParams = LinearLayout.LayoutParams(0, dp(activity, 46), 1f).apply { marginStart = okPad }
             setOnClickListener {
                 val v = input.text.toString().trim().toIntOrNull()
-                if (v == null || v < 1 || v > 1440) return@setOnClickListener
+                if (v == null || v !in 1..1440) {
+                    input.error = "请输入 1 到 1440 之间的整数"
+                    return@setOnClickListener
+                }
                 dlg.dismiss()
                 onValue(v)
             }
@@ -236,25 +244,26 @@ object AppDialog {
     /** 两按钮版本（cancelText 为 null 时只有确认） */
     @JvmStatic
     fun choose(activity: Activity, title: String, message: String, okText: String,
-               onOk: Runnable?, cancelText: String?, onCancel: Runnable?) {
+               onOk: Runnable?, cancelText: String?, onCancel: Runnable?,
+               palette: WidgetPalette = WidgetPalette.of(ThemeMode.isDark(activity), StyleStore(activity).load().accentIndex)) {
         val dlg = baseDialog(activity)
         val box = LinearLayout(activity).apply {
             orientation = LinearLayout.VERTICAL
-            setBackgroundResource(R.drawable.bg_sheet_tl)
+            background = activity.pill(palette.page[1], radius = 22)
             val p = dp(activity, 22)
             setPadding(p, p, p, dp(activity, 16))
         }
         box.addView(TextView(activity).apply {
             text = title
             textSize = 17f
-            setTextColor(activity.getColor(R.color.cw_on_surface))
+            setTextColor(palette.text)
             setTypeface(typeface, android.graphics.Typeface.BOLD)
         })
         if (message.isNotEmpty()) {
             box.addView(TextView(activity).apply {
                 text = message
                 textSize = 13f
-                setTextColor(activity.getColor(R.color.cw_on_surface_variant))
+                setTextColor(palette.textVariant)
                 setLineSpacing(dp(activity, 3).toFloat(), 1f)
                 setPadding(0, dp(activity, 10), 0, 0)
             })
@@ -263,12 +272,11 @@ object AppDialog {
             this.text = okText
             textSize = 14f
             gravity = Gravity.CENTER
-            setTextColor(activity.getColor(R.color.cw_on_primary))
-            setBackgroundResource(R.drawable.bg_btn_primary_tl)
+            setTextColor(Accent.pickOn(palette.primary))
+            background = activity.pill(palette.primary)
             setTypeface(typeface, android.graphics.Typeface.BOLD)
             setOnClickListener { dlg.dismiss(); onOk?.run() }
             layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(activity, 46))
-            setPadding(0, dp(activity, 12), 0, 0)
         }
         // 上边距用一层空 View 顶出来（TextView 的 padding 会影响文字位置，这里用容器控制）
         val spacer = View(activity)
@@ -280,8 +288,8 @@ object AppDialog {
                 text = cancelText
                 textSize = 14f
                 gravity = Gravity.CENTER
-                setTextColor(activity.getColor(R.color.cw_on_surface_variant))
-                setBackgroundResource(R.drawable.bg_btn_ghost_tl)
+                setTextColor(palette.textVariant)
+                background = activity.pill(Accent.alpha(palette.textVariant, .1f))
                 setOnClickListener { dlg.dismiss(); onCancel?.run() }
                 layoutParams = LinearLayout.LayoutParams(0, dp(activity, 46), 1f)
             }

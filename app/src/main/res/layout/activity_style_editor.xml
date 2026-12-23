@@ -1,195 +1,202 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/se_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/cw_sunken"
     android:orientation="vertical">
-
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:paddingLeft="20dp"
-        android:paddingTop="18dp"
-        android:paddingRight="20dp"
-        android:paddingBottom="6dp">
-
+        android:orientation="horizontal"
+        android:paddingStart="10dp"
+        android:paddingEnd="16dp"
+        android:paddingVertical="7dp"
+        android:gravity="center_vertical">
+        <ImageView
+            android:id="@+id/se_back"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:src="@drawable/ic_back_line"
+            android:contentDescription="返回"
+            android:padding="10dp"
+            android:foreground="?android:attr/selectableItemBackground"
+            android:clickable="true"
+            android:focusable="true" />
         <TextView
-            android:layout_width="wrap_content"
+            android:id="@+id/se_title"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:fontFamily="sans-serif-medium"
-            android:text="@string/se_title"
+            android:includeFontPadding="false"
+            android:fontFeatureSettings="tnum"
+            android:textSize="21sp"
             android:textColor="@color/cw_on_surface"
-            android:textSize="22sp"
+            android:ellipsize="end"
+            android:layout_weight="1"
+            android:maxLines="1"
+            android:autoSizeTextType="uniform"
+            android:autoSizeMinTextSize="16dp"
+            android:autoSizeMaxTextSize="21sp"
+            android:autoSizeStepGranularity="1dp"
+            android:text="组件样式"
             android:textStyle="bold" />
-
         <TextView
+            android:id="@+id/se_pin"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="3dp"
-            android:text="@string/se_tip"
-            android:textColor="@color/cw_on_surface_variant"
-            android:textSize="11sp" />
+            android:layout_height="40dp"
+            android:includeFontPadding="false"
+            android:fontFeatureSettings="tnum"
+            android:textSize="13sp"
+            android:textColor="@color/cw_on_surface"
+            android:ellipsize="end"
+            android:gravity="center"
+            android:paddingHorizontal="14dp"
+            android:maxLines="1"
+            android:foreground="?android:attr/selectableItemBackground"
+            android:clickable="true"
+            android:focusable="true"
+            android:text="添加到桌面"
+            android:textStyle="bold" />
     </LinearLayout>
-
-    <ScrollView
+    <LinearLayout
+        android:id="@+id/se_body"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1"
-        android:clipToPadding="false"
-        android:paddingLeft="16dp"
-        android:paddingRight="16dp"
-        android:paddingBottom="12dp"
-        android:scrollbars="none">
-
+        android:orientation="vertical"
+        android:layout_weight="1">
         <LinearLayout
+            android:id="@+id/se_preview"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical">
-
-            <!-- 预览舞台：直接渲染真实的 RemoteViews（所见即所得） -->
+            android:orientation="vertical"
+            android:paddingHorizontal="16dp"
+            android:gravity="center_vertical">
             <FrameLayout
                 android:id="@+id/se_stage"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:background="@drawable/bg_stage_tl"
-                android:minHeight="188dp"
-                android:paddingLeft="18dp"
-                android:paddingTop="18dp"
-                android:paddingRight="18dp"
-                android:paddingBottom="18dp" />
-
-            <TextView
-                android:id="@+id/se_stage_hint"
+                android:layout_height="210dp"
+                android:importantForAccessibility="noHideDescendants"
+                android:saveEnabled="false" />
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:text="@string/se_stage_hint"
-                android:textColor="@color/cw_on_surface_tertiary"
-                android:textSize="10.5sp" />
-
-            <!-- 主题 -->
-            <LinearLayout style="@style/StyleSection">
-                <TextView style="@style/StyleSectionTitle" android:text="@string/se_sec_theme" />
-                <LinearLayout android:id="@+id/se_mode" style="@style/StyleSegmentBar" />
-                <LinearLayout
-                    android:id="@+id/se_accents"
-                    android:layout_width="match_parent"
+                android:orientation="horizontal"
+                android:gravity="center_vertical">
+                <TextView
+                    android:id="@+id/se_dimensions"
+                    android:layout_marginEnd="8dp"
+                    android:autoSizeTextType="uniform"
+                    android:autoSizeMinTextSize="10dp"
+                    android:autoSizeMaxTextSize="12sp"
+                    android:autoSizeStepGranularity="1dp"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:orientation="horizontal" />
-            </LinearLayout>
-
-            <!-- 内容 -->
-            <LinearLayout style="@style/StyleSection">
-                <TextView style="@style/StyleSectionTitle" android:text="@string/se_sec_content" />
-                <LinearLayout style="@style/StyleRow">
-                    <TextView style="@style/StyleRowLabel" android:text="@string/se_upcoming" />
-                    <ImageView android:id="@+id/se_upcoming" style="@style/StyleSwitch" />
-                </LinearLayout>
-                <LinearLayout style="@style/StyleRow">
-                    <TextView style="@style/StyleRowLabel" android:text="@string/se_kind" />
-                    <ImageView android:id="@+id/se_kind" style="@style/StyleSwitch" />
-                </LinearLayout>
-            </LinearLayout>
-
-            <!-- 外观 -->
-            <LinearLayout style="@style/StyleSection">
-                <TextView style="@style/StyleSectionTitle" android:text="@string/se_sec_look" />
-                <TextView style="@style/StyleSectionSub" android:text="@string/se_alpha_label" />
-                <LinearLayout
-                    android:layout_width="match_parent"
+                    android:includeFontPadding="false"
+                    android:fontFeatureSettings="tnum"
+                    android:textSize="12sp"
+                    android:textColor="@color/cw_on_surface"
+                    android:ellipsize="end"
+                    android:layout_weight="1"
+                    android:maxLines="1" />
+                <TextView
+                    android:id="@+id/se_source"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-
-                    <SeekBar
-                        android:id="@+id/se_alpha_bar"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:max="100"
-                        android:progress="100" />
-
-                    <TextView
-                        android:id="@+id/se_alpha_val"
-                        android:layout_width="44dp"
-                        android:layout_height="wrap_content"
-                        android:gravity="end"
-                        android:text="100%"
-                        android:textColor="@color/cw_on_surface_variant"
-                        android:textSize="12sp" />
-                </LinearLayout>
-            </LinearLayout>
-            <!-- 字号：统一 / 精细 -->
-            <LinearLayout style="@style/StyleSection">
-                <TextView style="@style/StyleSectionTitle" android:text="@string/se_sec_font" />
-                <LinearLayout android:id="@+id/se_font_mode" style="@style/StyleSegmentBar" />
-                <LinearLayout
-                    android:id="@+id/se_font_uni"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-
-                    <SeekBar
-                        android:id="@+id/se_font_bar"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:max="35" />
-
-                    <TextView
-                        android:id="@+id/se_font_val"
-                        android:layout_width="44dp"
-                        android:layout_height="wrap_content"
-                        android:gravity="end"
-                        android:textColor="@color/cw_on_surface_variant"
-                        android:textSize="12sp" />
-                </LinearLayout>
-
-                <LinearLayout
-                    android:id="@+id/se_font_fine"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical" />
+                    android:includeFontPadding="false"
+                    android:fontFeatureSettings="tnum"
+                    android:textSize="13sp"
+                    android:textColor="@color/cw_on_surface"
+                    android:ellipsize="end"
+                    android:gravity="center"
+                    android:minHeight="40dp"
+                    android:maxLines="1"
+                    android:foreground="?android:attr/selectableItemBackground"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:textStyle="bold" />
             </LinearLayout>
         </LinearLayout>
-    </ScrollView>
-
+        <LinearLayout
+            android:id="@+id/se_controls"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:orientation="vertical"
+            android:layout_weight="1">
+            <LinearLayout
+                android:id="@+id/se_tabs"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:layout_marginHorizontal="16dp"
+                android:padding="4dp"
+                android:gravity="center_vertical" />
+            <ScrollView
+                android:id="@+id/se_scroll"
+                android:layout_marginTop="6dp"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:clipToPadding="false"
+                android:paddingHorizontal="16dp"
+                android:paddingTop="6dp"
+                android:paddingBottom="12dp"
+                android:scrollbars="none"
+                android:overScrollMode="ifContentScrolls">
+                <LinearLayout
+                    android:id="@+id/se_options"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:clipChildren="false" />
+            </ScrollView>
+        </LinearLayout>
+    </LinearLayout>
     <LinearLayout
+        android:id="@+id/se_footer"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/cw_sunken"
         android:orientation="horizontal"
-        android:paddingLeft="16dp"
-        android:paddingTop="8dp"
-        android:paddingRight="16dp"
-        android:paddingBottom="18dp">
-
+        android:paddingHorizontal="16dp"
+        android:paddingVertical="10dp"
+        android:gravity="center_vertical">
         <TextView
             android:id="@+id/se_reset"
-            android:layout_width="90dp"
+            android:maxLines="1"
+            android:autoSizeTextType="uniform"
+            android:autoSizeMinTextSize="12dp"
+            android:autoSizeMaxTextSize="15sp"
+            android:autoSizeStepGranularity="1dp"
+            android:layout_width="wrap_content"
             android:layout_height="48dp"
-            android:background="@drawable/bg_btn_ghost_tl"
+            android:includeFontPadding="false"
+            android:fontFeatureSettings="tnum"
+            android:textSize="15sp"
+            android:textColor="@color/cw_on_surface"
+            android:paddingHorizontal="15dp"
             android:gravity="center"
-            android:text="@string/se_reset"
-            android:textColor="@color/cw_on_surface_variant"
-            android:textSize="13sp" />
-
+            android:foreground="?android:attr/selectableItemBackground"
+            android:clickable="true"
+            android:focusable="true"
+            android:text="恢复默认" />
         <TextView
             android:id="@+id/se_save"
+            android:maxLines="1"
+            android:autoSizeTextType="uniform"
+            android:autoSizeMinTextSize="12dp"
+            android:autoSizeMaxTextSize="15sp"
+            android:autoSizeStepGranularity="1dp"
             android:layout_width="0dp"
             android:layout_height="48dp"
-            android:layout_marginStart="10dp"
-            android:layout_weight="1"
-            android:background="@drawable/bg_btn_primary_tl"
+            android:includeFontPadding="false"
+            android:fontFeatureSettings="tnum"
+            android:textSize="15sp"
+            android:textColor="@color/cw_on_surface"
             android:gravity="center"
-            android:text="@string/se_save"
-            android:textColor="@color/cw_on_primary"
-            android:textSize="13sp"
+            android:layout_marginStart="14dp"
+            android:layout_weight="1"
+            android:foreground="?android:attr/selectableItemBackground"
+            android:clickable="true"
+            android:focusable="true"
+            android:text="保存并应用"
             android:textStyle="bold" />
     </LinearLayout>
 </LinearLayout>

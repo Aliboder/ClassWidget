@@ -53,4 +53,14 @@ class StyleDraftTest {
         assertTrue(d.withAlpha(100).isDirty(base))
         assertTrue(d.withThemeMode(2).isDirty(base))
     }
+
+    @Test
+    fun `校准和恢复自动尺寸不影响字号主题和原始配置`() {
+        val draft = StyleDraft(base).withFontFine(true).withFontCourse(115).withThemeMode(2)
+        val calibrated = draft.withSize(340, 590)
+        assertEquals(340, calibrated.style.sizeOverrideW)
+        assertEquals(590, calibrated.style.sizeOverrideH)
+        assertEquals(0, base.sizeOverrideH)
+        assertEquals(draft, calibrated.withSize(0, 0))
+    }
 }
