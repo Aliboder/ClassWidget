@@ -40,10 +40,9 @@
                 <data android:mimeType="application/ics" />
                 <data android:mimeType="application/x-ics" />
 
-                <!-- 微信常常把 ics 报成 octet-stream，靠后缀兜住 -->
-                <data
-                    android:mimeType="application/octet-stream"
-                    android:pathPattern=".*\\.ics" />
+                <!-- 微信分享的 content URI 可能只有数字 ID。未声明 host 的 pathPattern
+                     不参与匹配，保留原有的 MIME 入口，由 IcsReader 确认内容。 -->
+                <data android:mimeType="application/octet-stream" />
             </intent-filter>
         </activity>
 

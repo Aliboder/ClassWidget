@@ -68,7 +68,7 @@ class WidgetRenderer(private val context: Context) {
 
         // ---------------- 段头：日期 | 周几 ……… 第N周 ----------------
         bindHeader(rv, metrics, palette, state.isToday, state.dateText, state.weekdayText, state.weekText)
-        rv.setViewLayoutMargin(R.id.w_head, EDGE_BOTTOM, dp(WidgetTokens.CARDS_PAD_TOP), TypedValue.COMPLEX_UNIT_DIP)
+        rv.setViewLayoutMargin(R.id.w_head, RemoteViews.MARGIN_BOTTOM, dp(WidgetTokens.CARDS_PAD_TOP), TypedValue.COMPLEX_UNIT_DIP)
 
         val now = state.now
         if (now == null) {
@@ -85,7 +85,7 @@ class WidgetRenderer(private val context: Context) {
             rv.setImageViewResource(R.id.w_now_rail, Drawables.solidRound())
             rv.setInt(R.id.w_now_rail, "setColorFilter", palette.primary)
             rv.setViewLayoutHeight(R.id.w_now_rail, dp(WidgetTokens.NOW_RAIL), TypedValue.COMPLEX_UNIT_DIP)
-            rv.setViewLayoutMargin(R.id.w_now_rail, EDGE_LEFT, dp(WidgetTokens.NOW_GAP), TypedValue.COMPLEX_UNIT_DIP)
+            rv.setViewLayoutMargin(R.id.w_now_rail, RemoteViews.MARGIN_LEFT, dp(WidgetTokens.NOW_GAP), TypedValue.COMPLEX_UNIT_DIP)
 
             val hasHint = now.hint.isNotEmpty()
             rv.setViewVisibility(R.id.w_nowhintbox, if (hasHint) View.VISIBLE else View.GONE)
@@ -102,13 +102,13 @@ class WidgetRenderer(private val context: Context) {
                     px(dp(WidgetTokens.NOW_HINT_PAD)), 0,
                     px(dp(WidgetTokens.NOW_HINT_PAD)), px(dp(WidgetTokens.NOW_HINT_LIFT * 2))
                 )
-                rv.setViewLayoutMargin(R.id.w_nowhintbox, EDGE_LEFT, dp(WidgetTokens.NOW_GAP), TypedValue.COMPLEX_UNIT_DIP)
+                rv.setViewLayoutMargin(R.id.w_nowhintbox, RemoteViews.MARGIN_LEFT, dp(WidgetTokens.NOW_GAP), TypedValue.COMPLEX_UNIT_DIP)
             }
 
             rv.setTextViewText(R.id.w_now_t, now.timeText)
             rv.setTextViewTextSize(R.id.w_now_t, TypedValue.COMPLEX_UNIT_SP, sp(WidgetTokens.NOW_TEXT))
             rv.setTextColor(R.id.w_now_t, palette.primary)
-            rv.setViewLayoutMargin(R.id.w_now_t, EDGE_LEFT, dp(WidgetTokens.NOW_GAP), TypedValue.COMPLEX_UNIT_DIP)
+            rv.setViewLayoutMargin(R.id.w_now_t, RemoteViews.MARGIN_LEFT, dp(WidgetTokens.NOW_GAP), TypedValue.COMPLEX_UNIT_DIP)
         }
 
         // ---------------- 课程卡 ----------------
@@ -156,11 +156,11 @@ class WidgetRenderer(private val context: Context) {
         text(dateId, date, WidgetTokens.HEAD_DATE, if (today) p.primary else p.text)
         text(sepId, "|", WidgetTokens.HEAD_SEP, secondary, if (today) 0.75f else 0.55f)
         text(weekdayId, weekday, WidgetTokens.HEAD_WEEKDAY, secondary, if (today) 0.75f else 1f)
-        rv.setViewLayoutMargin(sepId, EDGE_LEFT, WidgetTokens.HEAD_GAP * m.scale, TypedValue.COMPLEX_UNIT_DIP)
-        rv.setViewLayoutMargin(weekdayId, EDGE_LEFT, WidgetTokens.HEAD_GAP * m.scale, TypedValue.COMPLEX_UNIT_DIP)
+        rv.setViewLayoutMargin(sepId, RemoteViews.MARGIN_LEFT, WidgetTokens.HEAD_GAP * m.scale, TypedValue.COMPLEX_UNIT_DIP)
+        rv.setViewLayoutMargin(weekdayId, RemoteViews.MARGIN_LEFT, WidgetTokens.HEAD_GAP * m.scale, TypedValue.COMPLEX_UNIT_DIP)
         rv.setViewVisibility(weekId, if (week.isEmpty()) View.GONE else View.VISIBLE)
         text(weekId, week, WidgetTokens.HEAD_WEEK, secondary)
-        rv.setViewLayoutMargin(weekId, EDGE_RIGHT, WidgetTokens.HEAD_WEEK_MARGIN * m.scale, TypedValue.COMPLEX_UNIT_DIP)
+        rv.setViewLayoutMargin(weekId, RemoteViews.MARGIN_RIGHT, WidgetTokens.HEAD_WEEK_MARGIN * m.scale, TypedValue.COMPLEX_UNIT_DIP)
     }
 
     private fun bindRow(
@@ -190,25 +190,25 @@ class WidgetRenderer(private val context: Context) {
         if (hasDayHead) {
             bindHeader(rv, metrics, palette, false, row.dayLabel.substringBefore(" | "),
                 row.dayLabel.substringAfter(" | "), row.dayWeek, i)
-            rv.setViewLayoutMargin(DAY_HEAD[i], EDGE_BOTTOM, dp(WidgetTokens.CARDS_PAD_TOP), TypedValue.COMPLEX_UNIT_DIP)
+            rv.setViewLayoutMargin(DAY_HEAD[i], RemoteViews.MARGIN_BOTTOM, dp(WidgetTokens.CARDS_PAD_TOP), TypedValue.COMPLEX_UNIT_DIP)
         }
 
         rv.setViewLayoutHeight(card, metrics.cardHeightDp, TypedValue.COMPLEX_UNIT_DIP)
-        rv.setViewLayoutMargin(card, EDGE_BOTTOM, dp(WidgetTokens.CARD_GAP), TypedValue.COMPLEX_UNIT_DIP)
+        rv.setViewLayoutMargin(card, RemoteViews.MARGIN_BOTTOM, dp(WidgetTokens.CARD_GAP), TypedValue.COMPLEX_UNIT_DIP)
 
         val exam = row.exam
         val live = row.progressPct >= 0
         val color = if (exam) WidgetPalette.EXAM else row.barColor
         rv.setImageViewBitmap(CARD_BG[i], surface.card(exam, color, row.progressPct))
         // 阴影伸出卡片，不挤占内容和卡间距。
-        for (edge in EDGE_LEFT..EDGE_BOTTOM) {
+        for (edge in RemoteViews.MARGIN_LEFT..RemoteViews.MARGIN_BOTTOM) {
             rv.setViewLayoutMargin(CARD_BG[i], edge, -surface.inset, TypedValue.COMPLEX_UNIT_DIP)
         }
 
         val timeFactor = metrics.fonts.time
         val tagFactor = metrics.fonts.tag
         val tagWidth = box(2 * WidgetTokens.TAG_TEXT * tagFactor) + 2 * dp(WidgetTokens.TAG_PAD_H)
-        rv.setViewLayoutMargin(TCOL[i], EDGE_LEFT, dp(WidgetTokens.TCOL_LEFT), TypedValue.COMPLEX_UNIT_DIP)
+        rv.setViewLayoutMargin(TCOL[i], RemoteViews.MARGIN_LEFT, dp(WidgetTokens.TCOL_LEFT), TypedValue.COMPLEX_UNIT_DIP)
         val timeWidth = maxOf(dp(WidgetTokens.TCOL_W), box(WidgetTokens.TCOL_W * timeFactor))
         rv.setViewLayoutWidth(TCOL[i], timeWidth, TypedValue.COMPLEX_UNIT_DIP)
         rv.setViewLayoutHeight(START[i], box(WidgetTokens.PILL_H), TypedValue.COMPLEX_UNIT_DIP)
@@ -229,8 +229,8 @@ class WidgetRenderer(private val context: Context) {
         rv.setFloat(DASH[i], "setAlpha", 0.75f)
         rv.setViewLayoutWidth(DASH[i], dp(WidgetTokens.DASH_W), TypedValue.COMPLEX_UNIT_DIP)
         rv.setViewLayoutHeight(DASH[i], dp(WidgetTokens.DASH_H), TypedValue.COMPLEX_UNIT_DIP)
-        rv.setViewLayoutMargin(DASH[i], EDGE_TOP, dp(WidgetTokens.DASH_MARGIN), TypedValue.COMPLEX_UNIT_DIP)
-        rv.setViewLayoutMargin(DASH[i], EDGE_BOTTOM, dp(WidgetTokens.DASH_MARGIN), TypedValue.COMPLEX_UNIT_DIP)
+        rv.setViewLayoutMargin(DASH[i], RemoteViews.MARGIN_TOP, dp(WidgetTokens.DASH_MARGIN), TypedValue.COMPLEX_UNIT_DIP)
+        rv.setViewLayoutMargin(DASH[i], RemoteViews.MARGIN_BOTTOM, dp(WidgetTokens.DASH_MARGIN), TypedValue.COMPLEX_UNIT_DIP)
 
         rv.setViewVisibility(END_BOX[i], if (hasEnd) View.VISIBLE else View.GONE)
         if (hasEnd) {
@@ -247,12 +247,12 @@ class WidgetRenderer(private val context: Context) {
         rv.setInt(BAR[i], "setColorFilter", color)
         rv.setFloat(BAR[i], "setAlpha", if (row.past) WidgetTokens.PAST_STRIP_ALPHA else 1f)
         rv.setViewLayoutWidth(BAR[i], dp(WidgetTokens.STRIP_W), TypedValue.COMPLEX_UNIT_DIP)
-        rv.setViewLayoutMargin(BAR[i], EDGE_LEFT, dp(WidgetTokens.STRIP_GAP_LEFT), TypedValue.COMPLEX_UNIT_DIP)
-        rv.setViewLayoutMargin(BAR[i], EDGE_TOP, dp(WidgetTokens.STRIP_INSET), TypedValue.COMPLEX_UNIT_DIP)
-        rv.setViewLayoutMargin(BAR[i], EDGE_BOTTOM, dp(WidgetTokens.STRIP_INSET), TypedValue.COMPLEX_UNIT_DIP)
+        rv.setViewLayoutMargin(BAR[i], RemoteViews.MARGIN_LEFT, dp(WidgetTokens.STRIP_GAP_LEFT), TypedValue.COMPLEX_UNIT_DIP)
+        rv.setViewLayoutMargin(BAR[i], RemoteViews.MARGIN_TOP, dp(WidgetTokens.STRIP_INSET), TypedValue.COMPLEX_UNIT_DIP)
+        rv.setViewLayoutMargin(BAR[i], RemoteViews.MARGIN_BOTTOM, dp(WidgetTokens.STRIP_INSET), TypedValue.COMPLEX_UNIT_DIP)
 
         // 内容区
-        rv.setViewLayoutMargin(BD[i], EDGE_LEFT, dp(WidgetTokens.STRIP_GAP_RIGHT), TypedValue.COMPLEX_UNIT_DIP)
+        rv.setViewLayoutMargin(BD[i], RemoteViews.MARGIN_LEFT, dp(WidgetTokens.STRIP_GAP_RIGHT), TypedValue.COMPLEX_UNIT_DIP)
         rv.setViewPadding(BD[i], 0, 0, px(dp(WidgetTokens.CARD_PAD_R)), 0)
         // 大字号优先使用上下内距，保留元信息的完整字高。
         val titleHeight = box(WidgetTokens.CARD_TITLE * WidgetTokens.HEAD_LINE * maxOf(1f, metrics.fonts.course))
@@ -285,7 +285,7 @@ class WidgetRenderer(private val context: Context) {
             rv.setTextViewTextSize(KIND[i], TypedValue.COMPLEX_UNIT_SP, sp(WidgetTokens.TAG_TEXT * tagFactor))
             rv.setTextColor(KIND[i], if (live) palette.onPrimaryContainer else palette.textVariant)
             rv.setViewPadding(KIND[i], 0, 0, 0, 0)
-            rv.setViewLayoutMargin(KIND_BOX[i], EDGE_LEFT, dp(WidgetTokens.TITLE_TAG_GAP), TypedValue.COMPLEX_UNIT_DIP)
+            rv.setViewLayoutMargin(KIND_BOX[i], RemoteViews.MARGIN_LEFT, dp(WidgetTokens.TITLE_TAG_GAP), TypedValue.COMPLEX_UNIT_DIP)
         }
 
         // 来源标（课程 / 考试 / 日程）
@@ -306,11 +306,11 @@ class WidgetRenderer(private val context: Context) {
             rv.setTextViewTextSize(SRC[i], TypedValue.COMPLEX_UNIT_SP, sp(WidgetTokens.TAG_TEXT * tagFactor))
             rv.setTextColor(SRC[i], sourceColor)
             rv.setViewPadding(SRC[i], 0, 0, 0, 0)
-            rv.setViewLayoutMargin(SRC_BOX[i], EDGE_LEFT, dp(if (hasStatus) WidgetTokens.TAG_GAP else WidgetTokens.TITLE_TAG_GAP), TypedValue.COMPLEX_UNIT_DIP)
+            rv.setViewLayoutMargin(SRC_BOX[i], RemoteViews.MARGIN_LEFT, dp(if (hasStatus) WidgetTokens.TAG_GAP else WidgetTokens.TITLE_TAG_GAP), TypedValue.COMPLEX_UNIT_DIP)
         }
 
         // 地点 / 教师（各带图标；教师靠右）
-        rv.setViewLayoutMargin(META[i], EDGE_TOP, box(WidgetTokens.CARD_CONTENT_GAP / maxOf(1f, metrics.fonts.course)), TypedValue.COMPLEX_UNIT_DIP)
+        rv.setViewLayoutMargin(META[i], RemoteViews.MARGIN_TOP, box(WidgetTokens.CARD_CONTENT_GAP / maxOf(1f, metrics.fonts.course)), TypedValue.COMPLEX_UNIT_DIP)
 
         val hasPlace = style.place && row.place.isNotEmpty()
         rv.setViewVisibility(PIN[i], if (hasPlace) View.VISIBLE else View.GONE)
@@ -321,7 +321,7 @@ class WidgetRenderer(private val context: Context) {
             rv.setViewLayoutHeight(PIN[i], dp(WidgetTokens.ICON), TypedValue.COMPLEX_UNIT_DIP)
             rv.setTextViewTextSize(PLACE[i], TypedValue.COMPLEX_UNIT_SP, sp(WidgetTokens.CARD_META * metrics.fonts.place))
             rv.setTextColor(PLACE[i], if (exam) palette.onDanger else palette.textVariant)
-            rv.setViewLayoutMargin(PLACE[i], EDGE_LEFT, dp(WidgetTokens.ICON_GAP), TypedValue.COMPLEX_UNIT_DIP)
+            rv.setViewLayoutMargin(PLACE[i], RemoteViews.MARGIN_LEFT, dp(WidgetTokens.ICON_GAP), TypedValue.COMPLEX_UNIT_DIP)
         }
 
         val hasTeacher = style.teacher && row.teacher.isNotEmpty()
@@ -331,11 +331,11 @@ class WidgetRenderer(private val context: Context) {
             rv.setInt(PERSON[i], "setColorFilter", palette.textVariant)
             rv.setViewLayoutWidth(PERSON[i], dp(WidgetTokens.ICON), TypedValue.COMPLEX_UNIT_DIP)
             rv.setViewLayoutHeight(PERSON[i], dp(WidgetTokens.ICON), TypedValue.COMPLEX_UNIT_DIP)
-            rv.setViewLayoutMargin(PERSON[i], EDGE_LEFT, dp(WidgetTokens.CARD_META_GAP), TypedValue.COMPLEX_UNIT_DIP)
+            rv.setViewLayoutMargin(PERSON[i], RemoteViews.MARGIN_LEFT, dp(WidgetTokens.CARD_META_GAP), TypedValue.COMPLEX_UNIT_DIP)
             rv.setTextViewText(TEACHER[i], row.teacher)
             rv.setTextViewTextSize(TEACHER[i], TypedValue.COMPLEX_UNIT_SP, sp(WidgetTokens.CARD_META * metrics.fonts.teacher))
             rv.setTextColor(TEACHER[i], palette.textVariant)
-            rv.setViewLayoutMargin(TEACHER[i], EDGE_LEFT, dp(WidgetTokens.ICON_GAP), TypedValue.COMPLEX_UNIT_DIP)
+            rv.setViewLayoutMargin(TEACHER[i], RemoteViews.MARGIN_LEFT, dp(WidgetTokens.ICON_GAP), TypedValue.COMPLEX_UNIT_DIP)
         }
     }
 
@@ -353,11 +353,6 @@ class WidgetRenderer(private val context: Context) {
     }
 
     private companion object {
-        const val EDGE_LEFT = 0
-        const val EDGE_TOP = 1
-        const val EDGE_RIGHT = 2
-        const val EDGE_BOTTOM = 3
-
         val CARDS = intArrayOf(R.id.w_row1, R.id.w_row2, R.id.w_row3, R.id.w_row4, R.id.w_row5, R.id.w_row6)
         val DAY_HEAD = intArrayOf(R.id.w_dayhead1, R.id.w_dayhead2, R.id.w_dayhead3, R.id.w_dayhead4, R.id.w_dayhead5, R.id.w_dayhead6)
         val DAY = intArrayOf(R.id.w_day1, R.id.w_day2, R.id.w_day3, R.id.w_day4, R.id.w_day5, R.id.w_day6)
