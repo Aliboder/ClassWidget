@@ -20,7 +20,7 @@ import com.aliboder.classwidget.widget2.spec.WidgetTokens
  * (WidgetState, Style, WidgetPalette) → RemoteViews：**只做绑定**。
  *
  * 目标（2026-12-12 用户定稿）：组件 = 小程序时间线视图的**等比例放缩**。
- *   · 所有尺寸 = [WidgetTokens] × s（s = 宽/375），文字用 SP 交给系统缩放；
+ *   · 所有尺寸 = [WidgetTokens] × [WidgetMetrics.Metrics.scale]，文字用 SP 交给系统缩放；
  *   · 带文字的盒子（卡高 / 胶囊 / 标签 / 内距）再 × textScale，否则系统字体放大后会裁字；
  *   · 渐变、内亮边和进度交给 TimelineSurface，控件的单色着色只传不透明颜色。
  */

@@ -124,7 +124,7 @@ class WidgetMetricsTest {
                 n * (m.cardHeightDp + m.gapDp)
             val exact = Math.ceil(needed.toDouble()).toInt() + 1
             assertEquals("刚好够 " + n + " 张时必须给 " + n + " 张", n, metrics(340, exact).rows)
-            assertEquals("少 2dp 时必须只给 " + (n - 1) + " 张", n - 1, metrics(340, exact - 2).rows)
+            assertEquals("少 2dp 需重新计算容量，至少保留首卡", maxOf(1, n - 1), metrics(340, exact - 2).rows)
         }
     }
 
@@ -133,5 +133,14 @@ class WidgetMetricsTest {
         val m = WidgetMetrics.compute(0, 0, WidgetTokens, 1f, SizeOverrides())
         assertEquals(340, m.widthDp)
         assertEquals(190, m.heightDp)
+    }
+
+    @Test
+    fun `启动器的竖屏和横屏都能显示整卡`() {
+        assertEquals(2, metrics(360, 224).rows)
+        val wide = metrics(625, 136)
+        assertEquals(1, wide.rows)
+        assertTrue(wide.contentHeightDp + 0.01f >= wide.cardHeightDp + wide.gapDp)
+        assertEquals(1, metrics(324, 110, textScale = 1.8f).rows)
     }
 }

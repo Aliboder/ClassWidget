@@ -4,7 +4,7 @@ package com.aliboder.classwidget.widget2.spec
  * 组件设计令牌 —— **唯一基准是小程序时间线视图的 wxss**。
  *
  * 口径（2026-12-12 用户定稿：「时间线视图的等比例放缩」）：
- *   · 组件 = 小程序 `components/views/timeline` 的等比缩放，只有一个自由度 s = 组件宽 / 375；
+ *   · 组件 = 小程序 `components/views/timeline` 的等比缩放，以 s = 组件宽 / 375 等比缩放，首卡放不下时由高度限制 s；
  *   · 本表数值 = 小程序 rpx 值 ÷ 2（750rpx 宽屏 = 375dp），单位 dp；
  *   · 实际下发 = 本表数值 × s（文字再交给 SP 让系统字体缩放接管）。
  *

@@ -58,9 +58,10 @@ object WidgetBuilder {
         var current: Day? = day
         var guard = 0
 
-        while (current != null && guard < 30) {
+        while (current != null && rows.size < metrics.rows && guard < 30) {
             val cards = current.cards.filter { it.end > now }.sortedBy { it.start }
             if (cards.isNotEmpty()) {
+                val previousCount = rows.size
                 // 换天：段头只挂在当天第一张卡上，且段头自己吃掉「上一张卡的间距」
                 val header = if (firstDay) "" else dayLabelOf(current.start)
                 val firstCost = if (firstDay) 0f else metrics.dayHeaderHeightDp
@@ -76,13 +77,13 @@ object WidgetBuilder {
                     )
                 )
                 for (s in cards.drop(1)) {
-                    if (used + metrics.gapDp + metrics.cardHeightDp > metrics.contentHeightDp + 0.01f) break
+                    if (rows.size >= metrics.rows || used + metrics.gapDp + metrics.cardHeightDp > metrics.contentHeightDp + 0.01f) break
                     used += metrics.gapDp + metrics.cardHeightDp
                     rows.add(rowOf(s, now, dayLabel = "", dayWeek = ""))
                 }
                 firstDay = false
                 // 当天都没画完就没有「以后」了
-                if (rows.size < cards.size) break
+                if (rows.size - previousCount < cards.size) break
             }
             if (!style.upcoming) break
             current = nextDayWithSessions(sessions, current.start)?.let {
@@ -94,6 +95,7 @@ object WidgetBuilder {
         val emptyText = when {
             sessions.isEmpty() -> "还没有导入课表，点开 App 导入"
             rows.isNotEmpty() -> ""
+            day.cards.isNotEmpty() -> "请拉高组件以显示课程"
             day.todayFinished -> "今天的课上完了"
             else -> "今天没有课"
         }

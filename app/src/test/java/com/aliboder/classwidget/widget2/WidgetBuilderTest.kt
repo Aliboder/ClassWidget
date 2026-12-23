@@ -239,4 +239,11 @@ class WidgetBuilderTest {
         assertEquals(2, state.rows[1].progressPct)
         assertEquals("距下课 59 分钟", state.now!!.hint)
     }
+
+    @Test
+    fun `窄长组件的预览张数不超过桌面实际卡槽数`() {
+        val sessions = (0 until 10).map { TestFixtures.session("课程$it", 7 + it, 0, 7 + it, 45) }
+        val state = WidgetBuilder.build(sessions, TestFixtures.at(0, 6, 0), metrics(160, 520), Style())
+        assertEquals(WidgetTokens.MAX_ROWS, state.rows.size)
+    }
 }

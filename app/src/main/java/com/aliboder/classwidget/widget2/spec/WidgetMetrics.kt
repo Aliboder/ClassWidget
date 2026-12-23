@@ -35,7 +35,7 @@ data class FontFactors(
  * ⛔ 不引用任何 android.*，「比例、预算、字体缩放」都能在 JVM 单测里锁死。
  *
  * 口径（与小程序时间线一致）：
- *   · s = 组件宽 / 375（750rpx 宽屏 → 375dp），所有尺寸 = 令牌 × s；
+ *   · s = 组件宽 / 375（750rpx 宽屏 → 375dp），若一张整卡也放不下，按可用高度缩小；
  *   · 卡高 = 55.95 × s × 系统字体缩放（文字用 SP 会随系统放大，盒子必须同口径，否则被裁）；
  *   · 行数 = 把整卡一张张放进剩余高度的 floor，**绝不拉伸**；
  *   · 字号百分比（编辑器）只作用于字号，不参与卡高/行数。
@@ -106,25 +106,30 @@ object WidgetMetrics {
             tag = factor(overrides.fonts.tag)
         )
 
-        val scale = (safeW.toFloat() / tokens.BASE_WIDTH_DP).coerceIn(tokens.MIN_SCALE, tokens.MAX_SCALE)
         val fontRatio = textScale.coerceIn(tokens.MIN_TEXT_SCALE, tokens.MAX_TEXT_SCALE)
+        val head = tokens.HEAD_DATE * tokens.HEAD_LINE * fontRatio
+        val now = if (showNow) tokens.NOW_H * fontRatio + tokens.NOW_PAD_BOTTOM else 0f
+        val oneRow = tokens.PAGE_PAD_TOP + tokens.PAGE_PAD_BOTTOM + head + tokens.CARDS_PAD_TOP +
+            now + tokens.CARD_H * fontRatio + tokens.CARD_GAP
+        // 横屏启动器可能给出 625 × 136dp。只在首张卡放不下时缩小，避免有课却显示「今天没有课」。
+        val scale = minOf(safeW / tokens.BASE_WIDTH_DP, safeH / oneRow)
+            .coerceIn(tokens.MIN_SCALE, tokens.MAX_SCALE)
 
         val pad = tokens.PAGE_PAD * scale
         val padTop = tokens.PAGE_PAD_TOP * scale
         val padBottom = tokens.PAGE_PAD_BOTTOM * scale
         val gap = tokens.CARD_GAP * scale
         val cardsTop = tokens.CARDS_PAD_TOP * scale
-        val header = tokens.HEAD_DATE * tokens.HEAD_LINE * scale * fontRatio
-        val nowH = if (showNow) (tokens.NOW_H * fontRatio + tokens.NOW_PAD_BOTTOM) * scale else 0f
+        val header = head * scale
+        val nowH = now * scale
         val cardH = tokens.CARD_H * scale * fontRatio
         val content = (safeH.toFloat() - padTop - padBottom - header - cardsTop - nowH).coerceAtLeast(0f)
-        val dayHeader = tokens.HEAD_DATE * tokens.HEAD_LINE * scale * fontRatio + cardsTop
+        val dayHeader = header + cardsTop
         // ⚠️ 每张卡都带一个「底部间距」（布局里 layout_marginBottom = CARD_GAP），
         //    所以一张卡实际占 cardH + gap。以前只算 (n-1) 个间距，临界情况下会多排一张、
         //    最后一张被组件底边切掉半截（2026-12-12 手机实测）。
-        val rows = if (content < cardH + gap) 0 else {
-            ((content / (cardH + gap)).toInt()).coerceIn(0, tokens.MAX_ROWS)
-        }
+        // 与 WidgetBuilder 的高度比较使用相同的浮点容差。
+        val rows = ((content + 0.01f) / (cardH + gap)).toInt().coerceIn(0, tokens.MAX_ROWS)
 
         return Metrics(
             widthDp = safeW,
