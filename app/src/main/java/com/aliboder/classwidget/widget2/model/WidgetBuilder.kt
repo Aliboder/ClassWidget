@@ -8,6 +8,7 @@ import com.aliboder.classwidget.core.time.Dates
 import com.aliboder.classwidget.data.Style
 import com.aliboder.classwidget.design.CourseColors
 import com.aliboder.classwidget.widget2.spec.WidgetMetrics
+import kotlin.math.roundToInt
 
 /**
  * (sessions, now, metrics, style) → [WidgetState] 的**纯函数**（无 android.*）。
@@ -132,30 +133,36 @@ object WidgetBuilder {
      *   ③ 都没有 → 只显示「现在 HH:MM」
      */
     private fun nowLineOf(cards: List<Session>, now: Long): WidgetState.NowLine {
-        val live = cards.filter { it.isLive(now) }.minByOrNull { it.end }
+        val live = cards.filter { !it.allDay && it.isLive(now) }.minByOrNull { it.end }
         val hint: String
         var ending = false
-        // 与课表组件 App 主页面 nowRow 完全一致：统一用「下课 / 下节课」，日程也不改词。
+        // 与小程序 countdownOf 一致，全天事件没有进度，手动日程用「开始 / 结束」。
+        val minute = now / 60_000L
         if (live != null) {
-            val left = (live.end - now) / 60000L
-            hint = if (left < 1) "即将下课" else "距下课 " + Countdown.text(left)
+            val left = live.end / 60_000L - minute
+            val word = if (live.kind == Kind.SCHEDULE) "结束" else "下课"
+            hint = if (left < 1) "即将$word" else "距$word " + Countdown.text(left)
             ending = true
         } else {
-            val next = cards.filter { it.start > now }.minByOrNull { it.start }
+            val next = cards.filter { !it.allDay && it.start > now }.minByOrNull { it.start }
+            val manual = next?.kind == Kind.SCHEDULE
+            val left = (next?.start ?: now) / 60_000L - minute
             hint = when {
                 next == null -> ""
-                (next.start - now) / 60000L < 1 -> "即将上课"
-                else -> "距下节课 " + Countdown.text((next.start - now) / 60000L)
+                left < 1 -> if (manual) "即将开始" else "即将上课"
+                else -> (if (manual) "距下一项日程 " else "距下节课 ") + Countdown.text(left)
             }
         }
         return WidgetState.NowLine(hint = hint, ending = ending, timeText = "现在 " + Dates.format(now, "HH:mm"))
     }
 
     private fun rowOf(s: Session, now: Long, dayLabel: String, dayWeek: String): WidgetState.Row {
-        val live = s.isLive(now)
+        val live = !s.allDay && s.isLive(now)
         val past = s.isOver(now)
-        val livePct = if (live && s.end > s.start) {
-            (((now - s.start) * 100.0) / (s.end - s.start)).toInt().coerceIn(0, 100)
+        val startMinute = s.start / 60_000L
+        val duration = s.end / 60_000L - startMinute
+        val livePct = if (live && duration > 0) {
+            ((now / 60_000L - startMinute) * 100.0 / duration).roundToInt().coerceIn(0, 100)
         } else -1
         return WidgetState.Row(
             id = s.id,

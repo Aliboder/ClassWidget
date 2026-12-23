@@ -212,19 +212,31 @@ class WidgetBuilderTest {
     }
 
     @Test
-    fun `主页面 nowRow 对日程也用统一下课文案`() {
+    fun `现在标线区分日程与课程`() {
         val liveManual = TestFixtures.session("自习", 10, 0, 12, 0, kind = Kind.SCHEDULE)
         val liveState = build(TestFixtures.at(0, 11, 0), listOf(liveManual))
-        assertTrue(liveState.now!!.hint.startsWith("距下课"))
+        assertTrue(liveState.now!!.hint.startsWith("距结束"))
         assertTrue(liveState.now!!.ending)
 
         val nextManual = TestFixtures.session("自习", 14, 0, 16, 0, kind = Kind.SCHEDULE)
         val nextState = build(TestFixtures.at(0, 11, 0), listOf(nextManual))
-        assertTrue(nextState.now!!.hint.startsWith("距下节课"))
+        assertTrue(nextState.now!!.hint.startsWith("距下一项日程"))
         assertFalse(nextState.now!!.ending)
 
         val nextCourse = TestFixtures.session("数据结构", 14, 0, 16, 0)
         val courseState = build(TestFixtures.at(0, 11, 0), listOf(nextCourse))
         assertTrue(courseState.now!!.hint.startsWith("距下节课"))
+    }
+
+    @Test
+    fun `全天事件不占倒计时和进度条，课程按当前分钟四舍五入`() {
+        val allDay = TestFixtures.session("全天", 0, 0, 23, 59, kind = Kind.SCHEDULE).copy(allDay = true)
+        val course = TestFixtures.session("实验", 10, 0, 11, 0)
+        val state = build(TestFixtures.at(0, 10, 1) + 55000L, listOf(allDay, course))
+        assertEquals(-1, state.rows.first().progressPct)
+        assertEquals("", state.rows.first().statusLabel)
+        assertEquals("", state.rows.first().endText)
+        assertEquals(2, state.rows[1].progressPct)
+        assertEquals("距下课 59 分钟", state.now!!.hint)
     }
 }
