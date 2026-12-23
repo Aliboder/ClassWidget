@@ -1,16 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- 组件选择器里的静态预览（官方要求：previewLayout 放示例内容，不能是空布局）。
-     结构与 widget_schedule.xml 一致：段头 → 现在标线 → 课程卡，只求「长得像」。 -->
+     结构与 widget_schedule.xml 一致：段头 → 现在标线 → 课程卡，仅用虚构课表，随系统切换深浅色。 -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/cw_sunken">
+    android:background="@drawable/widget_sample_page">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:orientation="vertical"
-        android:padding="16dp">
+        android:paddingHorizontal="16dp"
+        android:paddingVertical="4dp">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -19,27 +20,33 @@
             android:orientation="horizontal">
 
             <TextView
+                android:includeFontPadding="false"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="12月8日"
-                android:textColor="@color/cw_on_surface"
+                android:textColor="@color/widget_sample_primary"
                 android:textSize="17sp"
                 android:textStyle="bold" />
 
             <TextView
+                android:includeFontPadding="false"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="4dp"
                 android:text="|"
-                android:textColor="@color/cw_on_surface_variant"
+                android:alpha="0.75"
+                android:textColor="@color/widget_sample_primary"
                 android:textSize="13sp" />
 
             <TextView
+                android:includeFontPadding="false"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="4dp"
                 android:text="周二"
-                android:textColor="@color/cw_on_surface_variant"
+                android:alpha="0.75"
+                android:textFontWeight="600"
+                android:textColor="@color/widget_sample_primary"
                 android:textSize="15sp" />
 
             <FrameLayout
@@ -48,11 +55,13 @@
                 android:layout_weight="1" />
 
             <TextView
+                android:includeFontPadding="false"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="4dp"
                 android:text="第12周"
-                android:textColor="@color/cw_on_surface_variant"
+                android:textFontWeight="600"
+                android:textColor="@color/widget_sample_primary"
                 android:textSize="12.75sp" />
         </LinearLayout>
 
@@ -61,15 +70,14 @@
             android:layout_height="wrap_content"
             android:gravity="center_vertical"
             android:orientation="horizontal"
-            android:paddingTop="6dp"
-            android:paddingBottom="6dp">
+            android:layout_marginTop="8dp">
 
             <ImageView
                 android:layout_width="7dp"
                 android:layout_height="7dp"
                 android:contentDescription="@null"
                 android:src="@drawable/cw_solid_round"
-                android:tint="@color/cw_primary" />
+                android:tint="@color/widget_sample_primary" />
 
             <ImageView
                 android:layout_width="0dp"
@@ -78,26 +86,40 @@
                 android:layout_weight="1"
                 android:contentDescription="@null"
                 android:src="@drawable/cw_solid_round"
-                android:tint="@color/cw_primary" />
+                android:tint="@color/widget_sample_primary" />
 
             <TextView
+                android:includeFontPadding="false"
                 android:layout_width="wrap_content"
                 android:layout_height="18dp"
                 android:layout_marginStart="7dp"
                 android:gravity="center"
                 android:paddingStart="7dp"
                 android:paddingEnd="7dp"
-                android:text="距下课 23 分钟"
-                android:textColor="@color/cw_on_surface"
+                android:text="距下课 53 分钟"
+                android:textColor="@color/widget_sample_ink"
+                android:textFontWeight="600"
+                android:backgroundTint="@color/widget_sample_now"
                 android:textSize="11sp"
                 android:background="@drawable/cw_solid_round" />
+
+            <TextView
+                android:includeFontPadding="false"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="7dp"
+                android:text="现在 11:07"
+                android:textColor="@color/widget_sample_primary"
+                android:textSize="11sp"
+                android:textStyle="bold" />
         </LinearLayout>
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="56dp"
             android:layout_marginTop="8dp"
-            android:background="@drawable/card_session_tl"
+            android:background="@drawable/widget_sample_card"
+            android:elevation="3dp"
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
@@ -109,34 +131,40 @@
                 android:orientation="vertical">
 
                 <TextView
-                    android:layout_width="wrap_content"
+                    android:includeFontPadding="false"
+                    android:layout_width="match_parent"
                     android:layout_height="17dp"
                     android:background="@drawable/cw_solid_round"
                     android:gravity="center"
                     android:paddingStart="4dp"
                     android:paddingEnd="4dp"
                     android:text="10:15"
-                    android:textColor="@color/cw_on_surface"
+                    android:backgroundTint="#4D16A582"
+                    android:textColor="@color/widget_sample_text"
                     android:textSize="11sp"
                     android:textStyle="bold" />
 
                 <ImageView
-                    android:layout_width="1.5dp"
-                    android:layout_height="7dp"
-                    android:layout_marginTop="2.5dp"
-                    android:layout_marginBottom="2.5dp"
+                    android:layout_width="2dp"
+                    android:layout_height="9dp"
+                    android:layout_marginTop="1.5dp"
+                    android:layout_marginBottom="1.5dp"
                     android:contentDescription="@null"
-                    android:src="@drawable/cw_dash_light" />
+                    android:alpha="0.75"
+                    android:tint="@color/widget_sample_secondary"
+                    android:src="@drawable/widget_time_dash" />
 
                 <TextView
-                    android:layout_width="wrap_content"
+                    android:includeFontPadding="false"
+                    android:layout_width="match_parent"
                     android:layout_height="17dp"
-                    android:background="@drawable/cw_solid_round"
+                    android:background="@drawable/widget_sample_glass"
                     android:gravity="center"
                     android:paddingStart="4dp"
                     android:paddingEnd="4dp"
                     android:text="12:00"
-                    android:textColor="@color/cw_on_surface_variant"
+                    android:textFontWeight="600"
+                    android:textColor="@color/widget_sample_secondary"
                     android:textSize="11sp" />
             </LinearLayout>
 
@@ -148,7 +176,7 @@
                 android:layout_marginBottom="6dp"
                 android:contentDescription="@null"
                 android:src="@drawable/cw_solid_round"
-                android:tint="#D62200" />
+                android:tint="#16A582" />
 
             <LinearLayout
                 android:layout_width="0dp"
@@ -167,26 +195,43 @@
                     android:orientation="horizontal">
 
                     <TextView
+                        android:includeFontPadding="false"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:maxLines="1"
                         android:ellipsize="end"
                         android:text="大学物理(2)"
-                        android:textColor="@color/cw_on_surface"
+                        android:textColor="@color/widget_sample_text"
                         android:textSize="17sp"
                         android:textStyle="bold" />
 
                     <TextView
+                        android:includeFontPadding="false"
+                        android:layout_width="wrap_content"
+                        android:layout_height="19dp"
+                        android:layout_marginStart="8dp"
+                        android:background="@drawable/widget_sample_live"
+                        android:textFontWeight="600"
+                        android:gravity="center"
+                        android:paddingStart="9dp"
+                        android:paddingEnd="9dp"
+                        android:text="进行"
+                        android:textColor="@color/widget_sample_ink"
+                        android:textSize="11sp" />
+
+                    <TextView
+                        android:includeFontPadding="false"
                         android:layout_width="wrap_content"
                         android:layout_height="19dp"
                         android:layout_marginStart="4dp"
-                        android:background="@drawable/cw_solid_round"
+                        android:background="@drawable/widget_sample_course"
+                        android:textFontWeight="600"
                         android:gravity="center"
                         android:paddingStart="9dp"
                         android:paddingEnd="9dp"
                         android:text="课程"
-                        android:textColor="@color/cw_primary"
+                        android:textColor="@color/widget_sample_ink"
                         android:textSize="11sp" />
                 </LinearLayout>
 
@@ -202,9 +247,11 @@
                         android:layout_width="13dp"
                         android:layout_height="13dp"
                         android:contentDescription="@null"
+                        android:tint="@color/widget_sample_secondary"
                         android:src="@drawable/ic_pin_sm" />
 
                     <TextView
+                        android:includeFontPadding="false"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="3dp"
@@ -212,7 +259,7 @@
                         android:maxLines="1"
                         android:ellipsize="end"
                         android:text="教1-333"
-                        android:textColor="@color/cw_on_surface_variant"
+                        android:textColor="@color/widget_sample_secondary"
                         android:textSize="13sp" />
 
                     <ImageView
@@ -220,15 +267,172 @@
                         android:layout_height="13dp"
                         android:layout_marginStart="4dp"
                         android:contentDescription="@null"
+                        android:tint="@color/widget_sample_secondary"
                         android:src="@drawable/ic_person_sm" />
 
                     <TextView
+                        android:includeFontPadding="false"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="3dp"
                         android:maxLines="1"
-                        android:text="杨燕婷"
-                        android:textColor="@color/cw_on_surface_variant"
+                        android:text="张明"
+                        android:textColor="@color/widget_sample_secondary"
+                        android:textSize="13sp" />
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/widget_sample_test"
+            android:elevation="3dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <LinearLayout
+                android:layout_width="39dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="7dp"
+                android:gravity="center_horizontal"
+                android:orientation="vertical">
+
+                <TextView
+                    android:includeFontPadding="false"
+                    android:layout_width="match_parent"
+                    android:layout_height="17dp"
+                    android:background="@drawable/cw_solid_round"
+                    android:gravity="center"
+                    android:paddingStart="4dp"
+                    android:paddingEnd="4dp"
+                    android:text="14:00"
+                    android:backgroundTint="#4DB91C1C"
+                    android:textColor="@color/cw_on_danger_container"
+                    android:textSize="11sp"
+                    android:textStyle="bold" />
+
+                <ImageView
+                    android:layout_width="2dp"
+                    android:layout_height="9dp"
+                    android:layout_marginTop="1.5dp"
+                    android:layout_marginBottom="1.5dp"
+                    android:contentDescription="@null"
+                    android:alpha="0.75"
+                    android:tint="@color/cw_danger"
+                    android:src="@drawable/widget_time_dash" />
+
+                <TextView
+                    android:includeFontPadding="false"
+                    android:layout_width="match_parent"
+                    android:layout_height="17dp"
+                    android:background="@drawable/widget_sample_glass"
+                    android:gravity="center"
+                    android:paddingStart="4dp"
+                    android:paddingEnd="4dp"
+                    android:text="15:40"
+                    android:textFontWeight="600"
+                    android:textColor="@color/cw_on_danger_container"
+                    android:textSize="11sp" />
+            </LinearLayout>
+
+            <ImageView
+                android:layout_width="6dp"
+                android:layout_height="match_parent"
+                android:layout_marginStart="4dp"
+                android:layout_marginTop="6dp"
+                android:layout_marginBottom="6dp"
+                android:contentDescription="@null"
+                android:src="@drawable/cw_solid_round"
+                android:tint="#B91C1C" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="4dp"
+                android:layout_weight="1"
+                android:orientation="vertical"
+                android:paddingTop="5dp"
+                android:paddingEnd="9dp"
+                android:paddingBottom="5dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:includeFontPadding="false"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:maxLines="1"
+                        android:ellipsize="end"
+                        android:text="高等数学"
+                        android:textColor="@color/cw_on_danger_container"
+                        android:textSize="17sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:includeFontPadding="false"
+                        android:layout_width="wrap_content"
+                        android:layout_height="19dp"
+                        android:layout_marginStart="4dp"
+                        android:background="@drawable/widget_sample_exam"
+                        android:textFontWeight="600"
+                        android:gravity="center"
+                        android:paddingStart="9dp"
+                        android:paddingEnd="9dp"
+                        android:text="考试"
+                        android:textColor="@color/cw_danger"
+                        android:textSize="11sp" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="5dp"
+                    android:gravity="center_vertical"
+                    android:minHeight="18dp"
+                    android:orientation="horizontal">
+
+                    <ImageView
+                        android:layout_width="13dp"
+                        android:layout_height="13dp"
+                        android:contentDescription="@null"
+                        android:tint="@color/widget_sample_secondary"
+                        android:src="@drawable/ic_pin_sm" />
+
+                    <TextView
+                        android:includeFontPadding="false"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="3dp"
+                        android:layout_weight="1"
+                        android:maxLines="1"
+                        android:ellipsize="end"
+                        android:text="教2-201"
+                        android:textColor="@color/cw_on_danger_container"
+                        android:textSize="13sp" />
+
+                    <ImageView
+                        android:layout_width="13dp"
+                        android:layout_height="13dp"
+                        android:layout_marginStart="4dp"
+                        android:contentDescription="@null"
+                        android:tint="@color/widget_sample_secondary"
+                        android:src="@drawable/ic_person_sm" />
+
+                    <TextView
+                        android:includeFontPadding="false"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="3dp"
+                        android:maxLines="1"
+                        android:text="陈静"
+                        android:textColor="@color/widget_sample_secondary"
                         android:textSize="13sp" />
                 </LinearLayout>
             </LinearLayout>

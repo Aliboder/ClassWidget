@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="widget_sample_primary">#2D68FC</color>
+    <color name="widget_sample_ink">#0E3A9C</color>
+    <color name="widget_sample_now">#292D68FC</color>
+    <color name="widget_sample_ice">#EAF1FA</color>
+    <color name="widget_sample_air">#F6F8FC</color>
+    <color name="widget_sample_silver">#F6F6FC</color>
+    <color name="widget_sample_mint">#ECF5F7</color>
+    <color name="widget_sample_glass_a">#ADFFFFFF</color>
+    <color name="widget_sample_glass_b">#7AF7FAFF</color>
+    <color name="widget_sample_rim">#CCFFFFFF</color>
+    <color name="widget_sample_danger">#7AD93025</color>
+    <color name="widget_sample_text">#14181C</color>
+    <color name="widget_sample_secondary">#6B7480</color>
+</resources>

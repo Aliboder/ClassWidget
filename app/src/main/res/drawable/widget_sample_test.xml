@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="343dp" android:height="56dp"
+    android:viewportWidth="343" android:viewportHeight="56">
+    <clip-path android:pathData="M12,0 H331 q12,0 12,12 V44 q0,12 -12,12 H12 Q0,56 0,44 V12 Q0,0 12,0 Z" />
+    <path android:pathData="M12,0 H331 q12,0 12,12 V44 q0,12 -12,12 H12 Q0,56 0,44 V12 Q0,0 12,0 Z" android:fillColor="@color/widget_sample_danger" />
+    <path android:pathData="M12,0 H331 q12,0 12,12 V44 q0,12 -12,12 H12 Q0,56 0,44 V12 Q0,0 12,0 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:startX="116.50" android:startY="-67.26"
+                android:endX="226.50" android:endY="123.26">
+                <item android:offset="0" android:color="@color/widget_sample_glass_a" />
+                <item android:offset="1" android:color="@color/widget_sample_glass_b" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path android:pathData="M12,0 H331 q12,0 12,12 V44 q0,12 -12,12 H12 Q0,56 0,44 V12 Q0,0 12,0 Z" android:strokeWidth="1" android:strokeColor="@color/widget_sample_rim" />
+</vector>
