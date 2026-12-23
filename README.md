@@ -4,22 +4,21 @@
 
 - **只支持 Android**（依赖 App Widget）
 - **数据只存本机**：没有账号、没有云端存储；配对码只是一次性的搬运通道（5 分钟过期、取走即删）
-- **视觉口径 = 小程序时间线的等比例放缩**：组件画的就是「时间线视图的一个日期段」，所有尺寸 = 小程序 rpx ÷ 2 × s（s = 组件宽 / 375），改数字前先看 `WidgetTokens` 里的出处注释
-- **深浅色**：App 跟随系统 / 可选浅深（`design/ThemeMode`）；组件在桌面进程 inflate，`values-night` 不管用 ⇒ 颜色由 `design/WidgetPalette` 显式下发
+- **桌面组件和编辑预览**以微信小程序的时间线视图为准。App 首页保留独立的时间线样式。
+- **深浅色**可以跟随系统或手动选择。组件在桌面进程中加载，由 `WidgetPalette` 显式指定颜色。
 
 ## 功能
 
 ### 桌面小组件
 
-一个日期段，布局结构沿用原来的段头 / 现在标线 / 课程卡；**视觉样式唯一基准是课表组件 App 主页面时间线（`TimelineAdapter` + `cw_colors`）**：
+- **日期和周次**。今天的日期栏使用主题色。周次从 ICS 顶层的 `X-CW-SEMESTER-START` 开始计算，旧文件缺少该字段时用最早一节课所在周的周一。
+- **现在标线**。按当前时间显示距上课或下课的时长。手动日程用「距下一项日程」和「距结束」，全天日程不参与倒计时。
+- **课程卡**。沿用小程序的渐变底、玻璃卡片、时间胶囊、虚线和身份标签。进行中的课程有课程色描边，填充宽度随进度变化。考试采用红色衬底，日程用紫色标签。
+- **未来课程**。默认显示今天剩余的课程。启用后按剩余高度接续未来的课，跨天时补日期栏，最多显示六张完整卡片。
+- **尺寸**。375dp 宽对应小程序 750rpx，基准卡片宽 343dp、高 55.95dp。按启动器给出的各组宽高独立布局，首卡放不下时才按高度缩小。
+- **预览**。编辑器和桌面共用 `WidgetRenderer`。系统添加面板使用 `widget_preview.xml` 的静态样例，随系统切换深浅色。
 
-- **段头**：`12月8日 | 周二 ……… 第12周`，今天那行走主色。周次 = `(本地零点(日期) − 本地零点(semesterStart)) / 7 天 + 1`；`semesterStart` **取 ICS 顶层的 `X-CW-SEMESTER-START`**（VCALENDAR 级，不是 VEVENT 内）。旧文件缺该属性时才退回最早一节课所在周的周一。
-- **现在标线**：`● ────── [距下节课 38 分钟] 现在 7:51`（进行中时换成「距下课」）
-- **课程卡（实色时间线，7.37）**：纯白 / 深色 `surface` 卡面 + 1dp `card_ring`；开始胶囊 = 课程色 30% 与 surface 的实色混色、结束胶囊 = `cw_sunken` 实色；课名 + 状态标/来源标（`surface` 实色底 + 身份色描边）+ 地点·教师
-- **进行中**：整卡保持 `surface` 实底，**只换成 1dp 主色描边**；不画进度填充、不画课程色环、没有玻璃渐变 / sheen / 模糊等额外高亮
-- **考试**：`danger_container` 实色整卡 + 红字红标 + `card_ring`；**日程**用紫色身份标
-- 今天没课 / 上完了 → 一行居中灰字；开「未来课程」时**按剩余高度往下接**（跨天补一个段头，与主页面的按天分节一致）
-- 卡宽高比恒定（343 : 56.45 dp，与主页面一致），高度只决定能放几张整卡，**绝不拉伸**
+调整外观时，对照小程序的 `components/views/timeline`、`components/ui/glass`、`components/ui/time-pills` 和 `styles/tokens.wxss`。尺寸在 `WidgetTokens`，色值在 `WidgetPalette`。渐变、投影、进度和描边由 `TimelineSurface` 绘制，标题、时间和地点仍由 Android 原生文字控件排版。
 
 ### App 内
 
@@ -35,7 +34,7 @@
 需要 JDK 17 与 Android SDK（compileSdk 36）。
 
 ```sh
-./gradlew testDebugUnitTest      # 90 条单测
+./gradlew testDebugUnitTest      # JVM 单元测试
 ./gradlew assembleDebug          # app/build/outputs/apk/debug/app-debug.apk
 ./gradlew assembleRelease        # R8 后约 250 KB
 ```
