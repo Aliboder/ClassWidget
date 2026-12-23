@@ -98,12 +98,6 @@ class WidgetController(context: Context) {
         textScale: Float,
         showNow: Boolean
     ): WidgetMetrics.Metrics {
-        // 卡高不能只按比例算：字体的实际行高因机而异，120% 字号下「课名 + 地点」两行可能
-        // 比设计卡高还高，下沿就会被裁。这里用 Paint 量一遍真实行高，取大者。
-        val effWidth = if (style.sizeOverrideW > 0) style.sizeOverrideW else widthDp
-        val safeWidth = if (effWidth > 0) effWidth else WidgetTokens.DEFAULT_WIDTH_DP
-        val scale = (safeWidth.toFloat() / WidgetTokens.BASE_WIDTH_DP)
-            .coerceIn(WidgetTokens.MIN_SCALE, WidgetTokens.MAX_SCALE)
         return WidgetMetrics.compute(
             widthDp = widthDp,
             heightDp = heightDp,
@@ -112,53 +106,10 @@ class WidgetController(context: Context) {
             overrides = SizeOverrides(
                 widthDp = style.sizeOverrideW,
                 heightDp = style.sizeOverrideH,
-                fonts = fontPercents(style),
-                cardHeightDp = measuredCardHeight(scale, textScale, style)
+                fonts = fontPercents(style)
             ),
             showNow = showNow
         )
-    }
-
-    /**
-     * 实测卡高：上下内距 + 课名行 + 行距 + 地点/教师行，与时间列取高者。
-     *
-     * ⚠️ 返回值就是卡片的**实际高度**（布局里卡片是 wrap_content，没有 minHeight）。
-     *    以前这里还跟设计卡高 CARD_H 取大者，卡片改成「跟着内容长」以后那个下限就变成了
-     *    **高估**——行数预算按 56dp 算，实际卡片只有 45dp，结果组件底部空出一大截（7.30 手机上的问题）。
-     */
-    private fun measuredCardHeight(scale: Float, textScale: Float, style: Style): Float {
-        val dm = app.resources.displayMetrics
-        // 用默认字体量：与布局里没写 fontFamily 的 TextView 一致
-        val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
-        fun lineHeightDp(sp: Float): Float {
-            paint.textSize = sp * dm.scaledDensity
-            val fm = paint.fontMetrics
-            return (fm.descent - fm.ascent) / dm.density
-        }
-        val fp = fontPercents(style)
-        fun factor(percent: Int): Float =
-            percent.coerceIn(WidgetTokens.MIN_FONT_PERCENT, WidgetTokens.MAX_FONT_PERCENT).toFloat() /
-                WidgetTokens.FONT_PERCENT_BASE
-        // 内容列：课名行（与标签取高者）+ 行距 + 地点行
-        // 标签是 wrap_content + 2dp 上下内距（不再固定 19dp；与渲染器里的 PILL_PAD_V 一致）
-        val tagPad = WidgetTokens.PILL_PAD_V * 2f * scale * textScale
-        val titleLine = lineHeightDp(WidgetTokens.CARD_TITLE * scale * factor(fp.course))
-        val tagBox = lineHeightDp(WidgetTokens.TAG_TEXT * scale * factor(fp.tag)) + tagPad
-        val metaLine = maxOf(
-            lineHeightDp(WidgetTokens.CARD_META * scale * factor(fp.place)),
-            lineHeightDp(WidgetTokens.CARD_META * scale * factor(fp.teacher)),
-            WidgetTokens.CARD_META_MIN_H * scale * textScale
-        )
-        val contentCol = maxOf(titleLine, tagBox) +
-            WidgetTokens.CARD_CONTENT_GAP * scale * textScale + metaLine
-        // 时间列：两个胶囊（文字撑高 + 2dp 上下内距）+ 虚线
-        val pillLine = lineHeightDp(WidgetTokens.PILL_TEXT * scale * factor(fp.time)) + tagPad
-        // 时间列 = 上内缩 + 胶囊 + 连接线 + 胶囊 + 下内缩（内缩保证胶囊不贴卡边）
-        val timeCol = pillLine * 2f +
-            (WidgetTokens.DASH_H + WidgetTokens.DASH_MARGIN * 2f) * scale * textScale +
-            WidgetTokens.TCOL_INSET * 2f * scale * textScale
-        val inner = maxOf(contentCol, timeCol)
-        return WidgetTokens.CARD_PAD_V * scale * textScale * 2f + inner + 0.5f
     }
 
     /** 统一模式：五项都取 fontPercent；精细模式：各自独立。 */

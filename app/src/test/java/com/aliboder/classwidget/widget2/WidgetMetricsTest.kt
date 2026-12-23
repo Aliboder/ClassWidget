@@ -10,7 +10,7 @@ import org.junit.Test
 
 /**
  * 尺寸不变量（锁死历史踩过的坑）：
- *   ① s = 宽/375 连续变化，卡高按 112.9rpx 等比（卡宽高比恒为 343 / 56.45）；
+ *   ① s = 宽/375 连续变化，卡高按 111.9rpx 等比（卡宽高比恒为 343 / 55.95）；
  *   ② 行数预算不越界（整卡 floor，绝不拉伸），且必须把段头 / 现在标线 / 段前留白算进去；
  *   ③ 系统字体放大后行数只能变少或不变；
  *   ④ 手动校准宽度是缩放基准；
@@ -41,21 +41,21 @@ class WidgetMetricsTest {
         val base = metrics(375)
         assertEquals("375dp 宽时 s 必须正好是 1", 1f, base.scale, 1e-5f)
         assertEquals(WidgetTokens.CARD_H, base.cardHeightDp, 1e-4f)
-        // 小程序：页边距 32rpx×2，卡宽 = 375 - 32 = 343dp；卡高 112.9rpx = 56.45dp
-        assertEquals(343f / 56.45f, base.cardWidthDp / base.cardHeightDp, 1e-3f)
+        // 小程序：页边距 32rpx×2，卡宽 = 375 - 32 = 343dp；卡高 111.9rpx = 55.95dp
+        assertEquals(343f / 55.95f, base.cardWidthDp / base.cardHeightDp, 1e-3f)
 
         for (w in 200..640) {
             val m = metrics(w)
             assertEquals("scale 必须等于 宽/375（宽 " + w + "）", w / 375f, m.scale, 1e-5f)
             assertEquals(
-                "卡高必须等于 56.45 × scale（宽 " + w + "）",
+                "卡高必须等于 55.95 × scale（宽 " + w + "）",
                 WidgetTokens.CARD_H * m.scale,
                 m.cardHeightDp,
                 1e-4f
             )
             assertEquals(
                 "卡宽高比必须与小程序一致（宽 " + w + "）",
-                343f / 56.45f,
+                343f / 55.95f,
                 m.cardWidthDp / m.cardHeightDp,
                 1e-3f
             )

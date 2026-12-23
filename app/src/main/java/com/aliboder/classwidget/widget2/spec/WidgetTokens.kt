@@ -83,19 +83,15 @@ object WidgetTokens {
     val NOW_GAP = 7f
     /** 胶囊左右内边距：14rpx。 */
     val NOW_HINT_PAD = 7f
+    val NOW_HINT_LIFT = 1f
     /** 标线文字：--fs-caption 22rpx。 */
     val NOW_TEXT = 11f
     /** 标线底部留白：--sp-2 = 16rpx。 */
     val NOW_PAD_BOTTOM = 8f
 
     // ---------- 课程卡（.card / .cardx） ----------
-    /** 设计卡高：内容 92.9rpx + 上下内边距 20rpx = 112.9rpx。 */
-    val CARD_H = 56.45f
-    /**
-     * 上下内边距：设计值 10rpx = 5dp，但卡片现在由内容撑高，视觉上偏松 ——
-     * 用户反馈「单个事件的上下宽度收窄一点」，按 7rpx ≈ 3.5dp 收。
-     */
-    val CARD_PAD_V = 3.5f
+    /** 标题 34 × 1.35 + 间距 10 + 元信息 36 + 上下内距 20 = 111.9rpx。 */
+    val CARD_PAD_V = 5f
     /** 右内边距：18rpx。 */
     val CARD_PAD_R = 9f
     /** 卡片圆角：--r-3 = 24rpx。 */
@@ -108,11 +104,9 @@ object WidgetTokens {
     val CARD_TITLE = 17f
     /** 地点 / 教师：--fs-label 26rpx。 */
     val CARD_META = 13f
-    /**
-     * 地点行最小高度：设计 36rpx = 18dp，是为了「无地点时也占位、卡高恒定」。
-     * 卡片改成内容撑高以后这个占位只会让卡变松，按 13sp 的实际行高收到 14dp。
-     */
-    val CARD_META_MIN_H = 14f
+    /** 即使无地点和教师也留出 36rpx。 */
+    val CARD_META_MIN_H = 18f
+    val CARD_H = 2 * CARD_PAD_V + CARD_TITLE * HEAD_LINE + CARD_CONTENT_GAP + CARD_META_MIN_H
     /** 地点行元素间距：--sp-1 = 8rpx。 */
     val CARD_META_GAP = 4f
     /** 图标：26rpx。 */
@@ -133,20 +127,12 @@ object WidgetTokens {
     val PILL_H = 17f
     /** 胶囊左右内边距：8rpx。 */
     val PILL_PAD = 4f
-    /** 胶囊上下内边距：2rpx（原 2dp，为给「胶囊离卡边」腾地方收到 1dp）。 */
-    val PILL_PAD_V = 1f
     /** 胶囊文字：--fs-caption 22rpx。 */
     val PILL_TEXT = 11f
-    /** 连接线：3rpx 宽 × 8rpx 长，**一段**（原来是两段，看着像断开的两个点）。 */
-    val DASH_W = 1.5f
-    val DASH_H = 4f
-    /**
-     * 时间列上下内缩：胶囊不再顶到卡片内边。
-     * 卡片高度 = max(文字列, 时间列) + 上下内距，时间列天生更高 ⇒ 不加这个胶囊就会贴着卡边。
-     */
-    val TCOL_INSET = 3f
-    /** 虚线与上下胶囊：5rpx。 */
-    val DASH_MARGIN = 2.5f
+    /** ui/time-pills 的 4rpx × 18rpx 虚线，上下各 3rpx。 */
+    val DASH_W = 2f
+    val DASH_H = 9f
+    val DASH_MARGIN = 1.5f
     /** 开始胶囊的课程色淡底比例（palette.fadeOf(col, 0.30)）。 */
     val PILL_TINT_ALPHA = 0.30f
     /** 进行中进度填充：palette.fadeOf(col, 0.38)。 */
@@ -173,7 +159,11 @@ object WidgetTokens {
     val TAG_TEXT = 11f
 
     // ---------- 卡面装饰 ----------
-    /** 玻璃细边 / 进行中描边宽度：1px → 1dp。 */
+    /** ui-glass 的 0.5px 内亮边、0 6px 14px 投影及进行中的 2rpx 课程色描边。 */
+    val GLASS_RIM = 0.5f
+    val SHADOW_Y = 6f
+    val SHADOW_BLUR = 14f
+    val SHADOW_PAD = 16f
     val EDGE_W = 1f
     /** 已结束卡片：色条 35% / 时间胶囊 55%（.card--past）。 */
     val PAST_STRIP_ALPHA = 0.35f

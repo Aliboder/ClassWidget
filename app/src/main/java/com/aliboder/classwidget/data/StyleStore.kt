@@ -1,6 +1,7 @@
 package com.aliboder.classwidget.data
 
 import android.content.Context
+import com.aliboder.classwidget.design.Accent
 
 /** 组件样式的唯一读写入口（SharedPreferences）。 */
 class StyleStore(context: Context) {
@@ -25,7 +26,7 @@ class StyleStore(context: Context) {
         // 2026-12-08：地点/教师改为固定显示（不再提供开关）
         place = true,
         teacher = true,
-        accentIndex = sp.getInt("accent", 0),
+        accentIndex = sp.getInt("accent", Accent.DEFAULT_INDEX),
         themeMode = sp.getInt("widget_theme", sp.getInt("theme_mode", 0)),
         sizeOverrideW = sp.getInt("sizeW", 0),
         sizeOverrideH = sp.getInt("sizeH", 0)

@@ -70,7 +70,7 @@ object Drawables {
     fun dot(): Int = R.drawable.shape_dot
 
     /** 实际外框圆角：Android 12+ 跟系统的 system_app_widget_background_radius，其余用用户档位。 */
-    private fun actualRootDp(context: android.content.Context, styleDp: Int): Int {
+    fun actualRootDp(context: android.content.Context, styleDp: Int): Int {
         if (android.os.Build.VERSION.SDK_INT < 31) return styleDp
         return try {
             val px = context.resources.getDimensionPixelSize(android.R.dimen.system_app_widget_background_radius)

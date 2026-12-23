@@ -8,14 +8,7 @@ data class SizeOverrides(
     val widthDp: Int = 0,
     val heightDp: Int = 0,
     /** 五类文字各自的百分比（统一模式时由上层填成同一个值） */
-    val fonts: FontPercents = FontPercents(),
-    /**
-     * 实测出来的卡高（dp）；0 = 用设计值 112.9rpx。
-     * ⚠️ 为什么要有它：设计卡高是「按小程序比例」算的，但**字体的实际行高因机而异**（中文字体
-     * 上行/下行比 Roboto 大）。120% 字号 + 行高大的机型上，课名 + 地点两行会比卡高还高 ⇒ 下沿被裁。
-     * 所以由上层用 Paint 量出「两行字 + 内距」的真实高度，取大者。
-     */
-    val cardHeightDp: Float = 0f
+    val fonts: FontPercents = FontPercents()
 )
 
 /** 五类字号的百分比（85~120）。统一模式 = 五项同值；精细模式 = 各自独立。 */
@@ -43,7 +36,7 @@ data class FontFactors(
  *
  * 口径（与小程序时间线一致）：
  *   · s = 组件宽 / 375（750rpx 宽屏 → 375dp），所有尺寸 = 令牌 × s；
- *   · 卡高 = 56.45 × s × 系统字体缩放（文字用 SP 会随系统放大，盒子必须同口径，否则被裁）；
+ *   · 卡高 = 55.95 × s × 系统字体缩放（文字用 SP 会随系统放大，盒子必须同口径，否则被裁）；
  *   · 行数 = 把整卡一张张放进剩余高度的 floor，**绝不拉伸**；
  *   · 字号百分比（编辑器）只作用于字号，不参与卡高/行数。
  */
@@ -74,7 +67,7 @@ object WidgetMetrics {
         val cardHeightDp: Float,
         /** 下发卡高（设计卡高 + 1dp 防裁余量） */
         val cardRenderHeightDp: Float,
-        /** 卡片圆角（dp，未量化；渲染层按台阶取资源） */
+        /** 卡片圆角（dp） */
         val cardRadiusDp: Float,
         /** 卡片可用宽度（dp） */
         val cardWidthDp: Float,
@@ -122,10 +115,8 @@ object WidgetMetrics {
         val gap = tokens.CARD_GAP * scale
         val cardsTop = tokens.CARDS_PAD_TOP * scale
         val header = tokens.HEAD_DATE * tokens.HEAD_LINE * scale * fontRatio
-        val nowH = if (showNow) (tokens.NOW_H + tokens.NOW_PAD_BOTTOM) * scale * fontRatio else 0f
-        val cardH = if (overrides.cardHeightDp > 0f) overrides.cardHeightDp
-        else tokens.CARD_H * scale * fontRatio
-
+        val nowH = if (showNow) (tokens.NOW_H * fontRatio + tokens.NOW_PAD_BOTTOM) * scale else 0f
+        val cardH = tokens.CARD_H * scale * fontRatio
         val content = (safeH.toFloat() - padTop - padBottom - header - cardsTop - nowH).coerceAtLeast(0f)
         val dayHeader = tokens.HEAD_DATE * tokens.HEAD_LINE * scale * fontRatio + cardsTop
         // ⚠️ 每张卡都带一个「底部间距」（布局里 layout_marginBottom = CARD_GAP），

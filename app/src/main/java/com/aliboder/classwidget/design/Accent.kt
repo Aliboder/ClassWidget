@@ -1,7 +1,7 @@
 package com.aliboder.classwidget.design
 
 /**
- * 强调色 8 色（与小程序 theme/accent.js 的 PRESETS 同序同值）。
+ * 强调色 8 色（与小程序 theme/accent.js 的 PRESETS 同色，保留本地旧索引）。
  *
  * ⚠️ 这里**不许 import android.graphics.Color**：调色板的预混要能在 JVM 单测里跑
  *    （单元测试里的 android.* 是桩，一调就抛 "Stub!"），所以通道运算全部手写位运算。
@@ -36,11 +36,12 @@ object Accent {
         )
     }
 
+    const val DEFAULT_INDEX = 3 // 青空，仅对未保存过颜色的组件生效
     val PRESETS = intArrayOf(
-        0xFF17A884.toInt(), // 薄荷（默认）
+        0xFF17A884.toInt(), // 薄荷
         0xFF2F7D4F.toInt(), // 森林
         0xFF0E9AA7.toInt(), // 湖水
-        0xFF2F6BFF.toInt(), // 晴空
+        0xFF2F6BFF.toInt(), // 青空
         0xFF5B54E8.toInt(), // 靛青
         0xFF8B5CF6.toInt(), // 紫罗兰
         0xFFE24B72.toInt(), // 玫瑰
