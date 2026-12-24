@@ -16,7 +16,7 @@ import java.util.concurrent.Executors
  */
 class UpdateInstaller(private val context: Context) {
 
-    fun downloadAndInstall(info: ReleaseInfo, onError: (String) -> Unit) {
+    fun downloadAndInstall(info: ReleaseInfo, onLaunched: () -> Unit, onError: (String) -> Unit) {
         val app = context.applicationContext
         io.execute {
             val dir = File(app.cacheDir, "updates").apply { mkdirs() }
@@ -35,6 +35,7 @@ class UpdateInstaller(private val context: Context) {
                     .setDataAndType(uri, "application/vnd.android.package-archive")
                     .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
                 app.startActivity(intent)
+                post(app, onLaunched)
             } catch (e: Exception) {
                 post(app) { onError("下载失败：" + (e.message ?: e.javaClass.simpleName)) }
             }

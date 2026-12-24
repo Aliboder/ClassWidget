@@ -23,15 +23,14 @@ import androidx.recyclerview.widget.RecyclerView
 import com.aliboder.classwidget.ui.style.StyleEditorActivity
 import com.aliboder.classwidget.R
 import com.aliboder.classwidget.ScheduleWidgetProvider
-import com.aliboder.classwidget.BuildConfig
+import com.aliboder.classwidget.ClassWidgetApp
 import com.aliboder.classwidget.core.model.Session
 import com.aliboder.classwidget.core.model.Timetable
 import com.aliboder.classwidget.core.time.Dates
 import com.aliboder.classwidget.data.TimetableStore
 import com.aliboder.classwidget.ics.IcsReader
 import com.aliboder.classwidget.sync.PairClient
-import com.aliboder.classwidget.sync.UpdateChecker
-import com.aliboder.classwidget.sync.UpdateInstaller
+import com.aliboder.classwidget.ui.update.AppUpdates
 import com.aliboder.classwidget.ui.common.AppDialog
 import com.aliboder.classwidget.ui.pair.PairCodeDialog
 
@@ -39,7 +38,7 @@ import com.aliboder.classwidget.ui.pair.PairCodeDialog
  * 首页：Hero + 按天分组的课程时间线。
  * 只做三件事：把状态交给适配器、处理导入入口、把改动同步到桌面组件。
  */
-class TimelineActivity : Activity() {
+class TimelineActivity : Activity(), AppUpdates.Host {
 
     override fun attachBaseContext(base: android.content.Context) {
         super.attachBaseContext(com.aliboder.classwidget.design.ThemeMode.wrap(base))
@@ -87,6 +86,7 @@ class TimelineActivity : Activity() {
 
         list.itemAnimator = null
         findViewById<View>(R.id.tl_btn_style).setOnClickListener { openStyleEditor() }
+        findViewById<View>(R.id.tl_upgrade).setOnClickListener { checkUpdate() }
         findViewById<View>(R.id.tl_btn_more).setOnClickListener { openMenu() }
         emptyActions.setOnClickListener { openPair() }
         findViewById<View>(R.id.tl_empty_file).setOnClickListener { openPicker() }
@@ -101,9 +101,9 @@ class TimelineActivity : Activity() {
         findViewById<View>(R.id.tl_btn_style).glass(p, 22, Accent.alpha(p.primary, .22f))
         findViewById<ImageView>(R.id.tl_tune).setColorFilter(p.onPrimaryContainer)
         findViewById<TextView>(R.id.tl_style_label).setTextColor(p.onPrimaryContainer)
-        if (compactHeader) {
-            findViewById<TextView>(R.id.tl_style_label).visibility = View.GONE
-            findViewById<View>(R.id.tl_btn_style).contentDescription = "组件样式"
+        findViewById<TextView>(R.id.tl_upgrade).apply {
+            background = pill(p.primary)
+            setTextColor(Accent.pickOn(p.primary))
         }
         findViewById<ImageView>(R.id.tl_btn_more).apply {
             glass(p, 22)
@@ -163,8 +163,9 @@ class TimelineActivity : Activity() {
     private fun render() {
         val now = System.currentTimeMillis()
         val state = TimelineViewModel.build(timetable, now, showPast)
-        subtitle.text = listOf(Dates.format(now, "M月d日 EEE"), state.subtitle)
-            .filter { it.isNotEmpty() }.joinToString("  ·  ")
+        val week = if (compactHeader) state.subtitle.replace(" ", "") else state.subtitle
+        subtitle.text = listOf(Dates.format(now, "M月d日 EEE"), week)
+            .filter { it.isNotEmpty() }.joinToString(if (compactHeader) " · " else "  ·  ")
         list.removeCallbacks(tick)
         val boundary = timetable.sessions.minOfOrNull {
             when {
@@ -219,16 +220,16 @@ class TimelineActivity : Activity() {
 
     /* ---------------- 检查更新 ---------------- */
 
-    private fun checkUpdate() {
-        toast("正在检查更新…")
-        UpdateChecker(this).checkAsync(BuildConfig.VERSION_CODE) { result ->
-            when (result) {
-                is UpdateChecker.Result.Newer -> com.aliboder.classwidget.ui.update.UpdateSheet.show(this, result.info)
-                UpdateChecker.Result.Latest -> toast("已经是最新版本（" + BuildConfig.VERSION_NAME + "）")
-                is UpdateChecker.Result.Failed -> toast(result.message)
-            }
-        }
+    private fun checkUpdate() = (application as ClassWidgetApp).updates.checkManually()
+
+    override fun showUpgradeHint(visible: Boolean) {
+        findViewById<View>(R.id.tl_upgrade).visibility = if (visible) View.VISIBLE else View.GONE
+        val config = resources.configuration
+        val iconOnly = compactHeader || (visible && config.screenWidthDp < 395 * config.fontScale)
+        findViewById<TextView>(R.id.tl_style_label).visibility = if (iconOnly) View.GONE else View.VISIBLE
+        findViewById<View>(R.id.tl_btn_style).contentDescription = if (iconOnly) "组件样式" else null
     }
+
     /* ---------------- 导入：配对码 ---------------- */
 
     private fun openPair() {

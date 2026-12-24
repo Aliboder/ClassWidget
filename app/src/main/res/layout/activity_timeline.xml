@@ -79,6 +79,25 @@
                 android:text="组件样式"
                 android:textStyle="bold" />
         </LinearLayout>
+        <TextView
+            android:id="@+id/tl_upgrade"
+            android:layout_width="62dp"
+            android:layout_height="44dp"
+            android:layout_marginStart="8dp"
+            android:paddingHorizontal="9dp"
+            android:visibility="gone"
+            android:gravity="center"
+            android:text="升级"
+            android:contentDescription="有新版本，点击升级"
+            android:textStyle="bold"
+            android:maxLines="1"
+            android:autoSizeTextType="uniform"
+            android:autoSizeMinTextSize="12dp"
+            android:autoSizeMaxTextSize="15sp"
+            android:autoSizeStepGranularity="1dp"
+            android:foreground="?android:attr/selectableItemBackground"
+            android:clickable="true"
+            android:focusable="true" />
         <ImageView
             android:id="@+id/tl_btn_more"
             android:layout_width="44dp"
