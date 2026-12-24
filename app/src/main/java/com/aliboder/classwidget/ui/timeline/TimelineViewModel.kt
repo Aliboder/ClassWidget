@@ -7,6 +7,9 @@ import com.aliboder.classwidget.core.model.Timetable
 import com.aliboder.classwidget.core.time.Countdown
 import com.aliboder.classwidget.core.time.Dates
 import com.aliboder.classwidget.data.TimetableStore
+import java.time.Instant
+import java.time.ZoneId
+import java.time.temporal.ChronoUnit
 import kotlin.math.roundToInt
 
 /**
@@ -123,24 +126,24 @@ class TimelineViewModel(private val store: TimetableStore) {
                            showPast: Boolean, semester: Semester): List<TimelineUiState.Row> {
             val rows = ArrayList<TimelineUiState.Row>()
 
-            // 历史范围口径（与小程序一致）：从学期开始日到今天
-            val semesterStartDay = Dates.parseDay(semester.startDay)?.let { Dates.startOfDay(it) }
-            val earliestCourse = all.minOfOrNull { it.start }?.let { Dates.startOfDay(it) }
-            val from = semesterStartDay ?: earliestCourse ?: todayStart
-            val span = ((todayStart - from) / Dates.DAY_MS).toInt()
-            val pastDays = ArrayList<Pair<Long, List<Session>>>()
-            for (offset in 1..span.coerceAtLeast(0)) {
-                val dayFrom = todayStart - offset * Dates.DAY_MS
-                val day = daySessions(all, dayFrom)
-                if (day.isNotEmpty()) pastDays.add(dayFrom to day)
-            }
-            if (pastDays.isNotEmpty()) {
-                val n = pastDays.size
-                rows.add(TimelineUiState.Row.Past(n, showPast, if (showPast) "收起历史" else "过去 " + n + " 天"))
+            // 小程序普通时间线统计 [开学日, 今天) 的自然日，空课日也算，跨夏令时不能用毫秒数整除。
+            val zone = ZoneId.systemDefault()
+            fun dateOf(time: Long) = Instant.ofEpochMilli(time).atZone(zone).toLocalDate()
+            val termStart = Dates.parseDay(semester.startDay)
+                ?: Dates.mondayOf(all.minOf { it.start })
+            val from = dateOf(termStart)
+            val today = dateOf(todayStart)
+            val count = ChronoUnit.DAYS.between(from, today).toInt()
+            if (count > 0) {
+                rows.add(TimelineUiState.Row.Past(count, showPast, if (showPast) "收起过去" else "过去 $count 天"))
                 if (showPast) {
-                    for (i in pastDays.indices.reversed()) {
-                        val (dayStart, day) = pastDays[i]
-                        rows.add(dayRow(dayStart, day.size, todayStart, semester))
+                    // 只在展开后按日分组。与小程序展开窗口一致，避免异常学期起点生成巨量空行。
+                    val history = all.asSequence().filter { it.start in termStart until todayStart }
+                        .sortedBy { it.start }.groupBy { dateOf(it.start) }
+                    for (offset in minOf(count, 999) downTo 1) {
+                        val date = today.minusDays(offset.toLong())
+                        val day = history[date].orEmpty()
+                        rows.add(dayRow(date.atStartOfDay(zone).toInstant().toEpochMilli(), day.size, todayStart, semester))
                         for (s in day) rows.add(courseRow(s, now))
                     }
                 }

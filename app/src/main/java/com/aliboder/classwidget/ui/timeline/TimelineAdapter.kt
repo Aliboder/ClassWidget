@@ -93,7 +93,8 @@ class TimelineAdapter(private val p: WidgetPalette, private val onTogglePast: ()
         fun bind(day: TimelineUiState.Row.Day) = with(itemView) {
             val secondary = if (day.isToday) p.primary else p.textVariant
             findViewById<TextView>(R.id.day_date).label(day.dateLabel, if (day.isToday) p.primary else p.text)
-            findViewById<TextView>(R.id.day_weekday).label(day.weekday, secondary)
+            val weekday = if (day.count == 0) day.weekday + "  ·  无安排" else day.weekday
+            findViewById<TextView>(R.id.day_weekday).label(weekday, secondary)
             findViewById<TextView>(R.id.day_week).label(day.week, secondary)
             findViewById<View>(R.id.day_sep).setBackgroundColor(Accent.alpha(secondary, .45f))
         }

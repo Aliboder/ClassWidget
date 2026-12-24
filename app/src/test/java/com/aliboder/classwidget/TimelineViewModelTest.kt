@@ -1,6 +1,7 @@
 package com.aliboder.classwidget
 
 import com.aliboder.classwidget.core.model.Kind
+import com.aliboder.classwidget.core.time.Dates
 import com.aliboder.classwidget.core.model.Timetable
 import com.aliboder.classwidget.ui.timeline.TimelineUiState
 import com.aliboder.classwidget.ui.timeline.TimelineViewModel
@@ -145,5 +146,40 @@ class TimelineViewModelTest {
         val after = TimelineViewModel.build(timetable(), TestFixtures.at(2, 9, 0)).hero
         assertEquals("今天没有课", after.title)
         assertEquals("", after.nextTitle)
+    }
+
+    @Test
+    fun `第17周有82个上课日时历史仍含115个自然日`() {
+        val start = "2026-08-31"
+        val now = Dates.parseDay("2026-12-24")!!
+        val sessions = (0 until 115).filter { it % 7 < 5 && it != 0 }.map {
+            val day = java.time.LocalDate.parse(start).plusDays(it.toLong())
+            val time = day.atTime(8, 30).atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli()
+            TestFixtures.session("课程$it", 8, 30, 10, 5).copy(start = time, end = time + 95 * 60_000L)
+        }
+        assertEquals(82, sessions.size)
+        val term = Timetable(semesterStart = start, sessions = sessions)
+        val collapsed = TimelineViewModel.build(term, now)
+        assertEquals("过去 115 天", collapsed.rows.filterIsInstance<TimelineUiState.Row.Past>().single().label)
+        assertTrue(collapsed.rows.none { it is TimelineUiState.Row.Day })
+        val expanded = TimelineViewModel.build(term, now, true)
+        val dates = expanded.rows.filterIsInstance<TimelineUiState.Row.Day>()
+        assertEquals(115, dates.size)
+        assertEquals("20260831", dates.first().key)
+        assertEquals("20261223", dates.last().key)
+        assertEquals(33, dates.count { it.count == 0 })
+        assertEquals(82, expanded.rows.filterIsInstance<TimelineUiState.Row.Course>().size)
+    }
+
+    @Test
+    fun `无历史课也计入昨天并排除开学前及今天`() {
+        val term = Timetable(semesterStart = "2026-12-08",
+            sessions = listOf(TestFixtures.session("未来课程", 8, 30, 10, 5, dayOffset = 4)))
+        fun past(day: Int) = TimelineViewModel.build(term, TestFixtures.at(day, 23, 59)).rows
+            .filterIsInstance<TimelineUiState.Row.Past>().singleOrNull()
+        assertNull(past(-1))
+        assertNull(past(0))
+        assertEquals(1, past(1)?.count)
+        assertEquals(3, past(3)?.count)
     }
 }
