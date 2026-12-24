@@ -62,6 +62,13 @@ android {
     }
 }
 
+androidComponents {
+    onVariants(selector().withBuildType("release")) { variant ->
+        // 压缩发布包内的 DEX，保持调试构建的打包方式。
+        variant.packaging.dex.useLegacyPackaging.set(true)
+    }
+}
+
 dependencies {
     implementation(libs.androidx.recyclerview)
     testImplementation(libs.junit)

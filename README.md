@@ -39,6 +39,16 @@
 ./gradlew assembleRelease        # 生成未签名的发布包
 ```
 
+Release 构建已开启 DEX 压缩。分发前，用 Android SDK Build Tools 的 `zipalign` 对未签名包做 Zopfli 压缩与对齐，再用原证书签名。以下命令假设 Build Tools 已加入 PATH。
+
+```sh
+zipalign -z 4 app/build/outputs/apk/release/app-release-unsigned.apk app/build/classwidget-aligned.apk
+# 设置 KEYSTORE 和 SIGNED_APK 分别指向原密钥库和签名包输出路径
+apksigner sign --ks "$KEYSTORE" --out "$SIGNED_APK" app/build/classwidget-aligned.apk
+zipalign -c 4 "$SIGNED_APK"
+apksigner verify --print-certs "$SIGNED_APK"
+```
+
 ### 版本号规则
 
 `versionCode = YYMMDD × 100 + 当天序号`（自动按日期算，可用 `-PbuildSeq=2` 当天发第二版、`-PversionCode=` 固定）；`versionName` 在 `version.properties`。
